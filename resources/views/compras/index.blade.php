@@ -38,7 +38,7 @@
 
 <div class="inv-resumen">
     <a href="{{ route('compras.index', ['estado' => 'pendiente']) }}" class="ir {{ request('estado') === 'pendiente' ? 'activo' : '' }}">
-        <i class="fas fa-truck" style="color:#d4880f"></i><b>{{ $stats['pendientes'] }}</b> por recibir @if($stats['pendientes'])<small>(S/ {{ number_format($stats['monto_pendiente'], 2) }})</small>@endif
+        <i class="fas fa-truck" style="color:var(--m-maiz)"></i><b>{{ $stats['pendientes'] }}</b> por recibir @if($stats['pendientes'])<small>(S/ {{ number_format($stats['monto_pendiente'], 2) }})</small>@endif
     </a>
     @if($stats['atrasadas'])
         <a href="{{ route('compras.index', ['estado' => 'atrasada']) }}" class="ir {{ request('estado') === 'atrasada' ? 'activo' : '' }}" title="Pendientes con más de {{ \App\Models\Compra::DIAS_ATRASO }} días">

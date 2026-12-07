@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Support\Respaldos;
+use App\Support\VolcadoMysql;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -14,7 +15,8 @@ use Illuminate\Support\Facades\Process;
  *
  * No depende de paquetes externos: para SQLite simplemente copia el archivo
  * .sqlite, y para MySQL usa el binario mysqldump que ya viene con cualquier
- * instalación de MySQL/XAMPP/Laragon.
+ * instalación de MySQL/XAMPP/Laragon; si no está (hostings gratuitos), el respaldo
+ * se hace con PHP (App\Support\VolcadoMysql).
  */
 class BackupDatabase extends Command
 {
@@ -110,13 +112,40 @@ class BackupDatabase extends Command
     }
 
     /**
-     * MySQL: ejecuta mysqldump y comprime la salida con gzip al vuelo, así el
-     * archivo .sql.gz nunca queda gigante en un negocio con mucho movimiento.
+     * MySQL: con BACKUP_METODO=auto (por defecto) intenta mysqldump y, si no existe o el servidor
+     * no permite ejecutarlo (hostings gratuitos como AeonFree), hace el respaldo con PHP.
+     * BACKUP_METODO=php usa siempre PHP; BACKUP_METODO=mysqldump, siempre mysqldump.
      */
     private function respaldarMysql(string $carpeta, string $timestamp): string|false
     {
+        $destino = "{$carpeta}/backup-mysql-{$timestamp}.sql.gz";
+        $metodo = config('backup.metodo', 'auto');
+
+        if ($metodo !== 'php' && VolcadoMysql::puedeEjecutarProgramas()) {
+            try {
+                if ($this->respaldarConMysqldump($destino) !== false) return $destino;
+            } catch (\Throwable $e) {
+                logger()->warning('backup:run — no se pudo ejecutar mysqldump: ' . $e->getMessage());
+            }
+            File::delete($destino);
+            if ($metodo === 'mysqldump') return false;
+            $this->line('mysqldump no está disponible: el respaldo se hace con PHP.');
+        }
+
+        try {
+            VolcadoMysql::generar($destino);
+            return $destino;
+        } catch (\Throwable $e) {
+            File::delete($destino);
+            logger()->error('backup:run — falló el respaldo con PHP: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /** Ejecuta mysqldump y comprime la salida con gzip. */
+    private function respaldarConMysqldump(string $destino): string|false
+    {
         $conexion = config('database.connections.mysql');
-        $destino  = "{$carpeta}/backup-mysql-{$timestamp}.sql.gz";
         $mysqldump = config('backup.mysqldump_path', 'mysqldump');
 
         // La contraseña se pasa por un archivo de credenciales temporal

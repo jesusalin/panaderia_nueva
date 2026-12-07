@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Movimientos de Productos')
-@section('breadcrumb') <li class="breadcrumb-item active">Movimientos de Productos</li> @endsection
+@section('title', 'Movimientos de productos')
+@section('breadcrumb') <li class="breadcrumb-item active">Movimientos de productos</li> @endsection
 
 @include('partials.inv-estilos')
 
@@ -11,7 +11,7 @@
 @endphp
 <div class="page-toolbar">
     <div>
-        <h2><i class="fas fa-exchange-alt mr-2 text-info"></i>Movimientos de Productos</h2>
+        <h2><i class="fas fa-exchange-alt mr-2 text-info"></i>Movimientos de productos</h2>
         <p>{{ $producto ? 'Todo lo que entró y salió de "' . $producto->nombre . '"' : 'Producción, ventas, ajustes y devoluciones de los productos' }}</p>
     </div>
     @if($producto)

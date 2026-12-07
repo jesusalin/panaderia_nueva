@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear Cuenta — Muruwasi</title>
+    <title>Crear cuenta — Muruwasi</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
@@ -12,7 +12,7 @@
 
         body {
             min-height: 100vh;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #b5451b 100%);
+            background: linear-gradient(135deg, #1B2350 0%, #26306A 50%, #2E3F99 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -64,8 +64,8 @@
         }
 
         .form-control:focus {
-            border-color: #b5451b;
-            box-shadow: 0 0 0 3px rgba(181,69,27,.15);
+            border-color: #2E3F99;
+            box-shadow: 0 0 0 3px rgba(46,63,153,.15);
         }
 
         .input-icon { position: relative; }
@@ -90,7 +90,7 @@
         .toggle-pass:hover { color: #495057; }
 
         .btn-register {
-            background: linear-gradient(135deg, #b5451b, #d4632e);
+            background: linear-gradient(135deg, #2E3F99, #4A5DC4);
             border: none;
             border-radius: 10px;
             padding: .85rem;
@@ -122,7 +122,7 @@
             margin-top: 1.2rem;
         }
 
-        .login-link a { color: #b5451b; font-weight: 700; text-decoration: none; }
+        .login-link a { color: #2E3F99; font-weight: 700; text-decoration: none; }
         .login-link a:hover { text-decoration: underline; }
 
         .section-title {
@@ -130,7 +130,7 @@
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #b5451b;
+            color: #2E3F99;
             border-bottom: 2px solid #f8f9fa;
             padding-bottom: .4rem;
             margin-bottom: 1rem;
@@ -147,7 +147,7 @@
     <div class="login-brand">
         <div class="brand-icon">🍞</div>
         <h1>Muruwasi</h1>
-        <p>Sistema de Gestión</p>
+        <p>Sistema de gestión</p>
     </div>
 
     <div class="card">
@@ -173,7 +173,7 @@
                 <p class="section-title"><i class="fas fa-user mr-1"></i>Datos personales</p>
 
                 <div class="form-group">
-                    <label class="form-label">Nombre Completo</label>
+                    <label class="form-label">Nombre completo</label>
                     <div class="input-icon">
                         <i class="fas fa-id-card icon-left"></i>
                         <input type="text" name="nombre"
@@ -191,7 +191,7 @@
                 <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label class="form-label">Nombre de Usuario</label>
+                            <label class="form-label">Nombre de usuario</label>
                             <div class="input-icon">
                                 <i class="fas fa-at icon-left"></i>
                                 <input type="text" name="usuario"
@@ -205,7 +205,7 @@
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label class="form-label">Correo Electrónico</label>
+                            <label class="form-label">Correo electrónico</label>
                             <div class="input-icon">
                                 <i class="fas fa-envelope icon-left"></i>
                                 <input type="email" name="email"
@@ -239,7 +239,7 @@
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label class="form-label">Confirmar Contraseña</label>
+                            <label class="form-label">Confirmar contraseña</label>
                             <div class="input-icon" style="position:relative">
                                 <i class="fas fa-lock icon-left"></i>
                                 <input type="password" name="password_confirmation" id="passwordConfirm"
@@ -304,7 +304,7 @@
     </div>
 
     <p class="text-center text-white-50 small mt-3">
-        &copy; {{ date('Y') }} Sistema de Gestión de Muruwasi
+        &copy; {{ date('Y') }} Sistema de gestión de Muruwasi
     </p>
 </div>
 

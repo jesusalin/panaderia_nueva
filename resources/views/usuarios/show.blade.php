@@ -12,34 +12,34 @@
     .us-av { width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.4rem;
         background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.3); overflow: hidden; position: relative; }
     .us-av img { width: 100%; height: 100%; object-fit: cover; }
-    .us-punto { position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #1a1a2e; background: #adb5bd; }
-    .us-punto.en_linea { background: #2ecc71; } .us-punto.activo { background: #2ecc71; } .us-punto.poco_activo { background: #f1c40f; } .us-punto.sin_actividad, .us-punto.nunca { background: #e67e22; }
+    .us-punto { position: absolute; bottom: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--m-ink-deep); background: #adb5bd; }
+    .us-punto.en_linea { background: var(--m-success); } .us-punto.activo { background: var(--m-success); } .us-punto.poco_activo { background: var(--m-maiz); } .us-punto.sin_actividad, .us-punto.nunca { background: var(--m-maiz); }
     .us-dias { display: flex; align-items: flex-end; gap: 4px; height: 110px; margin-top: .4rem; }
     .us-dias .d { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-    .us-dias .d span { width: 100%; max-width: 26px; background: linear-gradient(180deg, #d9653a, #b5451b); border-radius: 4px 4px 0 0; min-height: 2px; }
-    .us-dias .d.hoy span { background: linear-gradient(180deg, #34c27d, #1e8e5a); }
+    .us-dias .d span { width: 100%; max-width: 26px; background: linear-gradient(180deg, var(--m-brand-light), var(--m-brand)); border-radius: 4px 4px 0 0; min-height: 2px; }
+    .us-dias .d.hoy span { background: var(--m-success); }
     .us-dias .d em { font-style: normal; font-size: .6rem; color: var(--m-muted); margin-top: .2rem; }
     .us-dias .d b { font-size: .6rem; color: var(--m-muted); }
     .us-trab { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; }
-    .us-trab div { background: #faf7f4; border-radius: 10px; padding: .6rem .75rem; }
+    .us-trab div { background: var(--m-surface-2); border-radius: 10px; padding: .6rem .75rem; }
     .us-trab b { display: block; font-size: 1.15rem; color: var(--m-text); line-height: 1.15; }
     .us-trab span { font-size: .72rem; color: var(--m-muted); }
-    body.dark-mode .us-trab div { background: #24243b; }
-    body.dark-mode .us-trab b { color: #f0f0f7; }
+    body.dark-mode .us-trab div { background: var(--m-surface-2); }
+    body.dark-mode .us-trab b { color: var(--m-text); }
     .us-perm { margin-bottom: .7rem; }
-    .us-perm h6 { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--m-muted); margin: 0 0 .35rem; }
+    .us-perm h6 { font-size: .78rem; font-weight: 800; color: var(--m-muted); margin: 0 0 .35rem; }
     .us-perm .p { display: inline-flex; align-items: center; gap: .3rem; background: var(--m-brand-soft); color: var(--m-brand-text); border-radius: 20px; padding: .18rem .6rem; font-size: .76rem; font-weight: 700; margin: 0 .25rem .3rem 0; }
     .us-perm .p.no { background: var(--m-surface-3); color: var(--m-muted-2); font-weight: 600; text-decoration: line-through; }
-    body.dark-mode .us-perm .p { background: rgba(181,69,27,.2); color: #ffb38f; }
-    body.dark-mode .us-perm .p.no { background: #24243b; color: var(--m-muted-2); }
+    body.dark-mode .us-perm .p { background: color-mix(in srgb, var(--m-brand) 20%, transparent); color: var(--m-brand-text); }
+    body.dark-mode .us-perm .p.no { background: var(--m-surface-2); color: var(--m-muted-2); }
     .us-act { list-style: none; margin: 0; padding: 0; }
-    .us-act li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .4rem 0; border-bottom: 1px dashed #eee5dd; font-size: .84rem; }
+    .us-act li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .4rem 0; border-bottom: 1px dashed var(--m-border); font-size: .84rem; }
     .us-act li:last-child { border-bottom: 0; }
     .us-act .ic { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: .78rem; }
-    .us-act .ic.info { background: #eef4fb; color: var(--m-info-text); } .us-act .ic.secondary { background: var(--m-surface-3); color: var(--m-muted); } .us-act .ic.danger { background: #fdecea; color: var(--m-danger-text); }
-    .us-act .ic.success { background: #e9f8ef; color: var(--m-success-text); } .us-act .ic.warning { background: #fff4e0; color: var(--m-warning-text); } .us-act .ic.primary { background: var(--m-brand-soft); color: var(--m-brand-text); }
+    .us-act .ic.info { background: #eef4fb; color: var(--m-info-text); } .us-act .ic.secondary { background: var(--m-surface-3); color: var(--m-muted); } .us-act .ic.danger { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    .us-act .ic.success { background: #e9f8ef; color: var(--m-success-text); } .us-act .ic.warning { background: var(--m-warning-soft); color: var(--m-warning-text); } .us-act .ic.primary { background: var(--m-brand-soft); color: var(--m-brand-text); }
     .us-act small { color: var(--m-muted); white-space: nowrap; }
-    body.dark-mode .us-act li { border-color: #33334d; }
+    body.dark-mode .us-act li { border-color: var(--m-border); }
 </style>
 @endpush
 
@@ -54,13 +54,13 @@
     $maxDia = max(1, $dias->max('n'));
 @endphp
 
-<div class="inv-hero" style="--acento: {{ $u->estado === 'activo' ? ($esAdmin ? '#c0392b' : '#b5451b') : '#6c757d' }}">
+<div class="inv-hero" style="--acento: {{ $u->estado === 'activo' ? ($esAdmin ? 'var(--m-danger)' : 'var(--m-brand)') : '#6c757d' }}">
     <div class="us-av">@if($u->foto_url)<img src="{{ $u->foto_url }}" alt="">@else{{ $u->iniciales }}@endif<span class="us-punto {{ $act['clave'] }}"></span></div>
     <div>
         <small>{{ $esAdmin ? 'Administrador' : 'Usuario' }} · {{ '@' . $u->usuario }}{{ $u->apodo ? ' · ' . $u->apodo : '' }}{{ $u->estado !== 'activo' ? ' · cuenta desactivada' : '' }}{{ $yo ? ' · eres tú' : '' }}</small>
         <h3>{{ $u->nombre }}</h3>
         <small style="text-transform:none;letter-spacing:0;opacity:.85">
-            @if($act['clave'] === 'en_linea')<i class="fas fa-circle mr-1" style="color:#2ecc71;font-size:.55rem"></i>En línea ahora
+            @if($act['clave'] === 'en_linea')<i class="fas fa-circle mr-1" style="color:var(--m-success);font-size:.55rem"></i>En línea ahora
             @elseif($u->ultimo_acceso) Último acceso: {{ $u->ultimo_acceso->format('d/m/Y H:i') }} ({{ $u->ultimo_acceso->locale('es')->diffForHumans() }})
             @else Nunca ingresó @endif
         </small>

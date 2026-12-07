@@ -11,6 +11,7 @@ use App\Http\Controllers\ComprasController;
 use App\Http\Controllers\VentasController;
 use App\Http\Controllers\ClientesController;
 use App\Http\Controllers\UsuariosController;
+use App\Http\Controllers\AparienciaController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\MovimientosController;
 use App\Http\Controllers\ProduccionController;
@@ -24,6 +25,9 @@ use App\Http\Controllers\SugerenciasController;
 
 // Redirigir raíz al dashboard
 Route::get('/', fn() => redirect()->route('dashboard'));
+
+// Logo de la panadería (público: también sale en el inicio de sesión)
+Route::get('marca/logo', [AparienciaController::class, 'logo'])->name('marca.logo');
 
 // Rutas protegidas por autenticación
 Route::middleware(['auth'])->group(function () {
@@ -61,6 +65,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('backups/{archivo}/verificar', [BackupController::class, 'verificar'])->name('backups.verificar');
         Route::post('backups/{archivo}/proteger', [BackupController::class, 'proteger'])->name('backups.proteger');
         Route::post('backups/{archivo}/nota', [BackupController::class, 'nota'])->name('backups.nota');
+
+        // Apariencia: logo de la panadería
+        Route::get('apariencia', [AparienciaController::class, 'index'])->name('apariencia.index');
+        Route::post('apariencia/logo', [AparienciaController::class, 'guardarLogo'])->name('apariencia.logo.guardar');
+        Route::delete('apariencia/logo', [AparienciaController::class, 'quitarLogo'])->name('apariencia.logo.quitar');
     });
 
     // Cada pantalla tiene su propio permiso ("modulo.pantalla"), así el admin elige

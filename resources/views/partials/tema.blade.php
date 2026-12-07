@@ -1,65 +1,88 @@
 {{--
-    Tema visual de Muruwasi (estilo limpio tipo Shopify / Zoho Inventory con los colores de la panadería).
+    Tema visual de Muruwasi: azul añil para trabajar y dorado (el de las espigas del logo) como acento,
+    sobre un fondo color piedra. Los bloques azules llevan el "papel de panadería": panes dibujados
+    a línea que se repiten, con espigas doradas y una luz de horno. Letra Archivo: títulos anchos.
     Va DESPUÉS de los estilos del layout y de cada pantalla, así que manda sobre ellos.
 
     Todo sale de variables (tokens): para cambiar un color se cambia aquí y se aplica en todo
     el sistema, en modo claro y en modo oscuro (body.dark-mode).
 --}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
-    :root {
-        --m-bg: #f0eee9;            /* fondo de la página (un poco más oscuro que las tarjetas, para que se distingan) */
-        --m-surface: #ffffff;       /* tarjetas, tablas, menú */
-        --m-surface-2: #faf9f7;     /* cabeceras de tabla, zonas secundarias */
-        --m-surface-3: #efebe5;     /* hover, chips */
-        --m-border: #e7e3dd;
-        --m-border-strong: #d8d3cb;
-        --m-text: #1d1b19;
-        --m-text-2: #4b4741;
-        --m-muted: #7b756d;
-        --m-muted-2: #8f897f;     /* textos de apoyo más suaves (fechas, unidades) */
-        --m-brand: #b5451b;
-        --m-brand-hover: #983812;
-        --m-brand-soft: #fbefe8;
-        --m-brand-text: #a33d15;
-        --m-success: #1a7f4b;  --m-success-soft: #e5f4ec; --m-success-text: #166c40;
-        --m-danger: #c23a2b;   --m-danger-soft: #fdeceA;  --m-danger-text: #b03224;
-        --m-warning: #b26a00;  --m-warning-soft: #fdf2dd; --m-warning-text: #8f5500;
-        --m-info: #1f6fa8;     --m-info-soft: #e5f1fa;    --m-info-text: #1b6197;
-        --m-shadow: 0 1px 2px rgba(29, 27, 25, .07), 0 1px 3px rgba(29, 27, 25, .05);
-        --m-shadow-hover: 0 10px 28px rgba(29, 27, 25, .14), 0 2px 6px rgba(29, 27, 25, .06);
-        --m-radius: 12px;
-        --m-focus: 0 0 0 3px rgba(181, 69, 27, .18);
+        :root {
+        /* Piedra y papel */
+        --m-bg: #e6e9e3;            /* fondo: piedra (gris verdoso, no crema) */
+        --m-surface: #fcfcfa;       /* papel: tarjetas, tablas */
+        --m-surface-2: #f3f5f0;     /* cabeceras de tabla, zonas secundarias */
+        --m-surface-3: #e9ece5;     /* hover, chips */
+        --m-border: #d9ddd4;
+        --m-border-strong: #c3c8bd;
+        /* Tinta añil */
+        --m-text: #1c2140;
+        --m-text-2: #3d4366;
+        --m-muted: #5f6582;
+        --m-muted-2: #767c97;
+        --m-ink-deep: #1b2350;      /* menú lateral y bloques destacados */
+        --m-ink-mid: #283372;
+        --m-ink-luz: #24307a;      /* el azul de los bloques, un poco más claro a la derecha */
+        /* Color de trabajo: añil */
+        --m-brand: #2e3f99;
+        --m-brand-hover: #24327d;
+        --m-brand-deep: #1d2866;
+        --m-brand-light: #4a5dc4;
+        --m-brand-soft: #e4e8f6;
+        --m-brand-text: #2b3b91;
+        /* Acentos de marca */
+        --m-cochinilla: #a4134d;
+        --m-maiz: #e0a526;
+        --m-muna: #2f7350;
+        --m-crudo: #f3efe6;
+        /* Estados */
+        --m-success: #2f7350;  --m-success-soft: #e2efe6; --m-success-text: #245d40;
+        --m-danger: #b42318;   --m-danger-soft: #fae8e6;  --m-danger-text: #9f1f15;
+        --m-warning: #a36a00;  --m-warning-soft: #faf0d8; --m-warning-text: #7f5300;
+        --m-info: #17707b;     --m-info-soft: #e0f0f1;    --m-info-text: #145f69;
+        --m-shadow: 0 1px 0 rgba(28, 33, 64, .05);
+        --m-shadow-hover: 0 6px 18px rgba(28, 33, 64, .12);
+        --m-radius: 10px;
+        --m-radius-ctl: 7px;
+        --m-focus: 0 0 0 3px rgba(46, 63, 153, .22);
+@include('partials.panaderia')
     }
 :root body.dark-mode{
-        --m-bg: #14141f;
-        --m-surface: #1f1f33;
-        --m-surface-2: #24243b;
-        --m-surface-3: #2c2c44;
-        --m-border: #33334d;
-        --m-border-strong: #41415f;
-        --m-text: #f0f0f6;
-        --m-text-2: #cfcfe0;
-        --m-muted: #a2a2c0;
-        --m-muted-2: #8b8baa;
-        --m-brand: #d6582a;
-        --m-brand-hover: #e86a3b;
-        --m-brand-soft: rgba(214, 88, 42, .18);
-        --m-brand-text: #ffa47a;
-        --m-success: #2f9e66;  --m-success-soft: rgba(76, 195, 138, .15); --m-success-text: #7be0ab;
-        --m-danger: #d8483a;   --m-danger-soft: rgba(255, 110, 95, .15);  --m-danger-text: #ffa093;
-        --m-warning: #c98411;  --m-warning-soft: rgba(240, 170, 60, .16); --m-warning-text: #ffcd7a;
-        --m-info: #2f86c4;     --m-info-soft: rgba(110, 182, 238, .15);   --m-info-text: #93cdf6;
-        --m-shadow: 0 1px 2px rgba(0, 0, 0, .35);
-        --m-shadow-hover: 0 8px 24px rgba(0, 0, 0, .45);
-        --m-focus: 0 0 0 3px rgba(255, 140, 90, .25);
+        --m-bg: #11142a;
+        --m-surface: #181c37;
+        --m-surface-2: #1e2343;
+        --m-surface-3: #262c51;
+        --m-border: #2d345d;
+        --m-border-strong: #3c4475;
+        --m-text: #eceef8;
+        --m-text-2: #c7cbe4;
+        --m-muted: #a0a6c8;
+        --m-muted-2: #868cb0;
+        --m-ink-deep: #0d1024;
+        --m-ink-mid: #1a2050;
+        --m-ink-luz: #182058;
+        --m-brand: #4e62d0;
+        --m-brand-hover: #6274dc;
+        --m-brand-deep: #2e3f99;
+        --m-brand-light: #7d8ff0;
+        --m-brand-soft: rgba(125, 143, 240, .16);
+        --m-brand-text: #a9b6ff;
+        --m-success: #2f8a5e;  --m-success-soft: rgba(76, 190, 130, .15); --m-success-text: #82dcab;
+        --m-danger: #d0453a;   --m-danger-soft: rgba(255, 110, 95, .15);  --m-danger-text: #ffa093;
+        --m-warning: #b97c0e;  --m-warning-soft: rgba(240, 175, 60, .15); --m-warning-text: #ffcd7a;
+        --m-info: #238793;     --m-info-soft: rgba(80, 190, 200, .14);    --m-info-text: #8fdbe3;
+        --m-shadow: 0 1px 0 rgba(0, 0, 0, .3);
+        --m-shadow-hover: 0 8px 22px rgba(0, 0, 0, .45);
+        --m-focus: 0 0 0 3px rgba(125, 143, 240, .3);
         color-scheme: dark;
     }
 
 :root /* ═════════════ Base ═════════════ */
     body, :root .tooltip, :root .popover, :root .modal, :root .dropdown-menu, :root input, :root select, :root textarea, :root button{
-        font-family: 'Inter', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
     }
 :root body{ color: var(--m-text); background: var(--m-bg); -webkit-font-smoothing: antialiased; font-size: .935rem; }
 :root .content-wrapper, :root body.dark-mode .content-wrapper{ background: var(--m-bg); }
@@ -69,7 +92,7 @@
 :root a{ color: var(--m-brand-text); }
 :root a:hover{ color: var(--m-brand-hover); }
 :root hr{ border-color: var(--m-border); }
-::selection{ background: rgba(181, 69, 27, .2); }
+::selection{ background: rgba(224, 165, 38, .35); }
 :root .text-muted{ color: var(--m-muted) !important; }
 :root .text-body{ color: var(--m-text) !important; }
 :root .text-dark{ color: var(--m-text) !important; }
@@ -94,8 +117,8 @@
     }
 :root .brand-link > i.fa-bread-slice{
         width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, #c8562a, #8e3210); color: #fff; font-size: .95rem; margin-right: .15rem !important;
-        box-shadow: 0 2px 6px rgba(181, 69, 27, .35);
+        background: linear-gradient(135deg, var(--m-brand-light), var(--m-brand-deep)); color: #fff; font-size: .95rem; margin-right: .15rem !important;
+        box-shadow: 0 2px 6px rgba(46, 63, 153, .35);
     }
 :root .brand-link .brand-text{ font-weight: 800 !important; font-size: 1.12rem; letter-spacing: -.02em; color: var(--m-text); }
 :root .brand-link .brand-text::after{ content: 'Panadería'; display: block; font-size: .66rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--m-muted); margin-top: -.15rem; }
@@ -278,7 +301,7 @@
 :root .badge-primary{ background: var(--m-brand); color: #fff; }
 :root .badge-secondary{ background: var(--m-surface-3); color: var(--m-text-2); }
 :root .badge-light, :root body.dark-mode .badge-light{ background: var(--m-surface-3); color: var(--m-text-2); }
-:root .ic-badge .badge-soft-danger{ background: #e74c3c !important; color: #fff !important; }
+:root .ic-badge .badge-soft-danger{ background: var(--m-danger) !important; color: #fff !important; }
 :root .ic-badge .badge-soft-secondary{ background: rgba(15, 15, 25, .65) !important; color: #fff !important; }
 
 :root /* ═════════════ Avisos ═════════════ */
@@ -360,9 +383,9 @@
     /* ═════════════ Se nota lo que se presiona ═════════════
        Al pasar el mouse: se levanta y marca el borde. Al presionar: baja y se oscurece un poco. */
     :root .btn:not(:disabled):not(.disabled):active, :root .btn-icon:not(:disabled):active { transform: translateY(1px) scale(.97); filter: brightness(.92); }
-    :root .btn-light:hover, :root .btn-default:hover { border-color: var(--m-muted-2) !important; box-shadow: 0 2px 6px rgba(29, 27, 25, .1); }
+    :root .btn-light:hover, :root .btn-default:hover { border-color: var(--m-muted-2) !important; box-shadow: 0 2px 6px rgba(28, 33, 64, .1); }
     :root .btn-light:active, :root .btn-default:active { background: var(--m-border) !important; }
-    :root .btn-icon:hover { box-shadow: 0 3px 8px rgba(29, 27, 25, .15); }
+    :root .btn-icon:hover { box-shadow: 0 3px 8px rgba(28, 33, 64, .15); }
     :root .list-row:hover, :root .item-card:hover, :root .cat-card:hover, :root .stat-card:hover, :root .clic-tarjeta:hover,
     :root [data-href]:hover:not(tr):not(.clic-fila) {
         border-color: var(--m-border-strong) !important; box-shadow: var(--m-shadow-hover) !important;
@@ -371,12 +394,260 @@
     :root .clic-fila:hover, :root tr[data-href]:hover { background-color: var(--m-surface-3) !important; box-shadow: inset 3px 0 0 var(--m-brand) !important; }
     :root .clic-fila:active, :root tr[data-href]:active { background-color: var(--m-border) !important; }
     :root .table-modern tbody tr:hover, :root .table-hover tbody tr:hover, :root .rp-tabla tbody tr:hover { background: var(--m-surface-3) !important; }
-    :root a.inv-chip:hover, :root .kd-chip:hover, :root .sk-orden-op:hover, :root .cd-tabs a:hover, :root .perm-chip:hover { filter: brightness(.96); box-shadow: 0 2px 6px rgba(29, 27, 25, .1); }
+    :root a.inv-chip:hover, :root .kd-chip:hover, :root .sk-orden-op:hover, :root .cd-tabs a:hover, :root .perm-chip:hover { filter: brightness(.96); box-shadow: 0 2px 6px rgba(28, 33, 64, .1); }
     :root a.inv-chip:active, :root .kd-chip:active, :root .sk-orden-op:active, :root .cd-tabs a:active { transform: scale(.97); }
     :root .nav-sidebar .nav-link:active { transform: scale(.98); background: var(--m-border) !important; }
     :root .dropdown-item:active { background: var(--m-border) !important; color: var(--m-text) !important; }
     :root .form-control:hover:not(:focus):not(:disabled) { border-color: var(--m-muted-2); }
-    /* Al usar el teclado (Tab), un anillo naranja muestra dónde estás */
+    /* Al usar el teclado (Tab), un anillo añil muestra dónde estás */
     :root a:focus-visible, :root button:focus-visible, :root [tabindex]:focus-visible, :root summary:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
     body.dark-mode .btn-light:active, body.dark-mode .btn-default:active { background: var(--m-surface-3) !important; }
+
+    /* ══════════════════════════════════════════════════════════════════
+       IDENTIDAD MURUWASI
+       Sobria a propósito:
+       Todo lo demás es sobrio: tinta añil sobre papel, filas tipo cuaderno de almacén,
+       etiquetas en texto normal (sin MAYÚSCULAS) y números alineados en columnas.
+       ══════════════════════════════════════════════════════════════════ */
+    :root body { font-size: .925rem; letter-spacing: 0; }
+    :root h1, :root h2, :root h3, :root h4, :root .page-toolbar h2, :root .dash-greeting h2, :root .cat-toolbar h2,
+    :root .modal-title, :root .inv-hero h3, :root .section-heading {
+        font-variation-settings: 'wdth' 112; font-weight: 760; letter-spacing: -.012em;
+    }
+    :root .page-toolbar h2 { font-size: 1.62rem; line-height: 1.15; }
+    :root .page-toolbar p { font-size: .9rem; max-width: 70ch; }
+    :root .lr-amount, :root .rp-value, :root td.num, :root .num, :root .lm-value, :root .item-card-price, :root .table td,
+    :root .inv-hero b, :root .rp-tabla td, :root .pg-link { font-variant-numeric: tabular-nums; }
+
+    /* Etiquetas: texto normal, sin mayúsculas ni letras separadas */
+    :root .rp-label, :root .lr-meta .lm-label, :root .filter-bar label.fb-label, :root .stat-card .label, :root .sug-cab,
+    :root .table thead th, :root .table-modern thead th, :root .rp-tabla thead th, :root .inv-tabla thead th,
+    :root .nav-header-toggle, :root .nav-sidebar .nav-header, :root .cp-titulo, :root .section-heading small,
+    :root .sk-orden-lbl, :root .perm-acciones-lbl, :root .cd-dia small, :root .inv-hero small {
+        text-transform: none !important; letter-spacing: 0 !important;
+    }
+    :root .rp-label, :root .lr-meta .lm-label, :root .filter-bar label.fb-label, :root .sk-orden-lbl { font-size: .78rem !important; font-weight: 600 !important; }
+    :root .table thead th, :root .table-modern thead th, :root .rp-tabla thead th, :root .inv-tabla thead th { font-size: .78rem !important; font-weight: 650 !important; }
+
+    /* ── Menú lateral: tinta añil ── */
+    :root .main-sidebar, :root .main-sidebar::before { background: var(--m-ink-deep) !important; border-right: 0 !important; }
+    :root .layout-fixed .main-sidebar { scrollbar-color: rgba(255,255,255,.18) transparent; }
+    :root .layout-fixed .main-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); }
+    :root .brand-link, :root .brand-link:hover {
+        background: var(--m-ink-deep) !important; color: #fff !important;
+        position: relative; border-bottom: 1px solid rgba(255,255,255,.08) !important;
+    }
+    /* Logo (fondo negro con letras blancas y espigas doradas): en círculo, con un aro dorado suave
+       que recoge el color de las espigas, para que no se vea como un cuadro negro pegado */
+    :root .brand-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #000;
+        box-shadow: 0 0 0 1.5px rgba(224, 165, 38, .55); margin-right: .55rem; }
+    @media (min-width: 992px) { :root body.sidebar-collapse .main-sidebar .brand-link .brand-logo { margin: 0; } }
+    :root .brand-link .brand-text { color: #fff !important; font-variation-settings: 'wdth' 118; font-weight: 800 !important; letter-spacing: 0 !important; }
+    :root .brand-link .brand-text::after { text-transform: none !important; letter-spacing: 0 !important; color: #a9b0d8 !important; font-size: .72rem !important; font-weight: 500 !important; font-variation-settings: 'wdth' 100; }
+    :root .nav-sidebar .nav-link, :root .sidebar-dark-primary .nav-sidebar .nav-link { color: #cdd1ea !important; }
+    :root .nav-sidebar .nav-link .nav-icon { color: #8d95c4 !important; }
+    :root .nav-sidebar .nav-link:hover, :root .sidebar-dark-primary .nav-sidebar .nav-link:hover { background: rgba(255,255,255,.07) !important; color: #fff !important; }
+    :root .nav-sidebar .nav-link:hover .nav-icon { color: #fff !important; }
+    :root .nav-sidebar .nav-link.active, :root .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active, :root .sidebar-dark-primary .nav-sidebar .nav-link.active {
+        background: rgba(224, 165, 38, .14) !important; color: #fff !important; box-shadow: inset 3px 0 0 var(--m-maiz) !important;
+    }
+    :root .nav-sidebar .nav-link.active .nav-icon { color: var(--m-maiz) !important; }
+    :root .nav-header-toggle, :root .nav-sidebar .nav-header { color: #8d95c4 !important; font-size: .8rem !important; font-weight: 650 !important; }
+    :root .nav-header-toggle:hover, :root .nav-section.open .nav-header-toggle { color: #fff !important; }
+    :root .nav-sidebar .nav-link:active { background: rgba(255,255,255,.12) !important; }
+    :root .menu-orden-btn { background: transparent; border-color: rgba(255,255,255,.2); color: #cdd1ea; }
+    :root .menu-orden-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+    :root .menu-orden-btn-ok, :root .menu-orden-btn-ok:hover { background: var(--m-maiz); border-color: var(--m-maiz); color: #231700; }
+    :root .menu-orden-ayuda { color: #f3d48a; }
+    :root .menu-orden-check { color: #cdd1ea; }
+    :root body.menu-editando .menu-orden-bar { background: var(--m-ink-deep); }
+    :root body.menu-editando #menuLateral .nav-item > .nav-link, :root body.menu-editando #menuLateral .nav-header-toggle { outline-color: rgba(255,255,255,.15); }
+    :root .menu-grip { color: #8d95c4; }
+    @media (min-width: 992px) {
+        :root body.sidebar-collapse #menuLateral .nav-header-toggle { background: rgba(255,255,255,.14) !important; }
+        :root body.sidebar-collapse #menuLateral .nav-link .nav-icon { color: #cdd1ea !important; }
+        :root body.sidebar-collapse #menuLateral .nav-link.active .nav-icon { color: var(--m-maiz) !important; }
+        :root body.sidebar-collapse .brand-link { padding-bottom: 1.15rem !important; }
+    }
+
+    /* ── Superficies planas: borde fino, casi sin sombra; radios según jerarquía ── */
+    :root .card, :root .table-card, :root .filter-bar, :root .item-card, :root .rp-stat, :root .stat-card, :root .kpi-card, :root .cat-card,
+    :root .rp-filter, :root .rp-caja, :root .inv-box, :root .cd-hist, :root .cd-cerrar, :root .cd-dia > *, :root .info-box, :root .small-box {
+        border-radius: var(--m-radius) !important; box-shadow: var(--m-shadow) !important;
+    }
+    :root .btn, :root .form-control, :root .custom-select, :root .input-group-text, :root .btn-icon { border-radius: var(--m-radius-ctl) !important; }
+    :root .btn { font-weight: 600; }
+    :root .btn-warning { background: var(--m-maiz); border-color: var(--m-maiz); color: #231700; }
+    :root .btn-warning:hover { background: #cc9418; border-color: #cc9418; color: #231700; }
+    :root .badge-warning { background: var(--m-maiz); color: #231700; }
+
+    /* Listas como cuaderno de almacén: una sola hoja con renglones, no tarjetas sueltas */
+    :root .list-rows { gap: 0 !important; background: var(--m-surface); border: 1px solid var(--m-border); border-radius: var(--m-radius); overflow: hidden; box-shadow: var(--m-shadow); }
+    :root .list-rows > .list-row {
+        border: 0 !important; border-bottom: 1px solid var(--m-border) !important; border-radius: 0 !important;
+        box-shadow: none !important; margin: 0 !important; background: var(--m-surface) !important;
+    }
+    :root .list-rows > .list-row:last-child { border-bottom: 0 !important; }
+    :root .list-rows > .list-row:hover { background: var(--m-surface-2) !important; box-shadow: inset 3px 0 0 var(--m-brand) !important; transform: none !important; }
+
+    /* Íconos de fila: tinta sobre fondo suave, sin degradados */
+    :root .lr-icon, :root .row-icon { background: var(--m-brand-soft) !important; color: var(--m-brand-text) !important; }
+    :root .lr-icon.success { background: var(--m-success-soft) !important; color: var(--m-success-text) !important; }
+    :root .lr-icon.danger  { background: var(--m-danger-soft) !important;  color: var(--m-danger-text) !important; }
+    :root .lr-icon.warning { background: var(--m-warning-soft) !important; color: var(--m-warning-text) !important; }
+    :root .lr-icon.info    { background: var(--m-info-soft) !important;    color: var(--m-info-text) !important; }
+
+    /* Bloques destacados (cierre del día, fichas): tinta añil */
+    :root .inv-hero { position: relative; overflow: hidden; background: var(--m-ink-deep) !important; }
+    :root .inv-hero .cp-estado { background: rgba(255, 255, 255, .16) !important; color: #fff !important; }
+    :root .inv-hero .btn-outline-light { color: #fff !important; border-color: rgba(255, 255, 255, .45) !important; background: transparent !important; }
+    :root .inv-hero .btn-outline-light:hover { background: rgba(255, 255, 255, .12) !important; }
+    :root .btn-cart-add:disabled { color: var(--m-muted) !important; }
+
+    /* Tarjetas de catálogo: cabecera de tinta (sin el degradado azul→naranja) */
+    :root .item-card-media { background: color-mix(in srgb, var(--m-brand) 9%, var(--m-surface)) !important; color: color-mix(in srgb, var(--m-brand) 55%, var(--m-surface)) !important; height: 88px; }
+    :root .item-card-media img { filter: none; }
+    :root .item-card:hover { border-color: var(--m-brand-light) !important; }
+    :root .clic-tarjeta:hover .item-card-title, :root .clic-tarjeta:hover .item-card-title a { color: var(--m-brand-text) !important; }
+    :root .clic-tarjeta .clic-ver { background: var(--m-surface); color: var(--m-brand-text); }
+
+    /* ══════════════════════════════════════════════════════════════════
+       REFINAMIENTO
+       Menos ruido de color: el color queda para lo que significa algo (stock bajo, por recibir,
+       anulado). Las acciones repetidas en cada tarjeta van neutras y se colorean al pasar el mouse.
+       ══════════════════════════════════════════════════════════════════ */
+
+    /* Botones de icono (ajustar, editar, eliminar, historial): neutros, del mismo tono en todas las pantallas */
+    :root .btn-icon.btn-info, :root .btn-icon.btn-warning, :root .btn-icon.btn-primary,
+    :root .btn-icon.btn-success, :root .btn-icon.btn-secondary, :root .btn-icon.btn-danger {
+        background: var(--m-surface-2) !important; color: var(--m-text-2) !important;
+        box-shadow: inset 0 0 0 1px var(--m-border) !important;
+    }
+    :root .btn-icon.btn-danger { color: var(--m-danger-text) !important; }
+    :root .btn-icon.btn-info:hover, :root .btn-icon.btn-warning:hover, :root .btn-icon.btn-primary:hover,
+    :root .btn-icon.btn-success:hover, :root .btn-icon.btn-secondary:not(.is-locked):hover {
+        background: var(--m-brand) !important; color: #fff !important; box-shadow: none !important;
+    }
+    :root .btn-icon.btn-danger:not(.is-locked):hover { background: var(--m-danger) !important; color: #fff !important; box-shadow: none !important; }
+    :root .btn-icon.is-locked { color: var(--m-muted-2) !important; }
+
+    /* Filtros activos: en modo oscuro el estilo oscuro de cada pantalla tapaba el "activo" */
+    :root body.dark-mode .inv-chip.activo { background: var(--m-brand) !important; border-color: var(--m-brand) !important; color: #fff !important; }
+    :root body.dark-mode .cd-d.activo { border-color: var(--m-brand-light) !important; }
+    :root .inv-chip { border-color: var(--m-border) !important; }
+    :root .inv-chip.activo { border-color: var(--m-brand) !important; }
+
+    /* Tarjetas de cifras: sin la raya de color a la izquierda (el ícono ya dice qué es) */
+    :root .usr-stat, :root .stat-card, :root .rp-stat { border-left: 1px solid var(--m-border) !important; }
+    :root .cp-pr { border-left: 3px solid var(--m-maiz) !important; }
+
+    /* Resumen de reportes: el color de cada cifra pasa a un punto junto a su nombre */
+    :root .rh-kpi { border-left: 1px solid var(--m-border) !important; }
+    :root .rh-kpi small::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--m-brand)); margin-right: .4rem; vertical-align: 1px; }
+    :root .rep-card .rc-icon { background: var(--m-brand-soft) !important; color: var(--m-brand-text) !important; }
+    :root .rep-card { border: 1px solid var(--m-border) !important; }
+    :root .rep-card:hover { border-color: var(--m-brand-light) !important; }
+
+    /* Tarjetas de catálogo: cabecera más baja, para ver más insumos sin bajar */
+    :root .item-card-media { height: 64px !important; font-size: 1.55rem; }
+    :root .item-card-media > .fas, :root .item-card-media > .far { font-size: 1.55rem; }
+    /* los letreros de la tarjeta (Stock bajo, Agotado, Inactivo, Control) mantienen su ícono pequeño */
+    :root .item-card-media .ic-badge .fas, :root .item-card-media .ic-badge .far,
+    :root .item-card-media .badge-soft .fas, :root .item-card-media .badge-soft .far { font-size: .7rem !important; vertical-align: 0; }
+
+    /* Barras de stock y de gráficos: planas, en los colores del tema */
+    :root .stock-gauge .sg-track, :root .ai-barra { background: var(--m-surface-3) !important; }
+    :root .stock-gauge .sg-fill.ok { background: var(--m-success) !important; }
+    :root .stock-gauge .sg-fill.bajo { background: var(--m-danger) !important; }
+
+    /* ══════════════════════════════════════════════════════════════════
+       PAPEL DE PANADERÍA
+       Los bloques azules llevan panes dibujados a línea (croissant, baguette, muffin, dona, rol de
+       canela, pan de molde, rodillo, batidor, espiga), como el papel con que se envuelve el pan.
+       Se ven más tenues detrás del texto. Las cabeceras principales suman espigas doradas con una
+       luz de horno detrás. En el menú los panes aparecen abajo, donde no hay opciones.
+       ══════════════════════════════════════════════════════════════════ */
+    :root .main-sidebar, :root .main-sidebar::before {
+        background:
+            linear-gradient(180deg, var(--m-ink-deep) 0, var(--m-ink-deep) max(46%, calc(100% - 340px)), color-mix(in srgb, var(--m-ink-deep) 50%, transparent) max(66%, calc(100% - 200px)), transparent 100%),
+            var(--m-papel-menu) 0 0 / 440px 440px repeat,
+            var(--m-ink-deep) !important;
+    }
+    :root .brand-link, :root .brand-link:hover { background: transparent !important; }
+
+    :root :is(.inv-hero, .pfm-hero, .stat-hero, .pdx-hero, .re-hero, .cs-head, .np-res-head, .cart-drawer-head, .dash-greeting,
+              .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header) {
+        position: relative; isolation: isolate; overflow: hidden;
+        /* azul con profundidad: un poco más claro hacia la derecha */
+        background: linear-gradient(100deg, var(--m-ink-deep) 0%, var(--m-ink-deep) 45%, var(--m-ink-luz) 100%) !important;
+    }
+    :root :is(.inv-hero, .pfm-hero, .stat-hero, .pdx-hero, .re-hero, .cs-head, .np-res-head, .cart-drawer-head, .dash-greeting,
+              .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::before {
+        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        background: var(--m-papel) 0 0 / 440px 440px repeat;
+        -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.5) 35%, #000 70%);
+                mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.5) 35%, #000 70%);
+    }
+    /* Cabeceras con espigas: el papel se aparta alrededor de ellas */
+    :root :is(.dash-greeting, .pfm-hero, .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::before {
+        -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.55) 30%, #000 52%, #000 62%, rgba(0,0,0,.1) 85%);
+                mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.55) 30%, #000 52%, #000 62%, rgba(0,0,0,.1) 85%);
+    }
+    :root :is(.dash-greeting, .pfm-hero, .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::after {
+        content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 420px; max-width: 60%; z-index: -1; pointer-events: none;
+        background:
+            var(--m-espigas) right bottom / auto 100% no-repeat,
+            radial-gradient(ellipse 55% 85% at 78% 100%, rgba(224,165,38,.28) 0%, rgba(224,165,38,.08) 45%, transparent 75%);
+    }
+
+    /* Cabeceras con cifras a la derecha (Nueva compra, Recibir, Ajuste): las espigas se apartan
+       al borde y se aclaran, para que las cifras se lean siempre */
+    :root :is(.pfm-hero, .dash-greeting):has(.ph-datos, .ih-datos)::after { right: -150px; opacity: .45; }
+
+    /* Las cifras de la derecha van sobre un paño, para que el papel no las tape */
+    :root .inv-hero .ih-datos { background: color-mix(in srgb, var(--m-ink-deep) 78%, transparent); border-radius: var(--m-radius); padding: .55rem .95rem;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, .06); }
+
+    /* Saludo del inicio */
+    :root .dash-greeting { color: #fff; border-radius: var(--m-radius); padding: 1.5rem 1.6rem; }
+    :root .dash-greeting h2 { color: #fff !important; font-size: 2rem; }
+    :root .dash-greeting p { color: rgba(255, 255, 255, .78) !important; }
+    :root .dash-greeting .dg-hoy { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    :root .dash-greeting .dg-hoy a { display: inline-flex; align-items: center; gap: .45rem; padding: .38rem .75rem; border-radius: 999px;
+        background: rgba(255, 255, 255, .1); color: #fff; font-size: .84rem; text-decoration: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+        transition: background .15s; }
+    :root .dash-greeting .dg-hoy a:hover { background: rgba(255, 255, 255, .18); }
+    :root .dash-greeting .dg-hoy a b { font-weight: 750; }
+    :root .dash-greeting .dg-hoy a i { color: var(--m-maiz); }
+    :root .dash-greeting .dg-hoy a.aviso { background: rgba(224, 165, 38, .2); box-shadow: inset 0 0 0 1px rgba(224,165,38,.45); }
+    @media (max-width: 767px) { :root :is(.dash-greeting, .pfm-hero, .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::after { opacity: .45; } :root .dash-greeting h2 { font-size: 1.55rem; } }
+
+    /* Pantallas vacías: saco de harina con panes, a color (misma ilustración que el kardex) */
+    :root .empty-state { text-align: center; padding: 2rem 1rem 2.5rem; color: var(--m-muted); }
+    :root .empty-state::before {
+        content: ''; display: block; width: 220px; max-width: 70%; aspect-ratio: 340 / 262; margin: 0 auto 1rem;
+        background: var(--m-ilus-vacio) center / contain no-repeat;
+    }
+    :root body.dark-mode .empty-state::before { background-image: var(--m-ilus-vacio-oscuro); }
+    /* Las otras pantallas vacías del sistema usan la misma ilustración (más chica en carrito y compra) */
+    :root :is(.cf-vacio, .prod-empty-panel, .cart-empty, .nc-vacio) { text-align: center; }
+    :root :is(.cf-vacio, .prod-empty-panel, .cart-empty, .nc-vacio)::before {
+        content: ''; display: block; width: 190px; max-width: 70%; aspect-ratio: 340 / 262; margin: 0 auto .8rem;
+        background: var(--m-ilus-vacio) center / contain no-repeat;
+    }
+    :root :is(.cart-empty, .nc-vacio)::before { width: 140px; }
+    :root body.dark-mode :is(.cf-vacio, .prod-empty-panel, .cart-empty, .nc-vacio)::before { background-image: var(--m-ilus-vacio-oscuro); }
+    :root :is(.cf-vacio, .prod-empty-panel, .cart-empty, .nc-vacio) > i.fas { display: none !important; }
+    :root .nc-vacio { display: block !important; }
+    /* los íconos dentro de botones y enlaces de la pantalla vacía vuelven a su tamaño normal */
+    :root .empty-state .btn i, :root .empty-state a i { display: inline-block !important; font-size: inherit !important; margin: 0 .3rem 0 0 !important; opacity: 1 !important; color: inherit !important; }
+    :root .empty-state > i.fas, :root .empty-state > i.far, :root .empty-state > .es-icon { display: none !important; }
+    :root .empty-state p, :root .empty-state h5 { color: var(--m-text-2); }
+    /* "Sin mermas" es una buena noticia: ahí se queda el visto verde en vez de la canasta */
+    :root .empty-state:has(> i.fa-check-circle)::before { display: none; }
+    :root .empty-state > i.fa-check-circle { display: block !important; font-size: 2.6rem; margin-bottom: .8rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+        :root *, :root *::before, :root *::after { transition: none !important; animation: none !important; }
+    }
 </style>

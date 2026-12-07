@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@section('title', 'Detalle del Conteo')
+@section('title', 'Detalle del conteo')
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia Prima</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('conteo-fisico.index') }}">Conteo Físico</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia prima</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('conteo-fisico.index') }}">Conteo físico</a></li>
     <li class="breadcrumb-item"><a href="{{ route('conteo-fisico.historial') }}">Historial</a></li>
     <li class="breadcrumb-item active">Detalle</li>
 @endsection
@@ -13,7 +13,7 @@
 @php
     $primero = $items->sortBy('id')->first();
     $per = $resumen['per'];
-    $color = $per <= 10 ? '#1e8e5a' : ($per <= 30 ? '#d4880f' : '#c0392b');
+    $color = $per <= 10 ? 'var(--m-success)' : ($per <= 30 ? 'var(--m-maiz)' : 'var(--m-danger)');
 @endphp
 
 <div class="inv-hero" style="--acento: {{ $color }}">
@@ -34,7 +34,7 @@
 </div>
 
 <div class="inv-resumen">
-    <span class="ir"><i class="fas fa-calculator" style="color:#2980b9"></i>PER = {{ $resumen['con_diferencia'] }} ÷ {{ $resumen['verificados'] }} × 100 = <b>{{ $per }} %</b></span>
+    <span class="ir"><i class="fas fa-calculator" style="color:var(--m-info)"></i>PER = {{ $resumen['con_diferencia'] }} ÷ {{ $resumen['verificados'] }} × 100 = <b>{{ $per }} %</b></span>
     @if($resumen['con_diferencia'])
         <span class="ir"><i class="fas fa-balance-scale" style="color: var(--m-warning-text)"></i>El stock de los {{ $resumen['con_diferencia'] }} insumo(s) con diferencia ya se corrigió (quedó en el kardex)</span>
     @else

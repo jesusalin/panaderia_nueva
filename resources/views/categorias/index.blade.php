@@ -14,13 +14,13 @@
         border: 1.5px solid transparent; transition: all .15s; position: relative;
     }
     .cat-card:hover { box-shadow: 0 6px 20px rgba(0,0,0,.08); border-color: var(--m-border-strong); }
-    .cat-card.inactiva { border-color: #f2d4d4; }
+    .cat-card.inactiva { border-color: var(--m-danger-soft); }
     .cat-card.inactiva .cat-icon { filter: grayscale(.3); }
 
     .cat-head { display: flex; align-items: flex-start; gap: .85rem; margin-bottom: .8rem; }
     .cat-icon {
         width: 50px; height: 50px; border-radius: 12px; flex-shrink: 0;
-        background: linear-gradient(135deg, #1a1a2e, #b5451b); color: #fff;
+        background: linear-gradient(135deg, var(--m-ink-deep), var(--m-brand)); color: #fff;
         display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
     }
     .cat-name { font-weight: 800; color: var(--m-text); margin: 0; font-size: 1.05rem; }
@@ -42,7 +42,7 @@
         content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
         background: var(--m-surface); transition: left .15s;
     }
-    .estado-switch.activa .track { background: #2ecc71; }
+    .estado-switch.activa .track { background: var(--m-success); }
     .estado-switch.activa .track::after { left: 18px; }
     .estado-switch .txt { font-size: .74rem; font-weight: 700; color: var(--m-muted); }
     .estado-switch.activa .txt { color: var(--m-success-text); }
@@ -50,22 +50,22 @@
     .empty-state { text-align: center; padding: 4rem 1rem; color: var(--m-muted-2); }
     .empty-state i { font-size: 2.6rem; margin-bottom: .8rem; opacity: .5; }
 
-    .cat-card { border-top: 4px solid var(--cat-color, #b5451b); }
-    .cat-icon { background: linear-gradient(135deg, #1a1a2e, var(--cat-color, #b5451b)); }
+    .cat-card { border-top: 4px solid var(--cat-color, var(--m-brand)); }
+    .cat-icon { background: linear-gradient(135deg, var(--m-ink-deep), var(--cat-color, var(--m-brand))); }
     .cat-name a { color: inherit; }
-    .cat-name a:hover { color: var(--cat-color, #b5451b); text-decoration: none; }
+    .cat-name a:hover { color: var(--cat-color, var(--m-brand)); text-decoration: none; }
     .cat-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .2rem; }
-    .cat-chip { font-size: .74rem; font-weight: 700; padding: .2rem .55rem; border-radius: 20px; background: #f4f2ef; color: var(--m-muted); }
-    .cat-chip.bajo { background: rgba(231,76,60,.12); color: var(--m-danger-text); }
-    .cat-chip.ok   { background: rgba(46,204,113,.13); color: var(--m-success-text); }
+    .cat-chip { font-size: .74rem; font-weight: 700; padding: .2rem .55rem; border-radius: 20px; background: var(--m-surface-2); color: var(--m-muted); }
+    .cat-chip.bajo { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    .cat-chip.ok   { background: var(--m-success-soft); color: var(--m-success-text); }
     .cat-chip.vacia { background: var(--m-surface-2); color: var(--m-muted-2); font-style: italic; }
     a.cat-chip:hover { text-decoration: none; filter: brightness(.95); }
     .cat-stats { display: flex; gap: 1.4rem; flex-wrap: wrap; font-size: .85rem; color: var(--m-muted); margin-bottom: 1rem; }
     .cat-stats b { color: var(--m-text); font-size: 1.05rem; }
-    body.dark-mode .cat-card { background: #1f1f33; }
-    body.dark-mode .cat-name, body.dark-mode .cat-stats b, body.dark-mode .cat-count strong { color: #f0f0f7; }
-    body.dark-mode .cat-meta { border-top-color: #33334d; }
-    body.dark-mode .cat-chip { background: #29293f; color: #b0b0cc; }
+    body.dark-mode .cat-card { background: var(--m-surface); }
+    body.dark-mode .cat-name, body.dark-mode .cat-stats b, body.dark-mode .cat-count strong { color: var(--m-text); }
+    body.dark-mode .cat-meta { border-top-color: var(--m-border); }
+    body.dark-mode .cat-chip { background: var(--m-surface-2); color: var(--m-muted); }
 </style>
 @endpush
 
@@ -77,7 +77,7 @@
         <p>Agrupa tus productos por tipo para organizarlos mejor</p>
     </div>
     <a href="{{ route('categorias.create') }}" class="btn btn-primary">
-        <i class="fas fa-plus mr-1"></i>Nueva Categoría
+        <i class="fas fa-plus mr-1"></i>Nueva categoría
     </a>
 </div>
 

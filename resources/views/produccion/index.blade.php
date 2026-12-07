@@ -11,44 +11,44 @@
         background: var(--m-surface); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 2px 12px rgba(0,0,0,.05);
         border-left: 4px solid var(--m-border-strong); display: flex; align-items: center; gap: .8rem;
     }
-    body.dark-mode .prod-stat { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+    body.dark-mode .prod-stat { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
     .prod-stat .ps-icon {
         width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
         font-size: 1.05rem; flex-shrink: 0;
     }
     .prod-stat .ps-value { font-size: 1.3rem; font-weight: 800; color: var(--m-text); line-height: 1.15; }
-    body.dark-mode .prod-stat .ps-value { color: #f0f0f7; }
+    body.dark-mode .prod-stat .ps-value { color: var(--m-text); }
     .prod-stat .ps-value.ps-value-sm { font-size: 1rem; }
-    .prod-stat .ps-label { font-size: .74rem; color: var(--m-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; margin-top: .2rem; }
+    .prod-stat .ps-label { font-size: .74rem; color: var(--m-muted); font-weight: 700; margin-top: .2rem; }
     .prod-stat.total    { border-left-color: var(--m-brand-text); }
-    .prod-stat.total .ps-icon    { background: rgba(181,69,27,.12); color: var(--m-brand-text); }
-    .prod-stat.unidades { border-left-color: #2ecc71; }
-    .prod-stat.unidades .ps-icon { background: rgba(46,204,113,.14); color: var(--m-success-text); }
-    .prod-stat.hoy      { border-left-color: #3498db; }
-    .prod-stat.hoy .ps-icon      { background: rgba(52,152,219,.14); color: var(--m-info-text); }
-    .prod-stat.top       { border-left-color: #f39c12; }
-    .prod-stat.top .ps-icon      { background: rgba(243,156,18,.14); color: var(--m-warning-text); }
+    .prod-stat.total .ps-icon    { background: color-mix(in srgb, var(--m-brand) 12%, transparent); color: var(--m-brand-text); }
+    .prod-stat.unidades { border-left-color: var(--m-success); }
+    .prod-stat.unidades .ps-icon { background: var(--m-success-soft); color: var(--m-success-text); }
+    .prod-stat.hoy      { border-left-color: var(--m-info); }
+    .prod-stat.hoy .ps-icon      { background: var(--m-info-soft); color: var(--m-info-text); }
+    .prod-stat.top       { border-left-color: var(--m-maiz); }
+    .prod-stat.top .ps-icon      { background: var(--m-warning-soft); color: var(--m-warning-text); }
 
     .prod-icon { overflow: hidden; }
-    .prod-icon i { color: var(--cat-color, #b5451b); }
-    .plan-aviso { display: flex; align-items: center; gap: .7rem; background: #fff8ec; border: 1px solid #f5deb3; color: #8a6215;
+    .prod-icon i { color: var(--cat-color, var(--m-brand)); }
+    .plan-aviso { display: flex; align-items: center; gap: .7rem; background: var(--m-warning-soft); border: 1px solid var(--m-warning-soft); color: var(--m-warning-text);
         border-radius: 12px; padding: .75rem 1.1rem; margin-bottom: 1rem; font-size: .88rem; text-decoration: none; }
     .plan-aviso:hover { text-decoration: none; color: #6b4a0f; background: #fff3dc; }
-    body.dark-mode .plan-aviso { background: rgba(243,156,18,.12); border-color: rgba(243,156,18,.3); color: #ffc673; }
+    body.dark-mode .plan-aviso { background: var(--m-warning-soft); border-color: rgba(243,156,18,.3); color: var(--m-warning-text); }
     .prod-icon img { width: 100%; height: 100%; object-fit: cover; }
     .prod-nombre { line-height: 1.25; }
     .prod-cat { display: block; font-size: .72rem; color: var(--m-muted-2); font-weight: 400; }
 
     .prod-fecha .pf-dia { font-weight: 700; color: var(--m-text); }
-    body.dark-mode .prod-fecha .pf-dia { color: #f0f0f7; }
-    .prod-hoy-tag { font-size: .65rem; font-weight: 800; color: var(--m-info-text); background: rgba(52,152,219,.14); padding: .05rem .4rem; border-radius: 8px; margin-left: .3rem; vertical-align: middle; }
-    body.dark-mode .prod-hoy-tag { background: rgba(52,152,219,.2); color: #7ec3f5; }
+    body.dark-mode .prod-fecha .pf-dia { color: var(--m-text); }
+    .prod-hoy-tag { font-size: .65rem; font-weight: 800; color: var(--m-info-text); background: var(--m-info-soft); padding: .05rem .4rem; border-radius: 8px; margin-left: .3rem; vertical-align: middle; }
+    body.dark-mode .prod-hoy-tag { background: var(--m-info-soft); color: var(--m-info-text); }
 
     .prod-obs {
         display: inline-block; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         font-size: .82rem; color: var(--m-muted); vertical-align: middle;
     }
-    body.dark-mode .prod-obs { color: #9a9ac0; }
+    body.dark-mode .prod-obs { color: var(--m-muted); }
     .prod-obs-empty { color: #ced4da; font-style: italic; }
 
     @media (max-width: 768px) { .prod-stats { grid-template-columns: repeat(2, 1fr); } }
@@ -61,7 +61,7 @@
 
 <div class="page-toolbar">
     <div>
-        <h2><i class="fas fa-industry mr-2 text-warning"></i>Registro de Producción</h2>
+        <h2><i class="fas fa-industry mr-2 text-warning"></i>Registro de producción</h2>
         <p>Producciones registradas, que descuentan automáticamente los insumos de la receta</p>
     </div>
     <div class="toolbar-actions">
@@ -71,7 +71,7 @@
         </a>
         @endif
         <a href="{{ route('produccion.create') }}" class="btn btn-warning">
-            <i class="fas fa-plus mr-1"></i>Nueva Producción
+            <i class="fas fa-plus mr-1"></i>Nueva producción
         </a>
     </div>
 </div>
@@ -139,7 +139,7 @@
             @foreach($producciones as $p)
             @php
                 $iconoProd = $p->producto->categoria->icono_final ?? 'fa-bread-slice';
-                $colorProd = $p->producto->categoria->color_final ?? '#b5451b';
+                $colorProd = $p->producto->categoria->color_final ?? 'var(--m-brand)';
             @endphp
             <tr class="clic-fila" style="--cat-color: {{ $colorProd }}" data-href="{{ route('produccion.show', $p) }}" data-clic=".js-ver-detalle" tabindex="0" aria-label="Ver producción #{{ $p->id }}">
                 <td class="text-muted small">#{{ $p->id }}</td>

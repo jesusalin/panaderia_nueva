@@ -26,22 +26,22 @@
     .tb-barra .tb-buscar i { position: absolute; left: .7rem; top: 50%; transform: translateY(-50%); color: var(--m-muted-2); font-size: .8rem; pointer-events: none; }
     .tb-barra .tb-buscar input { padding-left: 2rem; height: 34px; border-radius: 10px; font-size: .85rem; border: 1.5px solid var(--m-border); }
     .tb-barra select { height: 34px; border-radius: 10px; font-size: .82rem; border: 1.5px solid var(--m-border); width: auto; max-width: 210px; padding: .2rem .5rem; }
-    .tb-barra select.activo, .tb-barra .tb-buscar input.activo { border-color: rgba(181,69,27,.55); background-color: rgba(181,69,27,.05); }
+    .tb-barra select.activo, .tb-barra .tb-buscar input.activo { border-color: color-mix(in srgb, var(--m-brand) 55%, transparent); background-color: color-mix(in srgb, var(--m-brand) 5%, transparent); }
     .tb-barra .tb-info { font-size: .78rem; color: var(--m-muted); margin-left: auto; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
     .tb-barra .tb-limpiar { font-size: .78rem; font-weight: 700; color: var(--m-brand-text); background: none; border: none; padding: 0; }
     .tb-barra .tb-limpiar:hover { text-decoration: underline; }
     .tb-barra .tb-exp { font-size: .74rem; background: rgba(33,112,163,.1); color: var(--m-info-text); border-radius: 20px; padding: .15rem .6rem; font-weight: 700; }
-    body.dark-mode .tb-barra .tb-buscar input, body.dark-mode .tb-barra select { background: #24243b; border-color: #33334d; color: #e4e4ef; }
-    body.dark-mode .tb-barra .tb-exp { background: rgba(110,180,230,.15); color: #8cc8f0; }
+    body.dark-mode .tb-barra .tb-buscar input, body.dark-mode .tb-barra select { background: var(--m-surface-2); border-color: var(--m-border); color: var(--m-text); }
+    body.dark-mode .tb-barra .tb-exp { background: rgba(110,180,230,.15); color: var(--m-info-text); }
 
     table[data-tabla] th.tb-ord { cursor: pointer; user-select: none; white-space: nowrap; transition: color .12s; }
     table[data-tabla] th.tb-ord:hover { color: var(--m-brand-text) !important; }
-    table[data-tabla] th.tb-ord:focus-visible { outline: 2px solid #b5451b; outline-offset: -2px; }
+    table[data-tabla] th.tb-ord:focus-visible { outline: 2px solid var(--m-brand); outline-offset: -2px; }
     table[data-tabla] th .tb-flecha { display: inline-block; margin-left: .3rem; font-size: .68em; opacity: .3; transition: opacity .12s; }
     table[data-tabla] th.tb-ord:hover .tb-flecha { opacity: .7; }
     table[data-tabla] th.ord-asc, table[data-tabla] th.ord-desc { color: var(--m-brand-text) !important; }
     table[data-tabla] th.ord-asc .tb-flecha, table[data-tabla] th.ord-desc .tb-flecha { opacity: 1; }
-    body.dark-mode table[data-tabla] th.ord-asc, body.dark-mode table[data-tabla] th.ord-desc { color: #ff9d6e !important; }
+    body.dark-mode table[data-tabla] th.ord-asc, body.dark-mode table[data-tabla] th.ord-desc { color: var(--m-brand-text) !important; }
     table[data-tabla] tr.tb-oculta { display: none; }
     table[data-tabla] tr.tb-sin-resultados td { text-align: center; color: var(--m-muted); padding: 1.2rem; font-style: italic; }
     table[data-tabla] mark.tb-marca { background: rgba(243,156,18,.28); color: inherit; padding: 0 .1rem; border-radius: 3px; }

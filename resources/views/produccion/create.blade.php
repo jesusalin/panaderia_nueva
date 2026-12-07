@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Nueva Producción')
+@section('title', 'Nueva producción')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('produccion.index') }}">Producción</a></li>
     <li class="breadcrumb-item active">Nueva</li>
@@ -8,9 +8,9 @@
 @push('styles')
 <style>
     .prod-form-card { border-radius: 14px; overflow: hidden; border: none; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
-    body.dark-mode .prod-form-card { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+    body.dark-mode .prod-form-card { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
     .prod-form-header {
-        background: linear-gradient(135deg, #b5451b, #8a3213); color: #fff; padding: 1.1rem 1.4rem;
+        background: linear-gradient(135deg, var(--m-brand), var(--m-brand-deep)); color: #fff; padding: 1.1rem 1.4rem;
         display: flex; align-items: center; gap: .7rem;
     }
     .prod-form-header .pfh-icon {
@@ -20,48 +20,48 @@
     .prod-form-header h5 { margin: 0; font-weight: 800; }
     .prod-form-header small { display: block; opacity: .85; font-weight: 400; }
     .prod-form-body { padding: 1.5rem; }
-    body.dark-mode .prod-form-body label { color: #d5d5e2; }
+    body.dark-mode .prod-form-body label { color: var(--m-text-2); }
 
     .prod-preview {
         display: none; align-items: center; gap: .7rem; margin-top: .6rem; padding: .6rem .8rem;
         background: var(--m-surface-2); border-radius: 10px; border: 1px solid var(--m-border);
     }
-    body.dark-mode .prod-preview { background: #24243b; border-color: #33334d; }
+    body.dark-mode .prod-preview { background: var(--m-surface-2); border-color: var(--m-border); }
     .prod-preview.mostrar { display: flex; }
     .prod-preview-icon {
         width: 40px; height: 40px; border-radius: 9px; background: var(--m-surface); color: var(--m-brand-text);
         display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; overflow: hidden;
     }
-    body.dark-mode .prod-preview-icon { background: #1f1f33; color: #ff9d6e; }
+    body.dark-mode .prod-preview-icon { background: var(--m-surface); color: var(--m-brand-text); }
     .prod-preview-icon img { width: 100%; height: 100%; object-fit: cover; }
     .prod-preview-info strong { display: block; color: var(--m-text); font-size: .92rem; }
-    body.dark-mode .prod-preview-info strong { color: #f0f0f7; }
+    body.dark-mode .prod-preview-info strong { color: var(--m-text); }
     .prod-preview-info span { font-size: .78rem; color: var(--m-muted); }
 
     .prod-form-actions { padding: 1rem 1.4rem; border-top: 1px solid var(--m-border); text-align: right; }
-    body.dark-mode .prod-form-actions { border-top-color: #33334d; }
+    body.dark-mode .prod-form-actions { border-top-color: var(--m-border); }
 
     /* Panel de ingredientes */
     .prod-recipe-summary { font-size: .82rem; color: var(--m-muted); margin-bottom: .9rem; }
-    body.dark-mode .prod-recipe-summary { color: #9a9ac0; }
+    body.dark-mode .prod-recipe-summary { color: var(--m-muted); }
     .prod-recipe-summary strong { color: var(--m-text); }
-    body.dark-mode .prod-recipe-summary strong { color: #f0f0f7; }
+    body.dark-mode .prod-recipe-summary strong { color: var(--m-text); }
 
     .ing-row {
         display: flex; align-items: center; gap: .7rem; padding: .6rem 0; border-bottom: 1px solid var(--m-border);
     }
     .ing-row:last-child { border-bottom: none; }
-    body.dark-mode .ing-row { border-bottom-color: #2c2c44; }
+    body.dark-mode .ing-row { border-bottom-color: var(--m-surface-3); }
     .ing-icon {
         width: 32px; height: 32px; border-radius: 8px; background: var(--m-surface-2); color: var(--m-brand-text);
         display: flex; align-items: center; justify-content: center; font-size: .8rem; flex-shrink: 0;
     }
-    body.dark-mode .ing-icon { background: #24243b; color: #ff9d6e; }
+    body.dark-mode .ing-icon { background: var(--m-surface-2); color: var(--m-brand-text); }
     .ing-body { flex: 1; min-width: 0; }
     .ing-nombre { font-weight: 700; font-size: .86rem; color: var(--m-text); }
-    body.dark-mode .ing-nombre { color: #f0f0f7; }
+    body.dark-mode .ing-nombre { color: var(--m-text); }
     .ing-bar { height: 5px; border-radius: 4px; background: var(--m-surface-3); overflow: hidden; margin-top: .35rem; }
-    body.dark-mode .ing-bar { background: #33334d; }
+    body.dark-mode .ing-bar { background: var(--m-border); }
     .ing-bar span { display: block; height: 100%; border-radius: 4px; }
     .ing-cifras { text-align: right; font-size: .8rem; white-space: nowrap; flex-shrink: 0; }
     .ing-cifras .ing-necesario { font-weight: 700; }
@@ -71,39 +71,39 @@
         display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-radius: 10px;
         font-size: .85rem; font-weight: 600; margin-top: 1rem;
     }
-    .prod-banner.ok   { background: rgba(46,204,113,.12); color: var(--m-success-text); }
-    .prod-banner.warn { background: rgba(243,156,18,.12); color: var(--m-warning-text); }
-    .prod-banner.bad  { background: rgba(231,76,60,.12); color: var(--m-danger-text); }
-    body.dark-mode .prod-banner.ok   { background: rgba(46,204,113,.16); color: #6ee7a5; }
-    body.dark-mode .prod-banner.warn { background: rgba(243,156,18,.18); color: #ffc673; }
-    body.dark-mode .prod-banner.bad  { background: rgba(231,76,60,.18); color: #ff9b8f; }
+    .prod-banner.ok   { background: var(--m-success-soft); color: var(--m-success-text); }
+    .prod-banner.warn { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    .prod-banner.bad  { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    body.dark-mode .prod-banner.ok   { background: var(--m-success-soft); color: var(--m-success-text); }
+    body.dark-mode .prod-banner.warn { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    body.dark-mode .prod-banner.bad  { background: var(--m-danger-soft); color: var(--m-danger-text); }
 
     /* ¿Qué producir hoy? */
     .plan-card { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 1.2rem; overflow: hidden; }
-    body.dark-mode .plan-card { background: #1f1f33; }
+    body.dark-mode .plan-card { background: var(--m-surface); }
     .plan-head { display: flex; align-items: center; gap: .7rem; padding: .9rem 1.2rem; border-bottom: 1px solid var(--m-border); }
     .plan-head h5 { margin: 0; font-weight: 800; font-size: 1rem; color: var(--m-text); }
     .plan-head small { color: var(--m-muted); }
-    body.dark-mode .plan-head { border-bottom-color: #33334d; }
-    body.dark-mode .plan-head h5 { color: #f0f0f7; }
-    .plan-head .ph-icon { width: 36px; height: 36px; border-radius: 9px; background: rgba(243,156,18,.15); color: var(--m-warning-text); display: flex; align-items: center; justify-content: center; }
+    body.dark-mode .plan-head { border-bottom-color: var(--m-border); }
+    body.dark-mode .plan-head h5 { color: var(--m-text); }
+    .plan-head .ph-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--m-warning-soft); color: var(--m-warning-text); display: flex; align-items: center; justify-content: center; }
     .plan-tabla { width: 100%; font-size: .86rem; }
-    .plan-tabla th { font-size: .7rem; text-transform: uppercase; color: var(--m-muted); font-weight: 800; padding: .5rem 1.2rem; background: #faf9f7; }
-    .plan-tabla td { padding: .55rem 1.2rem; border-top: 1px solid #f6f3f0; vertical-align: middle; }
-    body.dark-mode .plan-tabla th { background: #24243b; }
-    body.dark-mode .plan-tabla td { border-top-color: #2c2c44; }
+    .plan-tabla th { font-size: .7rem; color: var(--m-muted); font-weight: 800; padding: .5rem 1.2rem; background: var(--m-surface-2); }
+    .plan-tabla td { padding: .55rem 1.2rem; border-top: 1px solid var(--m-surface-2); vertical-align: middle; }
+    body.dark-mode .plan-tabla th { background: var(--m-surface-2); }
+    body.dark-mode .plan-tabla td { border-top-color: var(--m-surface-3); }
     .plan-tabla .pt-nombre { font-weight: 700; color: var(--m-text); }
-    body.dark-mode .plan-tabla .pt-nombre { color: #f0f0f7; }
-    .plan-tabla .pt-nombre i { color: var(--cat-color, #b5451b); width: 18px; }
+    body.dark-mode .plan-tabla .pt-nombre { color: var(--m-text); }
+    .plan-tabla .pt-nombre i { color: var(--cat-color, var(--m-brand)); width: 18px; }
     .plan-tabla .pt-sub { display: block; font-size: .72rem; color: var(--m-muted-2); }
     .plan-tabla .pt-stock.bajo { color: var(--m-danger-text); font-weight: 800; }
-    .plan-tabla tr.elegido td { background: rgba(181,69,27,.06); }
+    .plan-tabla tr.elegido td { background: color-mix(in srgb, var(--m-brand) 6%, transparent); }
 
     .prod-extra { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: 1rem; }
     .prod-extra .pe-box { background: var(--m-surface-2); border-radius: 10px; padding: .6rem .8rem; font-size: .78rem; color: var(--m-muted); }
     .prod-extra .pe-box b { display: block; font-size: 1.05rem; color: var(--m-text); }
-    body.dark-mode .prod-extra .pe-box { background: #24243b; }
-    body.dark-mode .prod-extra .pe-box b { color: #f0f0f7; }
+    body.dark-mode .prod-extra .pe-box { background: var(--m-surface-2); }
+    body.dark-mode .prod-extra .pe-box b { color: var(--m-text); }
     .btn-usar-max { padding: 0; font-size: .76rem; font-weight: 700; }
 
 
@@ -111,13 +111,13 @@
     .np-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 991px) { .np-grid { grid-template-columns: 1fr; } }
     .np-card { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); }
-    body.dark-mode .np-card { background: #1f1f33; }
-    .np-paso { padding: 1.1rem 1.3rem; border-bottom: 1px solid #f3eee9; }
+    body.dark-mode .np-card { background: var(--m-surface); }
+    .np-paso { padding: 1.1rem 1.3rem; border-bottom: 1px solid var(--m-surface-3); }
     .np-paso:last-child { border-bottom: none; }
-    body.dark-mode .np-paso { border-bottom-color: #2c2c44; }
+    body.dark-mode .np-paso { border-bottom-color: var(--m-surface-3); }
     .np-paso-tit { display: flex; align-items: center; gap: .6rem; font-weight: 800; color: var(--m-text); margin-bottom: .8rem; }
-    body.dark-mode .np-paso-tit { color: #f0f0f7; }
-    .np-paso-tit .num { width: 26px; height: 26px; border-radius: 50%; background: #b5451b; color: #fff; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+    body.dark-mode .np-paso-tit { color: var(--m-text); }
+    .np-paso-tit .num { width: 26px; height: 26px; border-radius: 50%; background: var(--m-brand); color: #fff; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
     .np-paso-tit small { font-weight: 600; color: var(--m-muted); margin-left: auto; }
 
     .np-buscar { position: relative; margin-bottom: .8rem; }
@@ -126,52 +126,52 @@
     .np-tiles { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .6rem; max-height: 330px; overflow-y: auto; padding: .15rem; }
     .np-tile { margin: 0; cursor: pointer; position: relative; }
     .np-tile input { position: absolute; opacity: 0; pointer-events: none; }
-    .np-tile .t { display: flex; gap: .6rem; align-items: center; border: 2px solid #eee8e2; border-radius: 12px; padding: .55rem .6rem; height: 100%; transition: .12s; background: var(--m-surface); }
-    body.dark-mode .np-tile .t { background: #24243b; border-color: #33334d; }
-    .np-tile:hover .t { border-color: #e2c9b8; }
-    .np-tile input:checked + .t { border-color: #b5451b; box-shadow: 0 0 0 3px rgba(181,69,27,.12); }
-    .np-tile input:focus-visible + .t { box-shadow: 0 0 0 3px rgba(181,69,27,.3); }
+    .np-tile .t { display: flex; gap: .6rem; align-items: center; border: 2px solid var(--m-border); border-radius: 12px; padding: .55rem .6rem; height: 100%; transition: .12s; background: var(--m-surface); }
+    body.dark-mode .np-tile .t { background: var(--m-surface-2); border-color: var(--m-border); }
+    .np-tile:hover .t { border-color: var(--m-border-strong); }
+    .np-tile input:checked + .t { border-color: var(--m-brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-brand) 12%, transparent); }
+    .np-tile input:focus-visible + .t { box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-brand) 30%, transparent); }
     .np-tile .ti { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-        background: linear-gradient(135deg, #1a1a2e, var(--cat, #b5451b)); color: #fff; overflow: hidden; }
+        background: linear-gradient(135deg, var(--m-ink-deep), var(--cat, var(--m-brand))); color: #fff; overflow: hidden; }
     .np-tile .ti img { width: 100%; height: 100%; object-fit: cover; }
     .np-tile .tn { font-weight: 700; font-size: .82rem; color: var(--m-text); line-height: 1.15; }
-    body.dark-mode .np-tile .tn { color: #f0f0f7; }
+    body.dark-mode .np-tile .tn { color: var(--m-text); }
     .np-tile .ts { font-size: .7rem; color: var(--m-muted); }
     .np-tile .ts.bajo { color: var(--m-danger-text); font-weight: 700; }
-    .np-tile .tb { position: absolute; top: -7px; right: 6px; font-size: .62rem; font-weight: 800; padding: .1rem .4rem; border-radius: 20px; background: #f39c12; color: #2b1d00; }
+    .np-tile .tb { position: absolute; top: -7px; right: 6px; font-size: .62rem; font-weight: 800; padding: .1rem .4rem; border-radius: 20px; background: var(--m-maiz); color: #2b1d00; }
     .np-tile.sin-receta { cursor: not-allowed; opacity: .55; }
     .np-tile.sin-receta .tb { background: #adb5bd; }
 
     .np-cant { display: flex; align-items: stretch; gap: .5rem; flex-wrap: wrap; }
     .np-stepper { display: flex; border: 1.5px solid var(--m-border); border-radius: 12px; overflow: hidden; }
     .np-stepper button { width: 46px; border: none; background: var(--m-surface-2); font-size: 1.1rem; color: var(--m-text-2); }
-    .np-stepper button:hover { background: #efe9e3; }
+    .np-stepper button:hover { background: var(--m-border); }
     .np-stepper input { width: 110px; border: none; text-align: center; font-size: 1.35rem; font-weight: 800; color: var(--m-text); }
     .np-stepper input:focus { outline: none; }
-    body.dark-mode .np-stepper { border-color: #33334d; }
-    body.dark-mode .np-stepper button { background: #24243b; color: #d5d5e2; }
-    body.dark-mode .np-stepper input { background: #1f1f33; color: #f0f0f7; }
+    body.dark-mode .np-stepper { border-color: var(--m-border); }
+    body.dark-mode .np-stepper button { background: var(--m-surface-2); color: var(--m-text-2); }
+    body.dark-mode .np-stepper input { background: var(--m-surface); color: var(--m-text); }
     .np-chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
-    .np-chip { border: 1.5px solid #eee3da; background: var(--m-surface); border-radius: 20px; padding: .3rem .75rem; font-size: .78rem; font-weight: 700; color: var(--m-muted); }
-    .np-chip:hover { border-color: #b5451b; color: var(--m-brand-text); }
+    .np-chip { border: 1.5px solid var(--m-border); background: var(--m-surface); border-radius: 20px; padding: .3rem .75rem; font-size: .78rem; font-weight: 700; color: var(--m-muted); }
+    .np-chip:hover { border-color: var(--m-brand); color: var(--m-brand-text); }
     .np-chip.max { border-color: rgba(46,204,113,.5); color: var(--m-success-text); }
-    body.dark-mode .np-chip { background: #24243b; border-color: #33334d; color: #c8c8d4; }
+    body.dark-mode .np-chip { background: var(--m-surface-2); border-color: var(--m-border); color: var(--m-text-2); }
     .np-ayuda { font-size: .76rem; color: var(--m-muted); margin-top: .45rem; }
 
     .np-resumen { position: sticky; top: 1rem; overflow: hidden; }
-    .np-res-head { padding: 1.1rem 1.3rem; color: #fff; background: linear-gradient(135deg, #1a1a2e 0%, #23233d 60%, var(--cat, #b5451b) 150%); display: flex; gap: .8rem; align-items: center; }
+    .np-res-head { padding: 1.1rem 1.3rem; color: #fff; background: linear-gradient(135deg, var(--m-ink-deep) 0%, var(--m-ink-mid) 60%, var(--cat, var(--m-brand)) 150%); display: flex; gap: .8rem; align-items: center; }
     .np-res-head .ri { width: 48px; height: 48px; border-radius: 12px; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; overflow: hidden; flex-shrink: 0; }
     .np-res-head .ri img { width: 100%; height: 100%; object-fit: cover; }
     .np-res-head h5 { margin: 0; font-weight: 800; font-size: 1.05rem; }
     .np-res-head small { opacity: .8; }
     .np-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; padding: 1rem 1.3rem .3rem; }
     .np-kpi { background: var(--m-surface-2); border-radius: 10px; padding: .55rem .7rem; }
-    .np-kpi small { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--m-muted); }
+    .np-kpi small { display: block; font-size: .66rem; font-weight: 800; color: var(--m-muted); }
     .np-kpi b { font-size: 1.05rem; color: var(--m-text); }
     .np-kpi .s { display: block; font-size: .7rem; color: var(--m-muted-2); }
     .np-kpi.verde b { color: var(--m-success-text); } .np-kpi.rojo b { color: var(--m-danger-text); }
-    body.dark-mode .np-kpi { background: #24243b; }
-    body.dark-mode .np-kpi b { color: #f0f0f7; }
+    body.dark-mode .np-kpi { background: var(--m-surface-2); }
+    body.dark-mode .np-kpi b { color: var(--m-text); }
     .np-ings { padding: .4rem 1.3rem .2rem; max-height: 330px; overflow-y: auto; }
     .np-res-pie { padding: .9rem 1.3rem 1.2rem; }
     .np-res-pie .btn { width: 100%; padding: .65rem; font-weight: 800; }
@@ -185,7 +185,7 @@
 
 <div class="page-toolbar">
     <div>
-        <h2><i class="fas fa-industry mr-2 text-warning"></i>Nueva Producción</h2>
+        <h2><i class="fas fa-industry mr-2 text-warning"></i>Nueva producción</h2>
         <p>Registra una producción y descuenta automáticamente los insumos según la receta</p>
     </div>
     <div class="toolbar-actions">
@@ -209,7 +209,7 @@
         <thead><tr><th>Producto</th><th class="text-center">Stock / mín.</th><th class="text-center">Vende al día</th><th class="text-center">Sugerido</th><th class="text-center">Alcanzan los insumos</th><th></th></tr></thead>
         <tbody>
         @foreach($sugerencias as $s)
-            <tr id="plan-{{ $s->producto->id }}" style="--cat-color: {{ $s->producto->categoria->color_final ?? '#b5451b' }}">
+            <tr id="plan-{{ $s->producto->id }}" style="--cat-color: {{ $s->producto->categoria->color_final ?? 'var(--m-brand)' }}">
                 <td>
                     <span class="pt-nombre"><i class="fas {{ $s->producto->categoria->icono_final ?? 'fa-bread-slice' }}"></i>{{ $s->producto->nombre }}</span>
                 </td>
@@ -263,10 +263,10 @@
                         $elegido = old('id_producto', $preProducto) == $p->id;
                     @endphp
                     <label class="np-tile {{ $tieneReceta ? '' : 'sin-receta' }}" data-nombre="{{ mb_strtolower($p->nombre) }}"
-                           style="--cat: {{ $p->categoria->color_final ?? '#b5451b' }}" title="{{ $tieneReceta ? $p->nombre : 'Sin receta: créala primero en Recetas' }}">
+                           style="--cat: {{ $p->categoria->color_final ?? 'var(--m-brand)' }}" title="{{ $tieneReceta ? $p->nombre : 'Sin receta: créala primero en Recetas' }}">
                         <input type="radio" name="id_producto" value="{{ $p->id }}" {{ $elegido ? 'checked' : '' }} {{ $tieneReceta ? '' : 'disabled' }}
                                data-nombre="{{ $p->nombre }}" data-categoria="{{ $p->categoria->nombre ?? 'Sin categoría' }}"
-                               data-icono="{{ $p->categoria->icono_final ?? 'fa-bread-slice' }}" data-color="{{ $p->categoria->color_final ?? '#b5451b' }}"
+                               data-icono="{{ $p->categoria->icono_final ?? 'fa-bread-slice' }}" data-color="{{ $p->categoria->color_final ?? 'var(--m-brand)' }}"
                                data-imagen="{{ $p->imagen ? asset('storage/'.$p->imagen) : '' }}" data-rend="{{ $p->receta->rendimiento ?? 1 }}">
                         <span class="t">
                             <span class="ti">@if($p->imagen)<img src="{{ asset('storage/'.$p->imagen) }}" alt="">@else<i class="fas {{ $p->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif</span>
@@ -380,7 +380,7 @@ function calcular() {
         const ok = stock + 1e-9 >= necesario;
         if (!ok) sinStock = true;
         const pct = necesario > 0 ? Math.min(stock / necesario * 100, 100) : 100;
-        const color = ok ? '#2ecc71' : '#e74c3c';
+        const color = ok ? 'var(--m-success)' : 'var(--m-danger)';
         ings += `<div class="ing-row">
             <div class="ing-body">
                 <div class="ing-nombre">${d.nombre}</div>

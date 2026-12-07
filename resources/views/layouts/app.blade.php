@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Panel') — Muruwasi</title>
+    <link rel="icon" type="image/png" href="{{ \App\Support\Marca::faviconUrl() }}">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -15,10 +16,10 @@
     <style>
         :root { --main-sidebar-width: 270px; }
         body { font-family: 'Nunito', sans-serif; }
-        .brand-link { background: #b5451b; display: flex; align-items: center; justify-content: center; gap: .5rem; }
+        .brand-link { background: var(--m-brand); display: flex; align-items: center; justify-content: center; gap: .5rem; }
 
         /* Sidebar */
-        .main-sidebar { background: #1a1a2e; }
+        .main-sidebar { background: var(--m-ink-deep); }
         .nav-sidebar { padding: 0 .5rem; }
         .nav-sidebar .nav-item { margin-bottom: 2px; }
         .nav-sidebar .nav-link {
@@ -38,8 +39,8 @@
         /* Activo: color de marca sólido + barra indicadora */
         .nav-sidebar .nav-link.active,
         .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link.active {
-            background: #b5451b !important; color: #fff !important;
-            box-shadow: inset 3px 0 0 #ffd8c2;
+            background: var(--m-brand) !important; color: #fff !important;
+            box-shadow: inset 3px 0 0 var(--m-brand-soft);
         }
 
         .nav-sidebar .nav-header {
@@ -141,17 +142,17 @@
             cursor: pointer; transition: background .12s ease, color .12s ease;
         }
         .menu-orden-btn:hover { background: rgba(255,255,255,.07); color: #fff; }
-        .menu-orden-btn:focus-visible { outline: 2px solid #ffd8c2; outline-offset: 1px; }
+        .menu-orden-btn:focus-visible { outline: 2px solid var(--m-brand-soft); outline-offset: 1px; }
         #menuOrdenEditar { width: 100%; }
-        .menu-orden-btn-ok { background: #b5451b; border-color: #b5451b; color: #fff; }
-        .menu-orden-btn-ok:hover { background: #9c3a16; }
+        .menu-orden-btn-ok { background: var(--m-brand); border-color: var(--m-brand); color: #fff; }
+        .menu-orden-btn-ok:hover { background: var(--m-brand-hover); }
         .menu-orden-edicion { display: none; }
-        .menu-orden-ayuda { color: #ffd8c2; font-size: .75rem; margin-bottom: .4rem; }
+        .menu-orden-ayuda { color: var(--m-brand-soft); font-size: .75rem; margin-bottom: .4rem; }
         .menu-orden-acciones { display: flex; gap: .3rem; }
         .menu-orden-acciones .menu-orden-btn-ok { flex: 1; }
         .menu-orden-estado { color: #7fd8a6; font-size: .72rem; min-height: 0; }
         .menu-orden-estado:not(:empty) { margin-top: .35rem; }
-        .menu-orden-estado.error { color: #ff9b8a; }
+        .menu-orden-estado.error { color: var(--m-danger-text); }
         /* Con el sidebar contraído (solo íconos) no hay espacio para la barra */
         body.sidebar-collapse .main-sidebar:not(:hover) .menu-orden-bar { display: none; }
 
@@ -181,7 +182,7 @@
         body.menu-editando .nav-section.editar-plegada > .nav-header-toggle { color: #c8c8d4; }
         /* La barra Listo/Cancelar queda pegada arriba mientras se ordena */
         body.menu-editando .menu-orden-bar {
-            position: sticky; top: 0; z-index: 5; background: #1a1a2e;
+            position: sticky; top: 0; z-index: 5; background: var(--m-ink-deep);
             padding-bottom: .55rem; box-shadow: 0 6px 10px -6px rgba(0,0,0,.6);
         }
         .menu-orden-check {
@@ -192,7 +193,7 @@
         /* Cómo se ve el ítem mientras se arrastra */
         .menu-arrastrando-fantasma { opacity: .35; }
         .menu-arrastrando-fantasma > .nav-link,
-        .menu-arrastrando-fantasma > .nav-header-toggle { background: rgba(181,69,27,.35) !important; }
+        .menu-arrastrando-fantasma > .nav-header-toggle { background: color-mix(in srgb, var(--m-brand) 35%, transparent) !important; }
         .menu-arrastrando, .menu-arrastrando * { cursor: grabbing !important; }
         .menu-arrastrando-clon { opacity: .95 !important; z-index: 2000; list-style: none; }
         .menu-arrastrando-clon > .nav-link,
@@ -211,16 +212,16 @@
         #detalleModal .modal-header { background: var(--m-surface); border-bottom: 1px solid var(--m-border); padding: 1.1rem 1.5rem; }
         #detalleModal .modal-title { font-weight: 800; color: var(--m-text); }
         #detalleModal .modal-body { background: var(--m-surface-2); padding: 1.5rem; }
-        body.dark-mode #detalleModal .modal-header { background: #1f1f33; }
-        body.dark-mode #detalleModal .modal-title { color: #f0f0f7; }
-        body.dark-mode #detalleModal .modal-body { background: #14141f; }
+        body.dark-mode #detalleModal .modal-header { background: var(--m-surface); }
+        body.dark-mode #detalleModal .modal-title { color: var(--m-text); }
+        body.dark-mode #detalleModal .modal-body { background: var(--m-bg); }
         .detalle-divider { border: none; border-top: 1px solid var(--m-border); margin: 1rem 0; }
-        body.dark-mode .detalle-divider { border-top-color: #2c2c44; }
+        body.dark-mode .detalle-divider { border-top-color: var(--m-surface-3); }
         .card-header { border-radius: 12px 12px 0 0 !important; font-weight: 700; }
         .btn { border-radius: 8px; font-weight: 600; }
         .badge { border-radius: 6px; }
         .small-box { border-radius: 12px; overflow: hidden; }
-        .table thead th { border-top: none; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--m-muted); }
+        .table thead th { border-top: none; font-size: 0.8rem; letter-spacing: 0.5px; color: var(--m-muted); }
         .content-header h1 { font-weight: 700; }
 
         /* ===== Interruptor Modo oscuro ===== */
@@ -228,78 +229,78 @@
         .dark-switch input { opacity: 0; width: 0; height: 0; }
         .dark-switch-slider { position: absolute; cursor: pointer; inset: 0; background: #ccc; border-radius: 22px; transition: background .2s ease; }
         .dark-switch-slider::before { content: ""; position: absolute; height: 16px; width: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .2s ease; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
-        .dark-switch input:checked + .dark-switch-slider { background: #b5451b; }
+        .dark-switch input:checked + .dark-switch-slider { background: var(--m-brand); }
         .dark-switch input:checked + .dark-switch-slider::before { transform: translateX(18px); }
         #darkModeItem:hover { background: var(--m-surface-3); }
 
         /* ===== Modo oscuro ===== */
-        body.dark-mode { color: #d5d5e2; }
-        body.dark-mode .content-wrapper { background: #14141f; }
-        body.dark-mode .card { background: #1f1f33; color: #e4e4ef; }
-        body.dark-mode .card-header { background: #24243b; border-bottom: 1px solid #33334d; color: #e4e4ef; }
-        body.dark-mode .card-body { color: #d5d5e2; }
-        body.dark-mode .card-footer { background: #24243b; border-top: 1px solid #33334d; color: #d5d5e2; }
-        body.dark-mode .table { color: #d5d5e2; background: transparent; }
-        body.dark-mode .table thead th { color: #9a9ac0; border-bottom-color: #33334d; }
-        body.dark-mode .table td, body.dark-mode .table th { border-color: #33334d; color: #d5d5e2; }
-        body.dark-mode .table-hover tbody tr:hover { background: #24243b; color: #fff; }
-        body.dark-mode .table-striped tbody tr:nth-of-type(odd) { background: #202032; }
-        body.dark-mode .navbar-white { background: #1a1a2e !important; border-bottom: 1px solid #33334d; }
-        body.dark-mode .navbar-light .nav-link { color: #e4e4ef !important; }
+        body.dark-mode { color: var(--m-text-2); }
+        body.dark-mode .content-wrapper { background: var(--m-bg); }
+        body.dark-mode .card { background: var(--m-surface); color: var(--m-text); }
+        body.dark-mode .card-header { background: var(--m-surface-2); border-bottom: 1px solid var(--m-border); color: var(--m-text); }
+        body.dark-mode .card-body { color: var(--m-text-2); }
+        body.dark-mode .card-footer { background: var(--m-surface-2); border-top: 1px solid var(--m-border); color: var(--m-text-2); }
+        body.dark-mode .table { color: var(--m-text-2); background: transparent; }
+        body.dark-mode .table thead th { color: var(--m-muted); border-bottom-color: var(--m-border); }
+        body.dark-mode .table td, body.dark-mode .table th { border-color: var(--m-border); color: var(--m-text-2); }
+        body.dark-mode .table-hover tbody tr:hover { background: var(--m-surface-2); color: #fff; }
+        body.dark-mode .table-striped tbody tr:nth-of-type(odd) { background: var(--m-surface); }
+        body.dark-mode .navbar-white { background: var(--m-ink-deep) !important; border-bottom: 1px solid var(--m-border); }
+        body.dark-mode .navbar-light .nav-link { color: var(--m-text) !important; }
         body.dark-mode .content-header { background: transparent; }
         body.dark-mode .content-header h1,
         body.dark-mode h1, body.dark-mode h2, body.dark-mode h3,
-        body.dark-mode h4, body.dark-mode h5, body.dark-mode h6 { color: #f0f0f7; }
-        body.dark-mode .text-dark { color: #e4e4ef !important; }
-        body.dark-mode .text-muted { color: #9a9ac0 !important; }
-        body.dark-mode .text-secondary { color: #b0b0cc !important; }
-        body.dark-mode .breadcrumb-item a { color: #c8c8d4; }
-        body.dark-mode .breadcrumb-item.active { color: #9a9ac0; }
-        body.dark-mode .main-footer { background: #1a1a2e; color: #9a9ac0; border-top: 1px solid #33334d; }
-        body.dark-mode .form-control { background: #24243b; border-color: #33334d; color: #e4e4ef; }
-        body.dark-mode .form-control:focus { background: #24243b; color: #e4e4ef; }
-        body.dark-mode .form-control::placeholder { color: #7a7a9d; }
-        body.dark-mode select.form-control option { background: #24243b; color: #e4e4ef; }
-        body.dark-mode .input-group-text { background: #24243b; border-color: #33334d; color: #d5d5e2; }
-        body.dark-mode .modal-content { background: #1f1f33; color: #e4e4ef; }
-        body.dark-mode .modal-header, body.dark-mode .modal-footer { border-color: #33334d; }
-        body.dark-mode .close { color: #e4e4ef; text-shadow: none; }
-        body.dark-mode .dropdown-menu { background: #1f1f33; border-color: #33334d; }
+        body.dark-mode h4, body.dark-mode h5, body.dark-mode h6 { color: var(--m-text); }
+        body.dark-mode .text-dark { color: var(--m-text) !important; }
+        body.dark-mode .text-muted { color: var(--m-muted) !important; }
+        body.dark-mode .text-secondary { color: var(--m-muted) !important; }
+        body.dark-mode .breadcrumb-item a { color: var(--m-text-2); }
+        body.dark-mode .breadcrumb-item.active { color: var(--m-muted); }
+        body.dark-mode .main-footer { background: var(--m-ink-deep); color: var(--m-muted); border-top: 1px solid var(--m-border); }
+        body.dark-mode .form-control { background: var(--m-surface-2); border-color: var(--m-border); color: var(--m-text); }
+        body.dark-mode .form-control:focus { background: var(--m-surface-2); color: var(--m-text); }
+        body.dark-mode .form-control::placeholder { color: var(--m-muted-2); }
+        body.dark-mode select.form-control option { background: var(--m-surface-2); color: var(--m-text); }
+        body.dark-mode .input-group-text { background: var(--m-surface-2); border-color: var(--m-border); color: var(--m-text-2); }
+        body.dark-mode .modal-content { background: var(--m-surface); color: var(--m-text); }
+        body.dark-mode .modal-header, body.dark-mode .modal-footer { border-color: var(--m-border); }
+        body.dark-mode .close { color: var(--m-text); text-shadow: none; }
+        body.dark-mode .dropdown-menu { background: var(--m-surface); border-color: var(--m-border); }
         .nav-usuario { display: flex; align-items: center; gap: .55rem; padding-top: .3rem; padding-bottom: .3rem; }
         .nav-usuario-txt { display: flex; flex-direction: column; line-height: 1.1; }
         .nav-usuario-txt .nu-nombre { font-weight: 700; font-size: .9rem; }
         .nav-usuario-txt .nu-apodo { font-size: .72rem; color: var(--m-muted); }
         @media (max-width: 576px) { .nav-usuario-txt { display: none; } }
         .avatar-usuario { border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
-            font-weight: 800; color: #fff; background: linear-gradient(135deg, #4a4a5e, #1a1a2e); overflow: hidden; }
+            font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--m-ink-mid), var(--m-ink-deep)); overflow: hidden; }
         .avatar-usuario img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .clave-temporal { display: flex; flex-direction: column; gap: .35rem; }
         .clave-temporal .ct-clave { align-self: flex-start; font-size: 1.35rem; padding: .25rem .8rem; border-radius: 8px;
-            background: var(--m-surface); color: var(--m-text); letter-spacing: .06em; user-select: all; }
-        body.dark-mode .dropdown-item { color: #e4e4ef; }
-        body.dark-mode .dropdown-item:hover { background: #24243b; color: #fff; }
-        body.dark-mode .dropdown-divider { border-color: #33334d; }
-        body.dark-mode #darkModeItem:hover { background: #24243b; }
-        body.dark-mode .small-box { background: #1f1f33; color: #e4e4ef; }
-        body.dark-mode .small-box .small-box-footer { background: rgba(0,0,0,.2); color: #d5d5e2; }
-        body.dark-mode .info-box { background: #1f1f33; color: #e4e4ef; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
-        body.dark-mode .info-box-text, body.dark-mode .info-box-number { color: #e4e4ef; }
-        body.dark-mode .description-block .description-header { color: #f0f0f7; }
-        body.dark-mode .description-block .description-text { color: #9a9ac0; }
-        body.dark-mode hr { border-color: #33334d; }
-        body.dark-mode .badge-light { background: #33334d; color: #e4e4ef; }
-        body.dark-mode .pagination .page-link { background: #1f1f33; border-color: #33334d; color: #d5d5e2; }
-        body.dark-mode .pagination .page-item.disabled .page-link { background: #191926; color: #6c6c8d; }
-        body.dark-mode .pagination .page-item.active .page-link { background: #b5451b; border-color: #b5451b; color: #fff; }
-        body.dark-mode .nav-tabs { border-color: #33334d; }
-        body.dark-mode .nav-tabs .nav-link { color: #d5d5e2; }
-        body.dark-mode .nav-tabs .nav-link.active { background: #1f1f33; border-color: #33334d #33334d #1f1f33; color: #fff; }
+            background: var(--m-surface); color: var(--m-text); user-select: all; }
+        body.dark-mode .dropdown-item { color: var(--m-text); }
+        body.dark-mode .dropdown-item:hover { background: var(--m-surface-2); color: #fff; }
+        body.dark-mode .dropdown-divider { border-color: var(--m-border); }
+        body.dark-mode #darkModeItem:hover { background: var(--m-surface-2); }
+        body.dark-mode .small-box { background: var(--m-surface); color: var(--m-text); }
+        body.dark-mode .small-box .small-box-footer { background: rgba(0,0,0,.2); color: var(--m-text-2); }
+        body.dark-mode .info-box { background: var(--m-surface); color: var(--m-text); box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+        body.dark-mode .info-box-text, body.dark-mode .info-box-number { color: var(--m-text); }
+        body.dark-mode .description-block .description-header { color: var(--m-text); }
+        body.dark-mode .description-block .description-text { color: var(--m-muted); }
+        body.dark-mode hr { border-color: var(--m-border); }
+        body.dark-mode .badge-light { background: var(--m-border); color: var(--m-text); }
+        body.dark-mode .pagination .page-link { background: var(--m-surface); border-color: var(--m-border); color: var(--m-text-2); }
+        body.dark-mode .pagination .page-item.disabled .page-link { background: var(--m-bg); color: var(--m-muted-2); }
+        body.dark-mode .pagination .page-item.active .page-link { background: var(--m-brand); border-color: var(--m-brand); color: #fff; }
+        body.dark-mode .nav-tabs { border-color: var(--m-border); }
+        body.dark-mode .nav-tabs .nav-link { color: var(--m-text-2); }
+        body.dark-mode .nav-tabs .nav-link.active { background: var(--m-surface); border-color: var(--m-border) var(--m-border) var(--m-surface); color: #fff; }
 
         /* Utilidades de Bootstrap que usan !important y ganaban al modo oscuro */
-        body.dark-mode .bg-white { background-color: #1f1f33 !important; }
-        body.dark-mode .bg-light { background-color: #24243b !important; color: #d5d5e2; }
-        body.dark-mode .text-dark { color: #e4e4ef !important; }
-        body.dark-mode .list-group-item { background: #1f1f33; border-color: #33334d; color: #d5d5e2; }
+        body.dark-mode .bg-white { background-color: var(--m-surface) !important; }
+        body.dark-mode .bg-light { background-color: var(--m-surface-2) !important; color: var(--m-text-2); }
+        body.dark-mode .text-dark { color: var(--m-text) !important; }
+        body.dark-mode .list-group-item { background: var(--m-surface); border-color: var(--m-border); color: var(--m-text-2); }
 
         /* ===== Impresión: solo el contenido, sin sidebar/navbar/botones ===== */
         @media print {
@@ -371,7 +372,7 @@
         body.dark-mode .cat-name,
         body.dark-mode .cat-count strong,
         body.dark-mode .stat-card .value,
-        body.dark-mode .kpi-card .kpi-title { color: #f0f0f7; }
+        body.dark-mode .kpi-card .kpi-title { color: var(--m-text); }
 
         body.dark-mode .dash-greeting p,
         body.dark-mode .cat-toolbar p,
@@ -380,20 +381,20 @@
         body.dark-mode .stat-card .label,
         body.dark-mode .kpi-card .kpi-desc,
         body.dark-mode .section-heading small,
-        body.dark-mode .empty-state { color: #9a9ac0; }
+        body.dark-mode .empty-state { color: var(--m-muted); }
 
         body.dark-mode .stat-card,
         body.dark-mode .kpi-card,
-        body.dark-mode .cat-card { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
-        body.dark-mode .cat-card:hover { border-color: #b5451b; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
-        body.dark-mode .cat-meta { border-top-color: #33334d; }
-        body.dark-mode .estado-switch .txt { color: #9a9ac0; }
-        body.dark-mode .estado-switch.activa .txt { color: #6ee7a5; }
-        body.dark-mode .kpi-card .kpi-ring { border-color: #33334d; }
-        body.dark-mode .kpi-card .kpi-ring.neutral { color: #9a9ac0; }
+        body.dark-mode .cat-card { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+        body.dark-mode .cat-card:hover { border-color: var(--m-brand); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+        body.dark-mode .cat-meta { border-top-color: var(--m-border); }
+        body.dark-mode .estado-switch .txt { color: var(--m-muted); }
+        body.dark-mode .estado-switch.activa .txt { color: var(--m-success-text); }
+        body.dark-mode .kpi-card .kpi-ring { border-color: var(--m-border); }
+        body.dark-mode .kpi-card .kpi-ring.neutral { color: var(--m-muted); }
 
-        body.dark-mode .alert-banner.ok { background: rgba(46,204,113,.12); border-color: rgba(46,204,113,.3); color: #6ee7a5; }
-        body.dark-mode .alert-banner.warn { background: rgba(243,156,18,.12); border-color: rgba(243,156,18,.3); color: #ffc673; }
+        body.dark-mode .alert-banner.ok { background: var(--m-success-soft); border-color: rgba(46,204,113,.3); color: var(--m-success-text); }
+        body.dark-mode .alert-banner.warn { background: var(--m-warning-soft); border-color: rgba(243,156,18,.3); color: var(--m-warning-text); }
         body.dark-mode .alert-banner .ab-text strong { color: inherit; }
 
         /* ══════════════════════════════════════════════════════
@@ -407,23 +408,23 @@
         .page-toolbar h2 { font-weight: 800; margin: 0; color: var(--m-text); font-size: 1.4rem; }
         .page-toolbar p { margin: .15rem 0 0; color: var(--m-muted); font-size: .88rem; }
         .page-toolbar .toolbar-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-        body.dark-mode .page-toolbar h2 { color: #f0f0f7; }
-        body.dark-mode .page-toolbar p { color: #9a9ac0; }
+        body.dark-mode .page-toolbar h2 { color: var(--m-text); }
+        body.dark-mode .page-toolbar p { color: var(--m-muted); }
 
         /* Badges suaves (más legibles que los sólidos de Bootstrap) */
         .badge-soft { font-weight: 700; font-size: .74rem; padding: .35em .7em; border-radius: 20px; }
-        .badge-soft-success { background: rgba(46,204,113,.14); color: var(--m-success-text); }
-        .badge-soft-danger  { background: rgba(231,76,60,.12);  color: var(--m-danger-text); }
-        .badge-soft-warning { background: rgba(243,156,18,.14); color: var(--m-warning-text); }
-        .badge-soft-info    { background: rgba(52,152,219,.14); color: var(--m-info-text); }
+        .badge-soft-success { background: var(--m-success-soft); color: var(--m-success-text); }
+        .badge-soft-danger  { background: var(--m-danger-soft);  color: var(--m-danger-text); }
+        .badge-soft-warning { background: var(--m-warning-soft); color: var(--m-warning-text); }
+        .badge-soft-info    { background: var(--m-info-soft); color: var(--m-info-text); }
         .badge-soft-secondary { background: var(--m-surface-3); color: var(--m-muted); }
-        .badge-soft-primary { background: rgba(181,69,27,.12); color: var(--m-brand-text); }
-        body.dark-mode .badge-soft-success { background: rgba(46,204,113,.16); color: #6ee7a5; }
-        body.dark-mode .badge-soft-danger  { background: rgba(231,76,60,.18);  color: #ff9b8f; }
-        body.dark-mode .badge-soft-warning { background: rgba(243,156,18,.18); color: #ffc673; }
-        body.dark-mode .badge-soft-info    { background: rgba(52,152,219,.18); color: #7ec3f5; }
-        body.dark-mode .badge-soft-secondary { background: #2c2c44; color: #b0b0cc; }
-        body.dark-mode .badge-soft-primary { background: rgba(181,69,27,.22); color: #ff9d6e; }
+        .badge-soft-primary { background: color-mix(in srgb, var(--m-brand) 12%, transparent); color: var(--m-brand-text); }
+        body.dark-mode .badge-soft-success { background: var(--m-success-soft); color: var(--m-success-text); }
+        body.dark-mode .badge-soft-danger  { background: var(--m-danger-soft);  color: var(--m-danger-text); }
+        body.dark-mode .badge-soft-warning { background: var(--m-warning-soft); color: var(--m-warning-text); }
+        body.dark-mode .badge-soft-info    { background: var(--m-info-soft); color: var(--m-info-text); }
+        body.dark-mode .badge-soft-secondary { background: var(--m-surface-3); color: var(--m-muted); }
+        body.dark-mode .badge-soft-primary { background: color-mix(in srgb, var(--m-brand) 22%, transparent); color: var(--m-brand-text); }
 
         /* Filas de lista (transaccional: compras, ventas, movimientos, kardex) */
         .list-rows { display: flex; flex-direction: column; gap: .6rem; }
@@ -432,34 +433,34 @@
             display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; transition: box-shadow .12s ease;
         }
         .list-row:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
-        body.dark-mode .list-row { background: #1f1f33; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+        body.dark-mode .list-row { background: var(--m-surface); box-shadow: 0 2px 10px rgba(0,0,0,.25); }
         body.dark-mode .list-row:hover { box-shadow: 0 4px 16px rgba(0,0,0,.4); }
 
         .lr-icon {
             width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center; font-size: 1.05rem; color: #fff;
-            background: linear-gradient(135deg, #1a1a2e, #b5451b);
+            background: linear-gradient(135deg, var(--m-ink-deep), var(--m-brand));
         }
-        .lr-icon.success { background: linear-gradient(135deg, #1e8e5a, #2ecc71); }
-        .lr-icon.danger  { background: linear-gradient(135deg, #a93226, #e74c3c); }
-        .lr-icon.warning { background: linear-gradient(135deg, #a1670c, #f39c12); }
-        .lr-icon.info    { background: linear-gradient(135deg, #1c5d80, #3498db); }
+        .lr-icon.success { background: var(--m-success); }
+        .lr-icon.danger  { background: var(--m-danger); }
+        .lr-icon.warning { background: var(--m-maiz); }
+        .lr-icon.info    { background: var(--m-info); }
 
         .lr-main { min-width: 180px; flex: 1 1 220px; }
         .lr-title { font-weight: 800; color: var(--m-text); font-size: .92rem; }
         .lr-subtitle { font-size: .78rem; color: var(--m-muted); margin-top: .1rem; }
-        body.dark-mode .lr-title { color: #f0f0f7; }
-        body.dark-mode .lr-subtitle { color: #9a9ac0; }
+        body.dark-mode .lr-title { color: var(--m-text); }
+        body.dark-mode .lr-subtitle { color: var(--m-muted); }
 
         .lr-meta { display: flex; gap: 1.6rem; flex-wrap: wrap; }
         .lr-meta .lm-item { text-align: left; min-width: 80px; }
-        .lr-meta .lm-label { font-size: .66rem; color: var(--m-muted-2); text-transform: uppercase; letter-spacing: .03em; font-weight: 700; display: block; }
+        .lr-meta .lm-label { font-size: .66rem; color: var(--m-muted-2); font-weight: 700; display: block; }
         .lr-meta .lm-value { font-size: .88rem; font-weight: 700; color: var(--m-text); }
-        body.dark-mode .lr-meta .lm-value { color: #e4e4ef; }
+        body.dark-mode .lr-meta .lm-value { color: var(--m-text); }
 
         .lr-side { margin-left: auto; display: flex; align-items: center; gap: .8rem; flex-shrink: 0; }
         .lr-amount { font-size: 1.05rem; font-weight: 800; color: var(--m-text); }
-        body.dark-mode .lr-amount { color: #f0f0f7; }
+        body.dark-mode .lr-amount { color: var(--m-text); }
 
         @media (max-width: 767px) {
             .list-row { flex-direction: column; align-items: flex-start; }
@@ -482,10 +483,10 @@
         .is-inactive .btn-icon.btn-danger,
         .inactiva .btn-icon.btn-danger,
         .inactiva .cat-actions .btn-danger {
-            background: #e74c3c; box-shadow: 0 0 0 3px rgba(231,76,60,.18);
+            background: var(--m-danger); box-shadow: 0 0 0 3px rgba(231,76,60,.18);
         }
         .is-inactive .btn-icon.btn-danger:hover,
-        .inactiva .cat-actions .btn-danger:hover { background: #c0392b; }
+        .inactiva .cat-actions .btn-danger:hover { background: var(--m-danger); }
 
         /* Switch de estado activo/inactivo (usado en Categorías, Productos, etc.) */
         .estado-switch { display: flex; align-items: center; gap: .4rem; cursor: pointer; border: none; background: none; padding: 0; }
@@ -496,36 +497,36 @@
             content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
             background: var(--m-surface); transition: left .15s;
         }
-        .estado-switch.activa .track { background: #2ecc71; }
+        .estado-switch.activa .track { background: var(--m-success); }
         .estado-switch.activa .track::after { left: 18px; }
         .estado-switch .txt { font-size: .74rem; font-weight: 700; color: var(--m-muted); white-space: nowrap; }
         .estado-switch.activa .txt { color: var(--m-success-text); }
 
         /* Tarjeta contenedora de tabla, con cabecera consistente */
         .table-card { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); overflow: hidden; }
-        body.dark-mode .table-card { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+        body.dark-mode .table-card { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
         .table-modern { margin-bottom: 0; }
         .table-modern thead th {
             background: var(--m-surface-2); border-top: none; border-bottom: 2px solid var(--m-border) !important;
-            font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--m-muted); font-weight: 800;
+            font-size: .72rem; color: var(--m-muted); font-weight: 800;
             padding: .85rem 1rem;
         }
         .table-modern tbody td { padding: .8rem 1rem; vertical-align: middle; }
         .table-modern tbody tr { transition: background .1s ease; }
         .table-modern tbody tr:hover { background: var(--m-surface-2); }
-        body.dark-mode .table-modern thead th { background: #24243b; border-bottom-color: #33334d !important; color: #9a9ac0; }
-        body.dark-mode .table-modern tbody tr:hover { background: #24243b; }
+        body.dark-mode .table-modern thead th { background: var(--m-surface-2); border-bottom-color: var(--m-border) !important; color: var(--m-muted); }
+        body.dark-mode .table-modern tbody tr:hover { background: var(--m-surface-2); }
 
         /* Icono/avatar circular al inicio de una fila (nombre de producto, insumo, etc.) */
         .row-icon {
             width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
-            background: linear-gradient(135deg, #1a1a2e, #b5451b); color: #fff;
+            background: linear-gradient(135deg, var(--m-ink-deep), var(--m-brand)); color: #fff;
             display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
         }
         .row-title { font-weight: 700; color: var(--m-text); }
         .row-subtitle { font-size: .78rem; color: var(--m-muted); }
-        body.dark-mode .row-title { color: #f0f0f7; }
-        body.dark-mode .row-subtitle { color: #9a9ac0; }
+        body.dark-mode .row-title { color: var(--m-text); }
+        body.dark-mode .row-subtitle { color: var(--m-muted); }
 
         /* Estado vacío (reutilizable en toda pantalla de listado) */
         .empty-state { text-align: center; padding: 4rem 1rem; color: var(--m-muted-2); }
@@ -549,7 +550,7 @@
         select.form-control-sm:not([multiple]):not([size]) { padding-right: 1.8rem; background-position: right .6rem center; }
         select.form-control::-ms-expand { display: none; }
         body.dark-mode select.form-control:not([multiple]):not([size]) {
-            background-color: #24243b;
+            background-color: var(--m-surface-2);
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23a9a9c6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
             background-repeat: no-repeat; background-position: right .8rem center; background-size: 11px 8px;
         }
@@ -564,8 +565,7 @@
             background: var(--m-surface); color: var(--m-text); border: 1px solid var(--m-border); border-radius: 12px; box-shadow: 0 12px 32px rgba(26,26,46,.16); overflow: hidden; display: none; }
         .sug-lista.abierta { display: block; }
         .search-box .sug-lista i { position: static; transform: none; left: auto; top: auto; color: inherit; font-size: inherit; }
-        .sug-cab { display: flex; justify-content: space-between; align-items: center; padding: .45rem .85rem; font-size: .7rem; font-weight: 800;
-            letter-spacing: .04em; text-transform: uppercase; color: var(--m-muted); background: var(--m-surface-2); border-bottom: 1px solid var(--m-border); }
+        .sug-cab { display: flex; justify-content: space-between; align-items: center; padding: .45rem .85rem; font-size: .7rem; font-weight: 800; color: var(--m-muted); background: var(--m-surface-2); border-bottom: 1px solid var(--m-border); }
         .sug-items { max-height: 300px; overflow-y: auto; padding: .25rem; }
         .sug-item { display: flex; align-items: center; gap: .65rem; padding: .45rem .6rem; border-radius: 8px; cursor: pointer; }
         .sug-item .si-ic { width: 28px; height: 28px; border-radius: 8px; background: var(--m-surface-3); color: var(--m-brand-text); display: flex; align-items: center; justify-content: center; font-size: .75rem; flex-shrink: 0; }
@@ -573,19 +573,19 @@
         .sug-item .si-s { font-size: .72rem; color: var(--m-muted); }
         .sug-item mark { background: rgba(243,156,18,.28); color: inherit; padding: 0 1px; border-radius: 3px; }
         .sug-item:hover, .sug-item.activo { background: var(--m-brand-soft); }
-        .sug-item.activo .si-ic { background: #b5451b; color: #fff; }
+        .sug-item.activo .si-ic { background: var(--m-brand); color: #fff; }
         .sug-vacio { padding: .9rem; text-align: center; font-size: .82rem; color: var(--m-muted); }
         .sug-pie { padding: .4rem .85rem; font-size: .7rem; color: var(--m-muted-2); border-top: 1px solid var(--m-border); background: var(--m-surface-2); }
-        body.dark-mode .sug-lista { background: #1f1f33; color: #e4e4ef; border-color: #33334d; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
-        body.dark-mode .sug-cab, body.dark-mode .sug-pie { background: #24243b; border-color: #33334d; }
-        body.dark-mode .sug-item .si-t { color: #f0f0f7; }
-        body.dark-mode .sug-item .si-ic { background: #2c2c44; color: #ff9d6e; }
-        body.dark-mode .sug-item:hover, body.dark-mode .sug-item.activo { background: #2a2a42; }
+        body.dark-mode .sug-lista { background: var(--m-surface); color: var(--m-text); border-color: var(--m-border); box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+        body.dark-mode .sug-cab, body.dark-mode .sug-pie { background: var(--m-surface-2); border-color: var(--m-border); }
+        body.dark-mode .sug-item .si-t { color: var(--m-text); }
+        body.dark-mode .sug-item .si-ic { background: var(--m-surface-3); color: var(--m-brand-text); }
+        body.dark-mode .sug-item:hover, body.dark-mode .sug-item.activo { background: var(--m-surface-2); }
         /* Cada etiqueta queda pegada a su filtro (no se separa al saltar de línea) */
         .filter-bar .fb-par { display: inline-flex; align-items: center; gap: .4rem; flex-shrink: 0; max-width: 100%; }
-        .filter-bar label.fb-label { font-size: .76rem; font-weight: 700; color: var(--m-muted); text-transform: uppercase; letter-spacing: .03em; margin: 0 .2rem 0 0; }
-        body.dark-mode .filter-bar { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
-        body.dark-mode .filter-bar .fb-label { color: #9a9ac0; }
+        .filter-bar label.fb-label { font-size: .76rem; font-weight: 700; color: var(--m-muted); margin: 0 .2rem 0 0; }
+        body.dark-mode .filter-bar { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+        body.dark-mode .filter-bar .fb-label { color: var(--m-muted); }
 
         /* Búsqueda con icono */
         .search-box { position: relative; }
@@ -603,13 +603,13 @@
             border: 1.5px solid transparent; transition: all .15s ease; display: flex; flex-direction: column;
         }
         .item-card:hover { box-shadow: 0 10px 26px rgba(0,0,0,.09); border-color: var(--m-border-strong); transform: translateY(-2px); }
-        .item-card.is-inactive { border-color: #f2d4d4; }
+        .item-card.is-inactive { border-color: var(--m-danger-soft); }
         .item-card.is-inactive .item-card-media { filter: grayscale(.3); }
-        body.dark-mode .item-card { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+        body.dark-mode .item-card { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
         body.dark-mode .item-card:hover { border-color: #45304f; }
 
         .item-card-media {
-            height: 108px; background: linear-gradient(135deg, #1a1a2e, #b5451b); position: relative;
+            height: 108px; background: linear-gradient(135deg, var(--m-ink-deep), var(--m-brand)); position: relative;
             display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.9); font-size: 2.1rem; overflow: hidden;
         }
         .item-card-media img { width: 100%; height: 100%; object-fit: cover; }
@@ -619,30 +619,30 @@
            fondo traslúcido + texto oscuro pensados para tarjetas blancas, y ahí quedaban
            casi invisibles tanto en modo claro como oscuro. */
         .ic-badge .badge-soft-danger {
-            background: #e74c3c; color: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4);
+            background: var(--m-danger); color: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4);
         }
         .ic-badge .badge-soft-secondary {
             background: rgba(15,15,25,.65); color: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4);
         }
         body.dark-mode .ic-badge .badge-soft-danger { background: #ff5b48; color: #1a0a08; }
-        body.dark-mode .ic-badge .badge-soft-secondary { background: rgba(0,0,0,.55); color: #f0f0f7; }
+        body.dark-mode .ic-badge .badge-soft-secondary { background: rgba(0,0,0,.55); color: var(--m-text); }
 
         .item-card-body { padding: 1rem 1.1rem .2rem; flex: 1; }
-        .item-card-cat { font-size: .72rem; font-weight: 700; color: var(--m-brand-text); text-transform: uppercase; letter-spacing: .03em; }
-        body.dark-mode .item-card-cat { color: #ff9d6e; }
+        .item-card-cat { font-size: .72rem; font-weight: 700; color: var(--m-brand-text); }
+        body.dark-mode .item-card-cat { color: var(--m-brand-text); }
         .item-card-title { font-weight: 800; color: var(--m-text); font-size: 1rem; margin: .15rem 0 .5rem; line-height: 1.25; }
-        body.dark-mode .item-card-title { color: #f0f0f7; }
+        body.dark-mode .item-card-title { color: var(--m-text); }
         .item-card-price { font-size: 1.35rem; font-weight: 800; color: var(--m-success-text); }
-        body.dark-mode .item-card-price { color: #6ee7a5; }
+        body.dark-mode .item-card-price { color: var(--m-success-text); }
         .item-card-price .ic-cost { font-size: .72rem; font-weight: 600; color: var(--m-muted-2); margin-left: .4rem; }
 
         .item-card-stockrow { display: flex; align-items: center; justify-content: space-between; margin: .6rem 0 .9rem; font-size: .78rem; color: var(--m-muted); }
-        body.dark-mode .item-card-stockrow { color: #9a9ac0; }
+        body.dark-mode .item-card-stockrow { color: var(--m-muted); }
 
         .item-card-footer {
             padding: .7rem 1.1rem; border-top: 1px solid var(--m-border); display: flex; align-items: center; justify-content: space-between;
         }
-        body.dark-mode .item-card-footer { border-top-color: #33334d; }
+        body.dark-mode .item-card-footer { border-top-color: var(--m-border); }
 
         /* ══════════════════════════════════════════════════════
            PAGINACIÓN — reemplaza la vista Tailwind por defecto
@@ -654,48 +654,48 @@
             border-radius: 9px; font-size: .82rem; font-weight: 700; color: var(--m-text-2); background: var(--m-surface);
             border: 1.5px solid var(--m-border); text-decoration: none; transition: all .12s ease;
         }
-        .pg-item a.pg-link:hover { border-color: #b5451b; color: var(--m-brand-text); background: var(--m-brand-soft); }
-        .pg-item.active .pg-link { background: #b5451b; border-color: #b5451b; color: #fff; }
+        .pg-item a.pg-link:hover { border-color: var(--m-brand); color: var(--m-brand-text); background: var(--m-brand-soft); }
+        .pg-item.active .pg-link { background: var(--m-brand); border-color: var(--m-brand); color: #fff; }
         .pg-item.disabled .pg-link { color: var(--m-muted-2); cursor: not-allowed; background: var(--m-surface-2); }
         .pg-item .pg-dots { border: none; background: transparent; }
         .pg-summary { font-size: .78rem; color: var(--m-muted); }
-        body.dark-mode .pg-item .pg-link { background: #1f1f33; border-color: #33334d; color: #d5d5e2; }
-        body.dark-mode .pg-item a.pg-link:hover { border-color: #ff9d6e; color: #ff9d6e; background: #24243b; }
-        body.dark-mode .pg-item.active .pg-link { background: #b5451b; border-color: #b5451b; color: #fff; }
-        body.dark-mode .pg-item.disabled .pg-link { background: #191927; color: #4a4a63; }
-        body.dark-mode .pg-summary { color: #9a9ac0; }
+        body.dark-mode .pg-item .pg-link { background: var(--m-surface); border-color: var(--m-border); color: var(--m-text-2); }
+        body.dark-mode .pg-item a.pg-link:hover { border-color: var(--m-brand-text); color: var(--m-brand-text); background: var(--m-surface-2); }
+        body.dark-mode .pg-item.active .pg-link { background: var(--m-brand); border-color: var(--m-brand); color: #fff; }
+        body.dark-mode .pg-item.disabled .pg-link { background: var(--m-bg); color: var(--m-border-strong); }
+        body.dark-mode .pg-summary { color: var(--m-muted); }
         @media (max-width: 576px) { .pg-nav { justify-content: center; text-align: center; } }
 
         /* Medidor visual de nivel de stock (barra), usado en tarjetas de insumos */
         .stock-gauge { margin: .55rem 0 .8rem; }
         .stock-gauge .sg-track { height: 8px; border-radius: 6px; background: #eef0f3; overflow: hidden; }
         .stock-gauge .sg-fill { height: 100%; border-radius: 6px; transition: width .2s ease; }
-        .stock-gauge .sg-fill.ok   { background: #2ecc71; }
-        .stock-gauge .sg-fill.bajo { background: #e74c3c; }
+        .stock-gauge .sg-fill.ok   { background: var(--m-success); }
+        .stock-gauge .sg-fill.bajo { background: var(--m-danger); }
         .stock-gauge .sg-labels { display: flex; justify-content: space-between; font-size: .72rem; color: var(--m-muted); margin-top: .35rem; }
         .stock-gauge .sg-labels strong { color: var(--m-text); }
-        body.dark-mode .stock-gauge .sg-track { background: #33334d; }
-        body.dark-mode .stock-gauge .sg-labels { color: #9a9ac0; }
-        body.dark-mode .stock-gauge .sg-labels strong { color: #f0f0f7; }
+        body.dark-mode .stock-gauge .sg-track { background: var(--m-border); }
+        body.dark-mode .stock-gauge .sg-labels { color: var(--m-muted); }
+        body.dark-mode .stock-gauge .sg-labels strong { color: var(--m-text); }
 
         /* ── Tarjetas y filas que se abren con un toque (data-href) ── */
-        [data-href] { cursor: pointer; -webkit-tap-highlight-color: rgba(181,69,27,.08); }
+        [data-href] { cursor: pointer; -webkit-tap-highlight-color: color-mix(in srgb, var(--m-brand) 8%, transparent); }
         .clic-tarjeta { position: relative; transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease, background-color .14s ease !important; }
         .clic-tarjeta:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(26,26,46,.13) !important; }
         .clic-tarjeta:active { transform: translateY(-1px) scale(.992); }
-        .clic-tarjeta:focus-visible { outline: 2.5px solid #b5451b; outline-offset: 3px; }
+        .clic-tarjeta:focus-visible { outline: 2.5px solid var(--m-brand); outline-offset: 3px; }
         .clic-tarjeta:hover .item-card-title, .clic-tarjeta:hover .item-card-title a, .clic-tarjeta:hover .cat-name a, .clic-tarjeta:hover .pv-nombre { color: var(--m-brand-text) !important; }
         .clic-tarjeta .clic-ver { position: absolute; top: .55rem; right: .55rem; z-index: 3; background: rgba(255,255,255,.95); color: var(--m-brand-text); border-radius: 20px;
             font-size: .7rem; font-weight: 800; padding: .2rem .6rem; box-shadow: 0 2px 8px rgba(0,0,0,.12); opacity: 0; transform: translateY(-3px);
             transition: opacity .14s, transform .14s; pointer-events: none; white-space: nowrap; }
         .clic-tarjeta:hover .clic-ver, .clic-tarjeta:focus-visible .clic-ver { opacity: 1; transform: none; }
-        body.dark-mode .clic-tarjeta .clic-ver { background: #2c2c44; color: #ffb38f; }
+        body.dark-mode .clic-tarjeta .clic-ver { background: var(--m-surface-3); color: var(--m-brand-text); }
         @media (hover: none) { .clic-tarjeta .clic-ver { display: none; } }
         .clic-fila { transition: background-color .12s ease, box-shadow .12s ease; }
-        .clic-fila:hover { background-color: var(--m-surface-2) !important; box-shadow: inset 3px 0 0 #b5451b; }
+        .clic-fila:hover { background-color: var(--m-surface-2) !important; box-shadow: inset 3px 0 0 var(--m-brand); }
         .clic-fila:active { background-color: var(--m-brand-soft) !important; }
-        .clic-fila:focus-visible { outline: 2px solid #b5451b; outline-offset: -2px; }
-        body.dark-mode .clic-fila:hover { background-color: #26263e !important; }
+        .clic-fila:focus-visible { outline: 2px solid var(--m-brand); outline-offset: -2px; }
+        body.dark-mode .clic-fila:hover { background-color: var(--m-surface-2) !important; }
         tr.clic-fila:hover > td { background-color: transparent; }
         .clic-fila .clic-chev { color: var(--m-muted-2); transition: color .12s, transform .12s; }
         .clic-fila:hover .clic-chev { color: var(--m-brand-text); transform: translateX(2px); }
@@ -791,7 +791,7 @@
          (se ven solo los íconos, con su nombre en una etiqueta). --}}
     <aside class="main-sidebar sidebar-dark-primary elevation-4 sidebar-no-expand">
         <a href="{{ route('dashboard') }}" class="brand-link text-center">
-            <i class="fas fa-bread-slice mr-2"></i>
+            <img src="{{ \App\Support\Marca::logoUrl() }}" alt="Logo de Muruwasi" class="brand-logo" width="38" height="38">
             <span class="brand-text font-weight-bold">Muruwasi</span>
         </a>
         <div class="sidebar">
@@ -831,7 +831,7 @@
                     @php $abierta = request()->routeIs('materia-prima.*') || request()->routeIs('movimientos.*') || request()->routeIs('kardex.*') || request()->routeIs('conteo-fisico.*'); @endphp
                     <li data-menu-id="sec-inventario" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>INVENTARIO</span>
+                            <span>Inventario</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
                         <ul class="nav-section-body" data-menu-lista="sec-inventario" style="{{ $abierta ? '' : 'display:none;' }}">
@@ -839,7 +839,7 @@
                             <li class="nav-item" data-menu-id="materia-prima">
                                 <a href="{{ route('materia-prima.index') }}" class="nav-link {{ request()->routeIs('materia-prima.*') || request()->routeIs('conteo-fisico.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-boxes"></i><p>
-                                        Materia Prima
+                                        Materia prima
                                         @if($stockBajoMateriaPrimaCount > 0)
                                             <span class="badge badge-danger right">{{ $stockBajoMateriaPrimaCount }}</span>
                                         @endif
@@ -850,22 +850,22 @@
                             @if(auth()->user()->hasPermiso('inventario.movimientos'))
                             <li class="nav-item" data-menu-id="movimientos-mp">
                                 <a href="{{ route('movimientos.index') }}" class="nav-link {{ request()->routeIs('movimientos.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-exchange-alt"></i><p>Movimientos de Materia Prima</p>
+                                    <i class="nav-icon fas fa-exchange-alt"></i><p>Movimientos de materia prima</p>
                                 </a>
                             </li>
                             @endif
-                            {{-- El conteo físico se abre con el botón de Materia Prima; solo sale en el menú si no se tiene esa pantalla --}}
+                            {{-- El conteo físico se abre con el botón de Materia prima; solo sale en el menú si no se tiene esa pantalla --}}
                             @if(auth()->user()->hasPermiso('inventario.conteo') && !auth()->user()->hasPermiso('inventario.materia_prima'))
                             <li class="nav-item" data-menu-id="conteo-fisico">
                                 <a href="{{ route('conteo-fisico.index') }}" class="nav-link {{ request()->routeIs('conteo-fisico.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-clipboard-check"></i><p>Conteo Físico</p>
+                                    <i class="nav-icon fas fa-clipboard-check"></i><p>Conteo físico</p>
                                 </a>
                             </li>
                             @endif
                             @if(auth()->user()->hasPermiso('inventario.kardex'))
                             <li class="nav-item" data-menu-id="movimientos-productos">
                                 <a href="{{ route('kardex.index') }}" class="nav-link {{ request()->routeIs('kardex.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-book-open"></i><p>Movimientos de Productos</p>
+                                    <i class="nav-icon fas fa-book-open"></i><p>Movimientos de productos</p>
                                 </a>
                             </li>
                             @endif
@@ -877,7 +877,7 @@
                     @php $abierta = request()->routeIs('proveedores.*') || request()->routeIs('compras.*') || request()->routeIs('ordenes-automaticas.*'); @endphp
                     <li data-menu-id="sec-compras" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>COMPRAS</span>
+                            <span>Compras</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
                         <ul class="nav-section-body" data-menu-lista="sec-compras" style="{{ $abierta ? '' : 'display:none;' }}">
@@ -899,7 +899,7 @@
                             @if(auth()->user()->hasPermiso('compras.ordenes') && !auth()->user()->hasPermiso('compras.compras'))
                             <li class="nav-item" data-menu-id="ordenes-automaticas">
                                 <a href="{{ route('ordenes-automaticas.index') }}" class="nav-link {{ request()->routeIs('ordenes-automaticas.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-robot"></i><p>Órdenes Automáticas</p>
+                                    <i class="nav-icon fas fa-robot"></i><p>Órdenes automáticas</p>
                                 </a>
                             </li>
                             @endif
@@ -920,7 +920,7 @@
                     @endphp
                     <li data-menu-id="sec-productos" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>PRODUCTOS Y PRODUCCIÓN</span>
+                            <span>Productos y producción</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
                         <ul class="nav-section-body" data-menu-lista="sec-productos" style="{{ $abierta ? '' : 'display:none;' }}">
@@ -951,56 +951,56 @@
                     @php $abierta = request()->routeIs('reportes.*'); @endphp
                     <li data-menu-id="sec-reportes" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>REPORTES</span>
+                            <span>Reportes</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
                         <ul class="nav-section-body" data-menu-lista="sec-reportes" style="{{ $abierta ? '' : 'display:none;' }}">
                             @if(auth()->user()->hasPermiso('reportes.resumen'))
                             <li class="nav-item" data-menu-id="reportes-resumen">
                                 <a href="{{ route('reportes.index') }}" class="nav-link {{ request()->routeIs('reportes.index') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-chart-pie"></i><p>Resumen de Reportes</p>
+                                    <i class="nav-icon fas fa-chart-pie"></i><p>Resumen de reportes</p>
                                 </a>
                             </li>
                             @endif
                             @if(auth()->user()->hasPermiso('reportes.cierre'))
                             <li class="nav-item" data-menu-id="reportes-cierre">
                                 <a href="{{ route('reportes.cierre') }}" class="nav-link {{ request()->routeIs('reportes.cierre*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-calendar-check"></i><p>Cierre Diario</p>
+                                    <i class="nav-icon fas fa-calendar-check"></i><p>Cierre diario</p>
                                 </a>
                             </li>
                             @endif
                             @if(auth()->user()->hasPermiso('reportes.stock'))
                             <li class="nav-item" data-menu-id="reportes-stock">
                                 <a href="{{ route('reportes.stock') }}" class="nav-link {{ request()->routeIs('reportes.stock*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-warehouse"></i><p>Reporte de Stock</p>
+                                    <i class="nav-icon fas fa-warehouse"></i><p>Reporte de stock</p>
                                 </a>
                             </li>
                             @endif
                             @if(auth()->user()->hasPermiso('reportes.kardex'))
                             <li class="nav-item" data-menu-id="reportes-kardex">
                                 <a href="{{ route('reportes.kardex') }}" class="nav-link {{ request()->routeIs('reportes.kardex*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-file-invoice"></i><p>Reporte de Kardex</p>
+                                    <i class="nav-icon fas fa-file-invoice"></i><p>Reporte de kardex</p>
                                 </a>
                             </li>
                             @endif
                             @if(auth()->user()->hasPermiso('reportes.mermas'))
                             <li class="nav-item" data-menu-id="reportes-mermas">
                                 <a href="{{ route('reportes.mermas') }}" class="nav-link {{ request()->routeIs('reportes.mermas*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-trash-alt"></i><p>Reporte de Mermas</p>
+                                    <i class="nav-icon fas fa-trash-alt"></i><p>Reporte de mermas</p>
                                 </a>
                             </li>
                             @endif
                             @if(auth()->user()->hasPermiso('reportes.compras'))
                             <li class="nav-item" data-menu-id="reportes-compras">
                                 <a href="{{ route('reportes.compras') }}" class="nav-link {{ request()->routeIs('reportes.compras*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-shopping-basket"></i><p>Reporte de Compras</p>
+                                    <i class="nav-icon fas fa-shopping-basket"></i><p>Reporte de compras</p>
                                 </a>
                             </li>
                             @endif
                             @if(auth()->user()->hasPermiso('reportes.ventas'))
                             <li class="nav-item" data-menu-id="reportes-ventas">
                                 <a href="{{ route('reportes.ventas') }}" class="nav-link {{ request()->routeIs('reportes.ventas*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-chart-line"></i><p>Reporte de Ventas</p>
+                                    <i class="nav-icon fas fa-chart-line"></i><p>Reporte de ventas</p>
                                 </a>
                             </li>
                             @endif
@@ -1012,7 +1012,7 @@
                     @php $abierta = request()->routeIs('ventas.*', 'clientes.*'); @endphp
                     <li data-menu-id="sec-ventas" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>VENTAS Y CLIENTES</span>
+                            <span>Ventas y clientes</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
                         <ul class="nav-section-body" data-menu-lista="sec-ventas" style="{{ $abierta ? '' : 'display:none;' }}">
@@ -1035,10 +1035,10 @@
                     @endif
 
                     @if(auth()->user()->isAdmin())
-                    @php $abierta = request()->routeIs('usuarios.*') || request()->routeIs('backups.*') || request()->routeIs('actividad.*'); @endphp
+                    @php $abierta = request()->routeIs('usuarios.*') || request()->routeIs('backups.*') || request()->routeIs('actividad.*') || request()->routeIs('apariencia.*'); @endphp
                     <li data-menu-id="sec-administracion" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>ADMINISTRACIÓN</span>
+                            <span>Administración</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
                         <ul class="nav-section-body" data-menu-lista="sec-administracion" style="{{ $abierta ? '' : 'display:none;' }}">
@@ -1050,6 +1050,11 @@
                             <li class="nav-item" data-menu-id="respaldos">
                                 <a href="{{ route('backups.index') }}" class="nav-link {{ request()->routeIs('backups.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-database"></i><p>Respaldos</p>
+                                </a>
+                            </li>
+                            <li class="nav-item" data-menu-id="apariencia">
+                                <a href="{{ route('apariencia.index') }}" class="nav-link {{ request()->routeIs('apariencia.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-palette"></i><p>Apariencia</p>
                                 </a>
                             </li>
                         </ul>
@@ -1157,7 +1162,7 @@
     </div>
 
     <footer class="main-footer text-center text-muted small">
-        Sistema de Gestión &mdash; Muruwasi &copy; {{ date('Y') }}
+        Sistema de gestión &mdash; Muruwasi &copy; {{ date('Y') }}
     </footer>
 </div>
 
@@ -1167,8 +1172,8 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-body text-center pt-4 pb-2">
-                <div class="mb-3" style="width:56px;height:56px;border-radius:50%;background:rgba(231,76,60,.12);display:flex;align-items:center;justify-content:center;margin:0 auto;">
-                    <i class="fas fa-exclamation-triangle" style="color:#e74c3c;font-size:1.4rem;"></i>
+                <div class="mb-3" style="width:56px;height:56px;border-radius:50%;background:var(--m-danger-soft);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                    <i class="fas fa-exclamation-triangle" style="color:var(--m-danger);font-size:1.4rem;"></i>
                 </div>
                 <h5 class="font-weight-bold mb-2" id="confirmModalTitle">¿Estás seguro?</h5>
                 <p class="text-muted mb-0" id="confirmModalText">Esta acción no se puede deshacer.</p>
@@ -1188,7 +1193,7 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-body text-center pt-4 pb-2">
-                <div class="mb-3" style="width:56px;height:56px;border-radius:50%;background:rgba(52,152,219,.12);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                <div class="mb-3" style="width:56px;height:56px;border-radius:50%;background:var(--m-info-soft);display:flex;align-items:center;justify-content:center;margin:0 auto;">
                     <i class="fas fa-info-circle" style="color: var(--m-info-text);font-size:1.4rem;"></i>
                 </div>
                 <h5 class="font-weight-bold mb-2" id="blockedModalTitle">No se puede eliminar</h5>

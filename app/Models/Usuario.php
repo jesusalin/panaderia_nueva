@@ -56,10 +56,10 @@ class Usuario extends Authenticatable {
         'inventario' => [
             'etiqueta' => 'Inventario', 'icono' => 'fa-boxes', 'menu' => 'sec-inventario',
             'items' => [
-                'inventario.materia_prima' => ['nombre' => 'Materia Prima', 'desc' => 'Insumos: crear, editar y ajustar stock'],
-                'inventario.movimientos'   => ['nombre' => 'Movimientos de Materia Prima', 'desc' => 'Historial de entradas y salidas de insumos'],
-                'inventario.conteo'        => ['nombre' => 'Conteo Físico', 'desc' => 'Registrar conteos y ver su historial'],
-                'inventario.kardex'        => ['nombre' => 'Movimientos de Productos', 'desc' => 'Historial de entradas y salidas de productos'],
+                'inventario.materia_prima' => ['nombre' => 'Materia prima', 'desc' => 'Insumos: crear, editar y ajustar stock'],
+                'inventario.movimientos'   => ['nombre' => 'Movimientos de materia prima', 'desc' => 'Historial de entradas y salidas de insumos'],
+                'inventario.conteo'        => ['nombre' => 'Conteo físico', 'desc' => 'Registrar conteos y ver su historial'],
+                'inventario.kardex'        => ['nombre' => 'Movimientos de productos', 'desc' => 'Historial de entradas y salidas de productos'],
             ],
         ],
         'compras' => [
@@ -67,11 +67,11 @@ class Usuario extends Authenticatable {
             'items' => [
                 'compras.proveedores' => ['nombre' => 'Proveedores', 'desc' => 'Registrar y editar proveedores'],
                 'compras.compras'     => ['nombre' => 'Compras', 'desc' => 'Registrar, recibir y anular compras'],
-                'compras.ordenes'     => ['nombre' => 'Órdenes Automáticas', 'desc' => 'Órdenes de reposición sugeridas'],
+                'compras.ordenes'     => ['nombre' => 'Órdenes automáticas', 'desc' => 'Órdenes de reposición sugeridas'],
             ],
         ],
         'productos' => [
-            'etiqueta' => 'Productos y Producción', 'icono' => 'fa-bread-slice', 'menu' => 'sec-productos',
+            'etiqueta' => 'Productos y producción', 'icono' => 'fa-bread-slice', 'menu' => 'sec-productos',
             'items' => [
                 // Ítem "Productos" del menú: una pantalla con 3 pestañas
                 'productos' => [
@@ -88,17 +88,17 @@ class Usuario extends Authenticatable {
         'reportes' => [
             'etiqueta' => 'Reportes', 'icono' => 'fa-chart-pie', 'menu' => 'sec-reportes',
             'items' => [
-                'reportes.resumen' => ['nombre' => 'Resumen de Reportes', 'desc' => 'Cifras clave de todos los reportes'],
-                'reportes.stock'   => ['nombre' => 'Reporte de Stock', 'desc' => 'Semáforo de stock y exportar PDF/Excel'],
-                'reportes.cierre'  => ['nombre' => 'Cierre Diario', 'desc' => 'Saldo inicial, entradas, salidas y saldo final del día; registrar el cierre'],
-                'reportes.kardex'  => ['nombre' => 'Reporte de Kardex', 'desc' => 'Kardex por insumo o producto, PDF/Excel'],
-                'reportes.mermas'  => ['nombre' => 'Reporte de Mermas', 'desc' => 'Pérdidas de insumos y productos en S/, por motivo'],
-                'reportes.compras' => ['nombre' => 'Reporte de Compras', 'desc' => 'Gasto por proveedor e insumo y variación de precios'],
-                'reportes.ventas'  => ['nombre' => 'Reporte de Ventas', 'desc' => 'Ingresos, horas pico, productos más vendidos y margen'],
+                'reportes.resumen' => ['nombre' => 'Resumen de reportes', 'desc' => 'Cifras clave de todos los reportes'],
+                'reportes.stock'   => ['nombre' => 'Reporte de stock', 'desc' => 'Semáforo de stock y exportar PDF/Excel'],
+                'reportes.cierre'  => ['nombre' => 'Cierre diario', 'desc' => 'Saldo inicial, entradas, salidas y saldo final del día; registrar el cierre'],
+                'reportes.kardex'  => ['nombre' => 'Reporte de kardex', 'desc' => 'Kardex por insumo o producto, PDF/Excel'],
+                'reportes.mermas'  => ['nombre' => 'Reporte de mermas', 'desc' => 'Pérdidas de insumos y productos en S/, por motivo'],
+                'reportes.compras' => ['nombre' => 'Reporte de compras', 'desc' => 'Gasto por proveedor e insumo y variación de precios'],
+                'reportes.ventas'  => ['nombre' => 'Reporte de ventas', 'desc' => 'Ingresos, horas pico, productos más vendidos y margen'],
             ],
         ],
         'ventas_clientes' => [
-            'etiqueta' => 'Ventas y Clientes', 'icono' => 'fa-cash-register', 'menu' => 'sec-ventas',
+            'etiqueta' => 'Ventas y clientes', 'icono' => 'fa-cash-register', 'menu' => 'sec-ventas',
             'items' => [
                 'ventas'   => ['nombre' => 'Ventas', 'desc' => 'Registrar, ver, anular y exportar ventas'],
                 'clientes' => ['nombre' => 'Clientes', 'desc' => 'Registrar clientes y ver su historial'],

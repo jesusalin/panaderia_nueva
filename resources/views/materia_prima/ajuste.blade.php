@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Ajustar stock')
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia Prima</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia prima</a></li>
     <li class="breadcrumb-item"><a href="{{ route('materia-prima.show', $materiaPrima) }}">{{ $materiaPrima->nombre }}</a></li>
     <li class="breadcrumb-item active">Ajustar stock</li>
 @endsection
@@ -17,16 +17,16 @@
     .aj-tipo .caja b { display: block; color: var(--m-text); }
     .aj-tipo .caja small { color: var(--m-muted); }
     .aj-tipo .caja i { font-size: 1.2rem; color: var(--m-brand-text); margin-bottom: .35rem; display: block; }
-    .aj-tipo input:checked + .caja { border-color: #b5451b; background: var(--m-brand-soft); }
-    .aj-tipo input:focus-visible + .caja { box-shadow: 0 0 0 3px rgba(181,69,27,.2); }
-    body.dark-mode .aj-tipo .caja { border-color: #33334d; }
-    body.dark-mode .aj-tipo .caja b { color: #f0f0f7; }
-    body.dark-mode .aj-tipo input:checked + .caja { background: rgba(181,69,27,.12); }
+    .aj-tipo input:checked + .caja { border-color: var(--m-brand); background: var(--m-brand-soft); }
+    .aj-tipo input:focus-visible + .caja { box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-brand) 20%, transparent); }
+    body.dark-mode .aj-tipo .caja { border-color: var(--m-border); }
+    body.dark-mode .aj-tipo .caja b { color: var(--m-text); }
+    body.dark-mode .aj-tipo input:checked + .caja { background: color-mix(in srgb, var(--m-brand) 12%, transparent); }
     .aj-motivos { display: flex; flex-wrap: wrap; gap: .4rem; }
     .aj-motivo { margin: 0; cursor: pointer; }
     .aj-motivo input { position: absolute; opacity: 0; }
     .aj-motivo span { display: inline-block; border: 1.5px solid var(--m-border); border-radius: 20px; padding: .35rem .85rem; font-size: .82rem; font-weight: 600; color: var(--m-muted); }
-    .aj-motivo input:checked + span { border-color: #b5451b; background: #b5451b; color: #fff; }
+    .aj-motivo input:checked + span { border-color: var(--m-brand); background: var(--m-brand); color: #fff; }
     body.dark-mode .aj-motivo span { border-color: var(--m-border-strong); color: var(--m-text-2); }
     .aj-cant { display: flex; gap: .5rem; }
     .aj-cant input { font-size: 1.3rem; font-weight: 800; height: 50px; }
@@ -35,8 +35,8 @@
     .aj-resultado b { font-size: 1.55rem; color: var(--m-text); }
     .aj-resultado .dif { font-weight: 800; }
     .aj-resultado .dif.mas { color: var(--m-success-text); } .aj-resultado .dif.menos { color: var(--m-danger-text); }
-    body.dark-mode .aj-resultado { background: #24243b; }
-    body.dark-mode .aj-resultado b { color: #f0f0f7; }
+    body.dark-mode .aj-resultado { background: var(--m-surface-2); }
+    body.dark-mode .aj-resultado b { color: var(--m-text); }
     .aj-valor { text-align: center; font-size: .8rem; color: var(--m-muted); margin-top: .5rem; }
     @media (max-width: 576px) { .aj-tipos { grid-template-columns: 1fr; } }
 </style>

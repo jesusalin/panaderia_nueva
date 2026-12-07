@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Nuevo insumo')
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia Prima</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia prima</a></li>
     <li class="breadcrumb-item active">Nuevo</li>
 @endsection
 

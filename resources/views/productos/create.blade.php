@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Nuevo Producto')
+@section('title', 'Nuevo producto')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('productos.index') }}">Productos</a></li>
     <li class="breadcrumb-item active">Nuevo</li>

@@ -11,13 +11,13 @@
 <style>
     .pv-meses { display: flex; align-items: flex-end; gap: .6rem; height: 130px; margin-top: .4rem; }
     .pv-meses .m { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-    .pv-meses .m span { width: 100%; max-width: 46px; background: linear-gradient(180deg, #d9653a, #b5451b); border-radius: 6px 6px 0 0; min-height: 3px; }
+    .pv-meses .m span { width: 100%; max-width: 46px; background: linear-gradient(180deg, var(--m-brand-light), var(--m-brand)); border-radius: 6px 6px 0 0; min-height: 3px; }
     .pv-meses .m em { font-style: normal; font-size: .7rem; color: var(--m-muted); margin-top: .3rem; text-transform: capitalize; }
     .pv-meses .m b { font-size: .68rem; color: var(--m-muted); margin-bottom: .2rem; white-space: nowrap; }
-    .pv-dato-lista div { display: flex; justify-content: space-between; gap: .8rem; padding: .35rem 0; border-bottom: 1px solid #f6f3f0; font-size: .86rem; }
+    .pv-dato-lista div { display: flex; justify-content: space-between; gap: .8rem; padding: .35rem 0; border-bottom: 1px solid var(--m-surface-2); font-size: .86rem; }
     .pv-dato-lista div:last-child { border-bottom: none; }
     .pv-dato-lista span { color: var(--m-muted); }
-    body.dark-mode .pv-dato-lista div { border-color: #33334d; }
+    body.dark-mode .pv-dato-lista div { border-color: var(--m-border); }
 </style>
 @endpush
 
@@ -30,7 +30,7 @@
     $textoEstado = ['pendiente' => 'Por recibir', 'atrasada' => 'Atrasada', 'recibida' => 'Recibida', 'anulada' => 'Anulada'];
 @endphp
 
-<div class="inv-hero" style="--acento: {{ $p->estado === 'activo' ? '#b5451b' : '#6c757d' }}">
+<div class="inv-hero" style="--acento: {{ $p->estado === 'activo' ? 'var(--m-brand)' : '#6c757d' }}">
     <div class="pv-avatar {{ $p->estado === 'activo' ? '' : 'inactivo' }}" style="width:62px;height:62px;font-size:1.35rem;border-radius:14px">{{ $p->getIniciales() }}</div>
     <div>
         <small>Proveedor{{ $p->ruc ? ' · RUC ' . $p->ruc : '' }}{{ $p->estado !== 'activo' ? ' · inactivo' : '' }}</small>
@@ -55,10 +55,10 @@
 @if($resumen['pendientes'] || $ordenes->count())
 <div class="inv-resumen">
     @if($resumen['pendientes'])
-        <a href="{{ $puedeComprar ? route('compras.index', ['id_proveedor' => $p->id, 'estado' => 'pendiente']) : '#' }}" class="ir"><i class="fas fa-truck" style="color:#d4880f"></i><b>{{ $resumen['pendientes'] }}</b> pedido{{ $resumen['pendientes'] == 1 ? '' : 's' }} por recibir</a>
+        <a href="{{ $puedeComprar ? route('compras.index', ['id_proveedor' => $p->id, 'estado' => 'pendiente']) : '#' }}" class="ir"><i class="fas fa-truck" style="color:var(--m-maiz)"></i><b>{{ $resumen['pendientes'] }}</b> pedido{{ $resumen['pendientes'] == 1 ? '' : 's' }} por recibir</a>
     @endif
     @if($ordenes->count())
-        <a href="{{ auth()->user()->hasPermiso('compras.ordenes') ? route('ordenes-automaticas.index') : '#' }}" class="ir"><i class="fas fa-robot" style="color:#2980b9"></i><b>{{ $ordenes->count() }}</b> orden{{ $ordenes->count() == 1 ? '' : 'es' }} automática{{ $ordenes->count() == 1 ? '' : 's' }}: {{ $ordenes->map(fn ($o) => $o->materia->nombre ?? '')->join(', ') }}</a>
+        <a href="{{ auth()->user()->hasPermiso('compras.ordenes') ? route('ordenes-automaticas.index') : '#' }}" class="ir"><i class="fas fa-robot" style="color:var(--m-info)"></i><b>{{ $ordenes->count() }}</b> orden{{ $ordenes->count() == 1 ? '' : 'es' }} automática{{ $ordenes->count() == 1 ? '' : 's' }}: {{ $ordenes->map(fn ($o) => $o->materia->nombre ?? '')->join(', ') }}</a>
     @endif
 </div>
 @endif
@@ -123,7 +123,7 @@
             </table>
             <p class="small text-muted mt-2 mb-0">Precios sin IGV. ▲▼ = comparado con la compra anterior.</p>
         @else
-            <p class="text-muted mb-0">Ningún insumo lo tiene como proveedor. Asígnalo al editar el insumo en Materia Prima.</p>
+            <p class="text-muted mb-0">Ningún insumo lo tiene como proveedor. Asígnalo al editar el insumo en Materia prima.</p>
         @endif
     </div>
 

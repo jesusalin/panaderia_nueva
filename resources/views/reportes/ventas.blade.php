@@ -11,20 +11,20 @@
 <style>
     .rc-tiempo { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-top: 1rem; overflow-x: auto; }
     .rc-tiempo .t { flex: 1 0 30px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-    .rc-tiempo .t span { width: 100%; max-width: 44px; background: linear-gradient(180deg, #34c27d, #1e8e5a); border-radius: 5px 5px 0 0; min-height: 2px; }
-    .rc-tiempo .t.pico span { background: linear-gradient(180deg, #f0a43a, #d4880f); }
+    .rc-tiempo .t span { width: 100%; max-width: 44px; background: var(--m-success); border-radius: 5px 5px 0 0; min-height: 2px; }
+    .rc-tiempo .t.pico span { background: var(--m-maiz); }
     .rc-tiempo .t em { font-style: normal; font-size: .64rem; color: var(--m-muted); margin-top: .25rem; white-space: nowrap; }
     .rc-tiempo .t b { font-size: .6rem; color: var(--m-muted); white-space: nowrap; margin-bottom: .15rem; }
-    .rv-barra span { background: linear-gradient(90deg, #34c27d, #1e8e5a) !important; }
+    .rv-barra span { background: var(--m-success) !important; }
     .rv-medio { display: flex; align-items: center; gap: .6rem; }
     .rv-medio .ic { width: 30px; height: 30px; border-radius: 9px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: .8rem; flex-shrink: 0; }
     .rv-pos { width: 24px; height: 24px; border-radius: 50%; background: var(--m-surface-3); color: var(--m-muted); font-size: .72rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-right: .4rem; }
     .rv-pos.oro { background: #fff1d6; color: var(--m-warning-text); }
-    body.dark-mode .rv-pos { background: #2c2c44; }
+    body.dark-mode .rv-pos { background: var(--m-surface-3); }
     .rv-margen { font-size: .74rem; font-weight: 800; border-radius: 10px; padding: .05rem .45rem; }
-    .rv-margen.bien { background: rgba(46,204,113,.14); color: var(--m-success-text); }
-    .rv-margen.medio { background: rgba(243,156,18,.15); color: var(--m-warning-text); }
-    .rv-margen.mal { background: rgba(231,76,60,.12); color: var(--m-danger-text); }
+    .rv-margen.bien { background: var(--m-success-soft); color: var(--m-success-text); }
+    .rv-margen.medio { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    .rv-margen.mal { background: var(--m-danger-soft); color: var(--m-danger-text); }
 </style>
 @endpush
 
@@ -62,7 +62,7 @@
 </form>
 @endif
 
-<div class="inv-hero" style="--acento:#1e8e5a">
+<div class="inv-hero" style="--acento:var(--m-success)">
     <div class="ih-icono"><i class="fas fa-coins"></i></div>
     <div>
         <small>Vendido (IGV incluido, sin anuladas)</small>
@@ -81,7 +81,7 @@
 <div class="inv-resumen">
     <span class="ir"><i class="fas fa-receipt text-muted"></i>Sin IGV: <b>S/ {{ number_format($tot['neto'], 2) }}</b></span>
     <span class="ir"><i class="fas fa-landmark text-muted"></i>IGV: <b>S/ {{ number_format($tot['igv'], 2) }}</b></span>
-    @if($horaPico)<span class="ir"><i class="fas fa-clock" style="color:#d4880f"></i>Hora pico: <b>{{ sprintf('%02d:00 – %02d:00', $horaPico['hora'], $horaPico['hora'] + 1) }}</b></span>@endif
+    @if($horaPico)<span class="ir"><i class="fas fa-clock" style="color:var(--m-maiz)"></i>Hora pico: <b>{{ sprintf('%02d:00 – %02d:00', $horaPico['hora'], $horaPico['hora'] + 1) }}</b></span>@endif
     @if($tot['anuladas'])<span class="ir"><i class="fas fa-ban text-danger"></i><b>{{ $tot['anuladas'] }}</b> anulada(s) · S/ {{ number_format($tot['monto_anulado'], 2) }}</span>@endif
 </div>
 

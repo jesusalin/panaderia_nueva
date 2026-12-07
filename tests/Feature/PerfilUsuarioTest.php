@@ -120,4 +120,24 @@ class PerfilUsuarioTest extends TestCase
         $this->assertNotSame($vieja, $admin->fresh()->password);
         $this->artisan('usuario:clave', ['usuario' => 'nadie'])->assertFailed();
     }
+
+    public function test_cancelar_vuelve_a_la_pagina_desde_la_que_entro(): void
+    {
+        $u = Usuario::factory()->create();
+        $origen = url('/movimientos_productos?buscar=harina');
+
+        // Sin página anterior: Cancelar lleva al inicio
+        $this->actingAs($u)->get(route('perfil.edit'))->assertSee('href="' . route('dashboard') . '"', false);
+
+        // Entra desde otra pantalla: Cancelar regresa ahí
+        $this->actingAs($u)->from($origen)->get(route('perfil.edit'))
+            ->assertSee('Cancelar')->assertSee('href="' . e($origen) . '"', false);
+
+        // Después de guardar se recarga el perfil, y Cancelar sigue regresando a la pantalla de origen
+        $this->actingAs($u)->from(route('perfil.edit'))->put(route('perfil.update'), ['nombre' => 'Nuevo', 'usuario' => $u->usuario, 'email' => $u->email]);
+        $this->actingAs($u)->from(route('perfil.edit'))->get(route('perfil.edit'))->assertSee('href="' . e($origen) . '"', false);
+
+        // Una página de otro sitio no se usa como destino
+        $this->actingAs($u)->withSession([])->from('https://otro-sitio.com/x')->get(route('perfil.edit'))->assertDontSee('otro-sitio.com');
+    }
 }

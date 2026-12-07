@@ -30,4 +30,14 @@ return [
     'mysqldump_path' => env('BACKUP_MYSQLDUMP_PATH', 'mysqldump'),
     'mysql_path'      => env('BACKUP_MYSQL_PATH', 'mysql'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cómo se hace el respaldo de MySQL
+    |--------------------------------------------------------------------------
+    | auto      = intenta mysqldump y, si no está o el hosting no lo permite, lo hace con PHP.
+    | php       = siempre con PHP (recomendado en AeonFree / InfinityFree).
+    | mysqldump = siempre con mysqldump (falla si no está disponible).
+    */
+    'metodo' => env('BACKUP_METODO', 'auto'),
+
 ];

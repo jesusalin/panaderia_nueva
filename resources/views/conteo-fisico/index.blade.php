@@ -1,37 +1,37 @@
 @extends('layouts.app')
-@section('title', 'Conteo Físico')
+@section('title', 'Conteo físico')
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia Prima</a></li> <li class="breadcrumb-item active">Conteo Físico</li> @endsection
+    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia prima</a></li> <li class="breadcrumb-item active">Conteo físico</li> @endsection
 
 @include('partials.inv-estilos')
 
 @push('styles')
 <style>
     .cf-modos { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-    .cf-modo { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-radius: 12px; background: var(--m-surface); border: 2px solid #eee3da; text-decoration: none; color: var(--m-text-2); min-width: 240px; }
-    .cf-modo:hover { border-color: #d4a98f; text-decoration: none; color: var(--m-text); }
-    .cf-modo.activo { border-color: #b5451b; background: var(--m-brand-soft); }
+    .cf-modo { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-radius: 12px; background: var(--m-surface); border: 2px solid var(--m-border); text-decoration: none; color: var(--m-text-2); min-width: 240px; }
+    .cf-modo:hover { border-color: var(--m-brand-light); text-decoration: none; color: var(--m-text); }
+    .cf-modo.activo { border-color: var(--m-brand); background: var(--m-brand-soft); }
     .cf-modo i { font-size: 1.2rem; color: var(--m-brand-text); }
     .cf-modo b { display: block; color: var(--m-text); }
     .cf-modo small { color: var(--m-muted); }
-    body.dark-mode .cf-modo { background: #1f1f33; border-color: #33334d; color: #b0b0cc; }
-    body.dark-mode .cf-modo.activo { background: rgba(181,69,27,.12); border-color: #b5451b; }
-    body.dark-mode .cf-modo b { color: #f0f0f7; }
+    body.dark-mode .cf-modo { background: var(--m-surface); border-color: var(--m-border); color: var(--m-muted); }
+    body.dark-mode .cf-modo.activo { background: color-mix(in srgb, var(--m-brand) 12%, transparent); border-color: var(--m-brand); }
+    body.dark-mode .cf-modo b { color: var(--m-text); }
 
     .cf-ayuda { display: flex; gap: .8rem; align-items: flex-start; background: #f1f7fd; border: 1px solid #d6e7f7; color: #2c4a66; border-radius: 12px; padding: .8rem 1rem; font-size: .84rem; margin-bottom: 1rem; }
-    .cf-ayuda i { color: #2980b9; font-size: 1.1rem; margin-top: .1rem; }
-    body.dark-mode .cf-ayuda { background: #1d2a3a; border-color: #2b4058; color: #c9dcf0; }
+    .cf-ayuda i { color: var(--m-info); font-size: 1.1rem; margin-top: .1rem; }
+    body.dark-mode .cf-ayuda { background: var(--m-info-soft); border-color: var(--m-border); color: var(--m-info-text); }
 
     .cf-barra { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: .8rem; }
     .cf-barra .search-box { flex: 1; min-width: 220px; }
     .cf-buscar { position: relative; flex: 1 1 320px; max-width: 460px; }
     .cf-buscar .sug-lista { width: 100%; min-width: 300px; }
     .sug-item.cf-sug-pendientes .si-ic { background: #eef2f7; color: #6c7a89; }
-    .sug-item.cf-sug-ok .si-ic { background: rgba(46,204,113,.16); color: var(--m-success-text); }
-    .sug-item.cf-sug-dif .si-ic { background: rgba(231,76,60,.13); color: var(--m-danger-text); }
-    .sug-item.activo .si-ic { background: #b5451b; color: #fff; }
+    .sug-item.cf-sug-ok .si-ic { background: var(--m-success-soft); color: var(--m-success-text); }
+    .sug-item.cf-sug-dif .si-ic { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    .sug-item.activo .si-ic { background: var(--m-brand); color: #fff; }
     .sug-vacio a { font-weight: 700; color: var(--m-brand-text); }
-    .cf-fila.cf-destacada { box-shadow: 0 0 0 3px rgba(181,69,27,.35); transition: box-shadow .3s; }
+    .cf-fila.cf-destacada { box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-brand) 35%, transparent); transition: box-shadow .3s; }
     .cf-buscar input { padding-right: 2.2rem; }
     .cf-limpiar { position: absolute; right: .45rem; top: 50%; transform: translateY(-50%); border: none; background: var(--m-surface-3); color: var(--m-muted); width: 24px; height: 24px; border-radius: 50%; font-size: .72rem; display: none; cursor: pointer; }
     .cf-buscar.con-texto .cf-limpiar { display: block; }
@@ -45,21 +45,21 @@
     body.dark-mode .cf-n mark { background: #6b5410; }
     .cf-vacio { text-align: center; padding: 2rem 1rem; color: var(--m-muted); background: var(--m-surface); border-radius: 14px; }
     .cf-vacio > i { font-size: 1.8rem; opacity: .4; display: block; margin-bottom: .5rem; }
-    body.dark-mode .cf-vacio { background: #1f1f33; }
+    body.dark-mode .cf-vacio { background: var(--m-surface); }
     .cf-ciego { display: flex; align-items: center; gap: .45rem; font-size: .84rem; color: var(--m-muted); cursor: pointer; margin: 0; }
 
-    .cf-fila { display: grid; grid-template-columns: minmax(0, 1.5fr) 150px minmax(240px, 1.3fr) 130px; gap: .9rem; align-items: center; padding: .7rem 1.1rem; border-bottom: 1px solid #f3f0ec; }
+    .cf-fila { display: grid; grid-template-columns: minmax(0, 1.5fr) 150px minmax(240px, 1.3fr) 130px; gap: .9rem; align-items: center; padding: .7rem 1.1rem; border-bottom: 1px solid var(--m-surface-2); }
     .cf-fila:last-child { border-bottom: none; }
-    .cf-fila.contado { background: #fcfbf9; }
-    .cf-fila.mal { background: rgba(231,76,60,.04); }
-    body.dark-mode .cf-fila { border-bottom-color: #2c2c44; }
-    body.dark-mode .cf-fila.contado { background: #22223a; }
+    .cf-fila.contado { background: var(--m-surface-2); }
+    .cf-fila.mal { background: var(--m-danger-soft); }
+    body.dark-mode .cf-fila { border-bottom-color: var(--m-surface-3); }
+    body.dark-mode .cf-fila.contado { background: var(--m-surface); }
     .cf-nombre b { color: var(--m-text); }
     .cf-nombre small { display: block; color: var(--m-muted-2); font-size: .74rem; }
-    body.dark-mode .cf-nombre b { color: #f0f0f7; }
+    body.dark-mode .cf-nombre b { color: var(--m-text); }
     .cf-sistema { font-size: .82rem; color: var(--m-muted); }
     .cf-sistema b { color: var(--m-text); font-size: .95rem; }
-    body.dark-mode .cf-sistema b { color: #f0f0f7; }
+    body.dark-mode .cf-sistema b { color: var(--m-text); }
     .ciego .cf-sistema .cs-valor { filter: blur(6px); user-select: none; }
     .cf-entrada { display: flex; gap: .4rem; align-items: center; }
     .cf-entrada input { width: 120px; text-align: center; font-weight: 800; font-size: 1rem; }
@@ -76,13 +76,13 @@
 
     .cf-pie {  z-index: 5; background: var(--m-surface); border-radius: 14px; box-shadow: 0 -6px 22px rgba(0,0,0,.08); padding: .9rem 1.2rem; margin-top: 1rem;
         display: grid; grid-template-columns: auto auto auto minmax(180px, 1fr) auto; gap: 1.2rem; align-items: center; }
-    body.dark-mode .cf-pie { background: #1a1a2c; }
-    .cf-pie .cp-dato small { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--m-muted); }
+    body.dark-mode .cf-pie { background: var(--m-bg); }
+    .cf-pie .cp-dato small { display: block; font-size: .66rem; font-weight: 800; color: var(--m-muted); }
     .cf-pie .cp-dato b { font-size: 1.25rem; color: var(--m-text); }
-    body.dark-mode .cf-pie .cp-dato b { color: #f0f0f7; }
+    body.dark-mode .cf-pie .cp-dato b { color: var(--m-text); }
     .cf-pie .cp-dato b.ok { color: var(--m-success-text); } .cf-pie .cp-dato b.mal { color: var(--m-danger-text); }
     .cf-progreso { height: 6px; border-radius: 6px; background: var(--m-surface-3); overflow: hidden; margin-top: .3rem; width: 120px; }
-    .cf-progreso span { display: block; height: 100%; background: #b5451b; transition: width .2s; }
+    .cf-progreso span { display: block; height: 100%; background: var(--m-brand); transition: width .2s; }
     @media (max-width: 991px) { .cf-pie { grid-template-columns: repeat(3, 1fr); } .cf-pie .cp-obs, .cf-pie .cp-btn { grid-column: 1 / -1; } }
     @media (max-width: 576px) { .cf-pie { padding: .55rem .8rem; gap: .35rem .6rem; } .cf-pie .cp-dato small { font-size: .58rem; } .cf-pie .cp-dato b { font-size: 1rem; } .cf-pie .cp-obs { grid-column: 1 / 3; } .cf-pie .cp-btn { grid-column: 3; } .cf-pie .cp-btn .btn { padding: .3rem .5rem; font-size: .8rem; white-space: nowrap; } .cf-pie .cp-btn .btn i { display: none; } }
 </style>
@@ -92,12 +92,12 @@
 @php $C = \App\Support\Cantidad::class; @endphp
 <div class="page-toolbar">
     <div>
-        <h2><i class="fas fa-clipboard-check mr-2 text-info"></i>Conteo Físico</h2>
+        <h2><i class="fas fa-clipboard-check mr-2 text-info"></i>Conteo físico</h2>
         <p>Cuenta lo que hay en el almacén; el sistema compara, corrige el stock y calcula el PER</p>
     </div>
     <div class="toolbar-actions">
         @if(auth()->user()->hasPermiso('inventario.materia_prima'))
-            <a href="{{ route('materia-prima.index') }}" class="btn btn-light"><i class="fas fa-arrow-left mr-1"></i>Materia Prima</a>
+            <a href="{{ route('materia-prima.index') }}" class="btn btn-light"><i class="fas fa-arrow-left mr-1"></i>Materia prima</a>
         @endif
         <a href="{{ route('conteo-fisico.historial') }}" class="btn btn-outline-secondary"><i class="fas fa-history mr-1"></i>Historial y PER</a>
     </div>

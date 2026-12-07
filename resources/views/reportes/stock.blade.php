@@ -1,53 +1,53 @@
 @extends('layouts.app')
-@section('title', 'Reporte de Stock')
-@section('breadcrumb') <li class="breadcrumb-item active">Reporte de Stock</li> @endsection
+@section('title', 'Reporte de stock')
+@section('breadcrumb') <li class="breadcrumb-item active">Reporte de stock</li> @endsection
 
 @push('styles')
 <style>
     .rp-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
     .rp-stat { background: var(--m-surface); border-radius: 14px; padding: 1.1rem 1.3rem; box-shadow: 0 2px 12px rgba(0,0,0,.05); border-left: 4px solid var(--m-border-strong); }
-    .rp-stat.acc-info    { border-left-color: #3498db; }
-    .rp-stat.acc-warn    { border-left-color: #f39c12; }
-    .rp-stat.acc-danger  { border-left-color: #e74c3c; }
-    .rp-stat.acc-success { border-left-color: #2ecc71; }
-    .rp-stat .rp-label { font-size: .74rem; font-weight: 700; color: var(--m-muted); text-transform: uppercase; letter-spacing: .03em; }
+    .rp-stat.acc-info    { border-left-color: var(--m-info); }
+    .rp-stat.acc-warn    { border-left-color: var(--m-maiz); }
+    .rp-stat.acc-danger  { border-left-color: var(--m-danger); }
+    .rp-stat.acc-success { border-left-color: var(--m-success); }
+    .rp-stat .rp-label { font-size: .74rem; font-weight: 700; color: var(--m-muted); }
     .rp-stat .rp-value { font-size: 1.4rem; font-weight: 800; color: var(--m-text); margin-top: .2rem; }
-    body.dark-mode .rp-stat { background: #1f1f33; }
-    body.dark-mode .rp-stat .rp-value { color: #f0f0f7; }
+    body.dark-mode .rp-stat { background: var(--m-surface); }
+    body.dark-mode .rp-stat .rp-value { color: var(--m-text); }
 
     .rp-filter { border: none; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); padding: 1rem 1.3rem; margin-bottom: 1.3rem; }
     .rp-filter .form-control { border-radius: 10px; border: 1.5px solid var(--m-border); }
-    body.dark-mode .rp-filter .form-control { background: #24243b; border-color: #33334d; color: #e4e4ef; }
+    body.dark-mode .rp-filter .form-control { background: var(--m-surface-2); border-color: var(--m-border); color: var(--m-text); }
 
     .rp-section-title { font-weight: 800; color: var(--m-text); font-size: .95rem; margin: 1.5rem 0 .8rem; display: flex; align-items: center; gap: .5rem; }
-    body.dark-mode .rp-section-title { color: #f0f0f7; }
+    body.dark-mode .rp-section-title { color: var(--m-text); }
 
-    .nivel { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 800; padding: .2rem .6rem; border-radius: 20px; text-transform: uppercase; letter-spacing: .03em; }
+    .nivel { display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 800; padding: .2rem .6rem; border-radius: 20px; }
     .nivel::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-    .nivel.agotado { background: rgba(231,76,60,.14); color: var(--m-danger-text); }
-    .nivel.bajo    { background: rgba(243,156,18,.16); color: var(--m-warning-text); }
-    .nivel.ok      { background: rgba(46,204,113,.14); color: var(--m-success-text); }
-    body.dark-mode .nivel.agotado { color: #ff9b8f; }
-    body.dark-mode .nivel.bajo    { color: #ffc673; }
-    body.dark-mode .nivel.ok      { color: #6ee7a5; }
+    .nivel.agotado { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    .nivel.bajo    { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    .nivel.ok      { background: var(--m-success-soft); color: var(--m-success-text); }
+    body.dark-mode .nivel.agotado { color: var(--m-danger-text); }
+    body.dark-mode .nivel.bajo    { color: var(--m-warning-text); }
+    body.dark-mode .nivel.ok      { color: var(--m-success-text); }
 
     .reponer-hint { font-size: .78rem; font-weight: 700; color: var(--m-brand-text); }
-    body.dark-mode .reponer-hint { color: #ff9d6e; }
+    body.dark-mode .reponer-hint { color: var(--m-brand-text); }
     .sk-orden { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: -.3rem 0 .8rem; }
-    .sk-orden-lbl { font-size: .78rem; font-weight: 700; color: var(--m-muted); text-transform: uppercase; letter-spacing: .03em; margin-right: .2rem; }
+    .sk-orden-lbl { font-size: .78rem; font-weight: 700; color: var(--m-muted); margin-right: .2rem; }
     .sk-orden-op { display: inline-flex; align-items: center; padding: .32rem .8rem; border-radius: 20px; font-size: .82rem; font-weight: 700;
                    background: var(--m-surface-3); color: var(--m-text-2); border: 1.5px solid transparent; text-decoration: none !important; transition: all .15s; }
     .sk-orden-op:hover { background: #e7e7ec; color: var(--m-text); }
-    .sk-orden-op.activo { background: rgba(181,69,27,.12); color: var(--m-brand-text); border-color: rgba(181,69,27,.4); }
-    .sk-orden-dir { margin-left: .45rem; padding-left: .45rem; border-left: 1.5px solid rgba(181,69,27,.3); font-weight: 600; font-size: .76rem; }
-    body.dark-mode .sk-orden-op { background: #2c2c44; color: #b0b0cc; }
-    body.dark-mode .sk-orden-op.activo { background: rgba(181,69,27,.25); color: #ff9d6e; border-color: rgba(255,157,110,.4); }
+    .sk-orden-op.activo { background: color-mix(in srgb, var(--m-brand) 12%, transparent); color: var(--m-brand-text); border-color: color-mix(in srgb, var(--m-brand) 40%, transparent); }
+    .sk-orden-dir { margin-left: .45rem; padding-left: .45rem; border-left: 1.5px solid color-mix(in srgb, var(--m-brand) 30%, transparent); font-weight: 600; font-size: .76rem; }
+    body.dark-mode .sk-orden-op { background: var(--m-surface-3); color: var(--m-muted); }
+    body.dark-mode .sk-orden-op.activo { background: color-mix(in srgb, var(--m-brand) 25%, transparent); color: var(--m-brand-text); border-color: rgba(255,157,110,.4); }
     .sk-vista { display: flex; gap: .7rem; align-items: flex-start; background: rgba(33,112,163,.07); border: 1px solid rgba(33,112,163,.18);
                 border-radius: 12px; padding: .65rem .9rem; font-size: .84rem; color: #2a4a63; margin-bottom: 1rem; }
     .sk-vista > i { color: var(--m-info-text); margin-top: .2rem; }
     .sk-vista-cerrar { background: none; border: none; font-size: 1.35rem; line-height: 1; color: var(--m-info-text); opacity: .55; padding: 0 .2rem; margin-left: .3rem; cursor: pointer; }
     .sk-vista-cerrar:hover { opacity: 1; }
-    body.dark-mode .sk-vista-cerrar { color: #8cc8f0; }
+    body.dark-mode .sk-vista-cerrar { color: var(--m-info-text); }
     body.dark-mode .sk-vista { background: rgba(110,180,230,.08); border-color: rgba(110,180,230,.2); color: #b8d6ec; }
     .sk-acciones { display: flex; gap: .35rem; margin-top: .35rem; justify-content: flex-end; }
     .sk-acciones .btn { padding: .15rem .5rem; font-size: .75rem; border-radius: 8px; }
@@ -73,7 +73,7 @@
 
 <div class="page-toolbar">
     <div>
-        <h2><i class="fas fa-warehouse mr-2 text-info"></i>Reporte de Stock</h2>
+        <h2><i class="fas fa-warehouse mr-2 text-info"></i>Reporte de stock</h2>
         <p>Qué hay, qué falta y cuánto reponer — materia prima y productos terminados</p>
     </div>
     <div class="toolbar-actions">
@@ -166,7 +166,7 @@
 <script>try { if (localStorage.getItem('avisoStockVistaCerrado')) document.getElementById('avisoStockVista').remove(); } catch (e) {}</script>
 
 @if($materias->count() > 0)
-<div class="rp-section-title"><i class="fas fa-wheat-awn text-secondary"></i>Materia Prima</div>
+<div class="rp-section-title"><i class="fas fa-wheat-awn text-secondary"></i>Materia prima</div>
 <div class="list-rows">
     @foreach($materias as $m)
         <div class="list-row">
@@ -178,7 +178,7 @@
             <div class="lr-meta">
                 <div class="lm-item"><span class="lm-label">Stock</span><span class="lm-value {{ $m->nivel === 'ok' ? '' : 'text-danger' }}">{{ \App\Support\Cantidad::conUnidad($m->stock_actual, $m->unidad->abreviatura) }}</span></div>
                 <div class="lm-item"><span class="lm-label">Mínimo</span><span class="lm-value">{{ \App\Support\Cantidad::conUnidad($m->stock_minimo, $m->unidad->abreviatura) }}</span></div>
-                <div class="lm-item"><span class="lm-label">Costo Unit.</span><span class="lm-value">S/ {{ number_format($m->costo_unitario, 2) }}</span></div>
+                <div class="lm-item"><span class="lm-label">Costo unit.</span><span class="lm-value">S/ {{ number_format($m->costo_unitario, 2) }}</span></div>
                 <div class="lm-item" title="{{ $m->por_dia ? 'Se usan ≈ ' . \App\Support\Cantidad::conUnidad(round($m->por_dia, $m->por_dia >= 1 ? 2 : 3), $m->unidad->abreviatura) . ' al día' : 'Sin consumo en los últimos 14 días' }}">
                     <span class="lm-label">Alcanza</span>
                     <span class="lm-value {{ $m->dias !== null && $m->dias <= 2 ? 'text-danger' : '' }}">{{ $m->dias === null ? '—' : ($m->dias < 1 ? '< 1 día' : $m->dias . ' día' . ($m->dias == 1 ? '' : 's')) }}</span>
@@ -201,7 +201,7 @@
 @endif
 
 @if($productos->count() > 0)
-<div class="rp-section-title"><i class="fas fa-bread-slice text-warning"></i>Productos Terminados</div>
+<div class="rp-section-title"><i class="fas fa-bread-slice text-warning"></i>Productos terminados</div>
 <div class="list-rows">
     @foreach($productos as $p)
         <div class="list-row">
@@ -213,7 +213,7 @@
             <div class="lr-meta">
                 <div class="lm-item"><span class="lm-label">Stock</span><span class="lm-value {{ $p->nivel === 'ok' ? '' : 'text-danger' }}">{{ $p->stock_actual }} uds</span></div>
                 <div class="lm-item"><span class="lm-label">Mínimo</span><span class="lm-value">{{ $p->stock_minimo }} uds</span></div>
-                <div class="lm-item"><span class="lm-label">Costo Unit.</span><span class="lm-value">S/ {{ number_format($p->costo_produccion ?? 0, 2) }}</span></div>
+                <div class="lm-item"><span class="lm-label">Costo unit.</span><span class="lm-value">S/ {{ number_format($p->costo_produccion ?? 0, 2) }}</span></div>
             </div>
             <div class="lr-side">
                 <span class="lr-amount">S/ {{ number_format($p->valor, 2) }}</span>

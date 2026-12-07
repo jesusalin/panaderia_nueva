@@ -19,10 +19,10 @@
     .uf-aviso { display: none; gap: .5rem; align-items: flex-start; border-radius: 10px; padding: .45rem .7rem; font-size: .8rem; margin-top: .4rem; }
     .uf-aviso.ver { display: flex; }
     .uf-aviso i { margin-top: .15rem; }
-    .uf-aviso.mal { background: #fdecea; color: #a93226; }
+    .uf-aviso.mal { background: var(--m-danger-soft); color: var(--m-danger); }
     .uf-aviso.ok { background: #e9f8ef; color: #1e7a4c; }
-    body.dark-mode .uf-aviso.mal { background: rgba(231,76,60,.15); color: #f1a097; }
-    body.dark-mode .uf-aviso.ok { background: rgba(46,204,113,.12); color: #6ee7a5; }
+    body.dark-mode .uf-aviso.mal { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    body.dark-mode .uf-aviso.ok { background: var(--m-success-soft); color: var(--m-success-text); }
     .uf-sugerir { font-size: .78rem; margin-top: .3rem; }
     .uf-sugerir button { border: 0; background: var(--m-brand-soft); color: var(--m-brand-text); border-radius: 20px; padding: .1rem .6rem; font-weight: 700; margin-left: .2rem; }
     .uf-pass { position: relative; }
@@ -32,33 +32,33 @@
     .uf-fuerza-txt { font-size: .74rem; margin-top: .2rem; color: var(--m-muted); }
     .uf-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .6rem; }
     .uf-roles input { position: absolute; opacity: 0; pointer-events: none; }
-    .uf-roles label { display: flex; gap: .7rem; align-items: flex-start; margin: 0; border: 1.5px solid #eee5dd; border-radius: 12px; padding: .75rem .9rem; cursor: pointer; background: var(--m-surface); }
+    .uf-roles label { display: flex; gap: .7rem; align-items: flex-start; margin: 0; border: 1.5px solid var(--m-border); border-radius: 12px; padding: .75rem .9rem; cursor: pointer; background: var(--m-surface); }
     .uf-roles label i { width: 34px; height: 34px; border-radius: 10px; background: var(--m-surface-3); color: var(--m-muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .uf-roles label b { display: block; color: var(--m-text); }
     .uf-roles label small { color: var(--m-muted); font-weight: 400; }
-    .uf-roles input:checked + label { border-color: #b5451b; background: #fff8f4; box-shadow: 0 0 0 1px #b5451b inset; }
-    .uf-roles input:checked + label i { background: #b5451b; color: #fff; }
+    .uf-roles input:checked + label { border-color: var(--m-brand); background: var(--m-brand-soft); box-shadow: 0 0 0 1px var(--m-brand) inset; }
+    .uf-roles input:checked + label i { background: var(--m-brand); color: #fff; }
     .uf-roles input:disabled + label { cursor: not-allowed; opacity: .6; }
-    .uf-roles input:focus-visible + label { outline: 2px solid #b5451b; outline-offset: 2px; }
-    body.dark-mode .uf-roles label { background: #24243b; border-color: #33334d; }
-    body.dark-mode .uf-roles label b { color: #f0f0f7; }
-    body.dark-mode .uf-roles input:checked + label { background: #2c2c44; }
+    .uf-roles input:focus-visible + label { outline: 2px solid var(--m-brand); outline-offset: 2px; }
+    body.dark-mode .uf-roles label { background: var(--m-surface-2); border-color: var(--m-border); }
+    body.dark-mode .uf-roles label b { color: var(--m-text); }
+    body.dark-mode .uf-roles input:checked + label { background: var(--m-surface-3); }
     .uf-vista { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); padding: 1rem; text-align: center; }
-    body.dark-mode .uf-vista { background: #1f1f33; }
+    body.dark-mode .uf-vista { background: var(--m-surface); }
     .uf-vista .uv-av { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto .5rem; display: flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: 1.4rem; color: #fff; background: linear-gradient(135deg, #4a4a5e, #1a1a2e); overflow: hidden; }
+        font-weight: 800; font-size: 1.4rem; color: #fff; background: linear-gradient(135deg, var(--m-ink-mid), var(--m-ink-deep)); overflow: hidden; }
     .uf-vista .uv-av.inactivo { background: #adb5bd; }
     .uf-vista .uv-av img { width: 100%; height: 100%; object-fit: cover; }
     .uf-vista b.nm { display: block; color: var(--m-text); font-size: 1.02rem; }
-    body.dark-mode .uf-vista b.nm { color: #f0f0f7; }
+    body.dark-mode .uf-vista b.nm { color: var(--m-text); }
     .uf-vista .uv-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
     .clave-olvido { display: flex; gap: .8rem; align-items: center; background: #f1f7fd; border: 1px solid #d6e7f7; color: #2c4a66;
         border-radius: 10px; padding: .7rem 1rem; font-size: .82rem; margin-top: .6rem; }
-    .clave-olvido > i { font-size: 1.2rem; color: #2980b9; }
+    .clave-olvido > i { font-size: 1.2rem; color: var(--m-info); }
     .clave-olvido .btn { white-space: nowrap; margin-left: auto; }
     @media (max-width: 576px) { .clave-olvido { flex-wrap: wrap; } }
-    body.dark-mode .clave-olvido { background: #1d2a3a; border-color: #2b4058; color: #c9dcf0; }
-    .field-warning { display: flex; gap: .6rem; align-items: flex-start; background: #fff8ec; border: 1px solid #f5deb3; color: #8a6215; border-radius: 10px; padding: .55rem .8rem; font-size: .78rem; margin-top: .4rem; }
+    body.dark-mode .clave-olvido { background: var(--m-info-soft); border-color: var(--m-border); color: var(--m-info-text); }
+    .field-warning { display: flex; gap: .6rem; align-items: flex-start; background: var(--m-warning-soft); border: 1px solid var(--m-warning-soft); color: var(--m-warning-text); border-radius: 10px; padding: .55rem .8rem; font-size: .78rem; margin-top: .4rem; }
     #bloquePermisos .section-label { display: none; }
 </style>
 @endpush
@@ -253,7 +253,7 @@
         if (em && correos[em]) aviso('avEmail', 'mal', 'fa-times-circle', 'Ya lo usa <b>' + esc(correos[em]) + '</b>.'); else aviso('avEmail', '', '', '');
 
         const p1 = $('passField1').value, p2 = $('passField2').value, f = fuerza(p1);
-        const colores = ['#e74c3c', '#e74c3c', '#f39c12', '#2ecc71', '#1e8e5a'], textos = ['Muy corta', 'Débil', 'Aceptable', 'Buena', 'Muy buena'];
+        const colores = ['var(--m-danger)', 'var(--m-danger)', 'var(--m-maiz)', 'var(--m-success)', 'var(--m-success)'], textos = ['Muy corta', 'Débil', 'Aceptable', 'Buena', 'Muy buena'];
         $('ufFuerza').style.width = p1 ? Math.max(15, f * 25) + '%' : '0';
         $('ufFuerza').style.background = colores[f];
         $('ufFuerzaTxt').textContent = p1 ? (p1.length < 6 ? 'Le faltan ' + (6 - p1.length) + ' caracteres.' : textos[f]) : (editar ? 'Déjala vacía para no cambiarla.' : 'Mínimo 6 caracteres.');
@@ -274,7 +274,7 @@
         $('uvUsuario').textContent = (us ? '@' + us : 'usuario') + (activo ? '' : ' · inactivo');
         $('uvRol').textContent = esAdmin ? 'Administrador' : 'Usuario';
         $('uvRol').className = 'badge-soft ' + (esAdmin ? 'badge-soft-danger' : 'badge-soft-secondary');
-        $('uvPermisos').textContent = esAdmin ? 'Todo el sistema' : (nPerm ? nPerm + ' pantalla(s)' : 'Solo el Dashboard');
+        $('uvPermisos').textContent = esAdmin ? 'Todo el sistema' : (nPerm ? nPerm + ' pantalla(s)' : 'Solo el dashboard');
 
         const marcar = (k, ok, mal) => {
             const li = document.querySelector('#ufRaiz [data-chk=' + k + ']'); li.className = ok ? 'ok' : 'no';

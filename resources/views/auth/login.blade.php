@@ -3,16 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión — Muruwasi</title>
+    <title>Iniciar sesión — Muruwasi</title>
+    <link rel="icon" type="image/png" href="{{ \App\Support\Marca::faviconUrl() }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/css/all.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
     <style>
-        * { font-family: 'Nunito', sans-serif; }
+        :root {
+@include('partials.panaderia')
+        }
+        * { font-family: 'Archivo', system-ui, sans-serif; }
 
         body {
             min-height: 100vh;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #b5451b 100%);
+            /* papel de panadería, con el centro más oscuro para que resalten el logo y el formulario,
+               y espigas con luz de horno en la esquina */
+            background:
+                radial-gradient(ellipse 34% 60% at 50% 46%, rgba(27,35,80,.94) 0%, rgba(27,35,80,.78) 55%, rgba(27,35,80,0) 100%),
+                var(--m-espigas-suave) right -10px bottom / auto 34% no-repeat,
+                radial-gradient(ellipse 30% 40% at 92% 100%, rgba(224,165,38,.22) 0%, rgba(224,165,38,.06) 50%, transparent 80%),
+                var(--m-papel-login) 0 0 / 440px 440px repeat,
+                linear-gradient(160deg, #1B2350 0%, #1B2350 50%, #24307a 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -75,8 +86,8 @@
         }
 
         .form-control:focus {
-            border-color: #b5451b;
-            box-shadow: 0 0 0 3px rgba(181,69,27,.15);
+            border-color: #2E3F99;
+            box-shadow: 0 0 0 3px rgba(46,63,153,.15);
         }
 
         /* ✅ CORRECCIÓN: selector específico para el ícono izquierdo (candado/usuario) */
@@ -108,7 +119,7 @@
         .toggle-pass:hover { color: #495057; }
 
         .btn-login {
-            background: linear-gradient(135deg, #b5451b, #d4632e);
+            background: linear-gradient(135deg, #2E3F99, #4A5DC4);
             border: none;
             border-radius: 10px;
             padding: .85rem;
@@ -152,7 +163,7 @@
         }
 
         .register-link a {
-            color: #b5451b;
+            color: #2E3F99;
             font-weight: 700;
             text-decoration: none;
         }
@@ -170,20 +181,25 @@
             border-radius: 10px;
             font-size: .9rem;
         }
+        /* Identidad Muruwasi: títulos anchos, logo en círculo */
+        .login-brand .brand-icon { overflow: hidden; background: #000 !important; box-shadow: 0 0 0 2px rgba(224,165,38,.55) !important; padding: 0 !important; }
+        .login-brand .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        h1, h2, h3 { font-variation-settings: 'wdth' 115; letter-spacing: -.01em; }
     </style>
 </head>
 <body>
 <div class="login-wrapper">
 
     <div class="login-brand">
-        <div class="brand-icon">🍞</div>
+        <div class="brand-icon"><img src="{{ \App\Support\Marca::logoUrl() }}" alt="Logo de Muruwasi"></div>
         <h1>Muruwasi</h1>
-        <p>Sistema de Gestión</p>
+        <p>Sistema de gestión</p>
     </div>
 
     <div class="card">
         <div class="card-body">
-            <h5 class="font-weight-bold mb-1">Bienvenido de vuelta</h5>
+            @php $hora = now()->hour; @endphp
+            <h5 class="font-weight-bold mb-1">{{ $hora < 12 ? 'Buenos días' : ($hora < 19 ? 'Buenas tardes' : 'Buenas noches') }}</h5>
             <p class="text-muted small mb-4">Ingresa tus credenciales para continuar</p>
 
             @if($errors->any())
@@ -257,7 +273,7 @@
     </div>
 
     <p class="text-center text-white-50 small mt-3">
-        &copy; {{ date('Y') }} Sistema de Gestión de Muruwasi
+        &copy; {{ date('Y') }} Sistema de gestión de Muruwasi
     </p>
 </div>
 

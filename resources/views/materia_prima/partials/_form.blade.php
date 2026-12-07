@@ -28,37 +28,37 @@
 @push('styles')
 <style>
     .mp-unidades { display: flex; flex-wrap: wrap; gap: 1rem; }
-    .mp-ugrupo small { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--m-muted); margin-bottom: .3rem; }
+    .mp-ugrupo small { display: block; font-size: .68rem; font-weight: 800; color: var(--m-muted); margin-bottom: .3rem; }
     .mp-ugrupo .chips { display: flex; gap: .35rem; flex-wrap: wrap; }
     .mp-uchip { margin: 0; cursor: pointer; }
     .mp-uchip input { position: absolute; opacity: 0; }
     .mp-uchip span { display: inline-flex; flex-direction: column; align-items: center; min-width: 64px; border: 2px solid var(--m-border); border-radius: 10px; padding: .35rem .6rem; line-height: 1.15; }
     .mp-uchip span b { font-size: 1rem; color: var(--m-text); }
     .mp-uchip span em { font-style: normal; font-size: .68rem; color: var(--m-muted); }
-    .mp-uchip input:checked + span { border-color: #b5451b; background: var(--m-brand-soft); }
+    .mp-uchip input:checked + span { border-color: var(--m-brand); background: var(--m-brand-soft); }
     .mp-uchip input:checked + span b { color: var(--m-brand-text); }
-    .mp-uchip input:focus-visible + span { box-shadow: 0 0 0 3px rgba(181,69,27,.2); }
-    body.dark-mode .mp-uchip span { border-color: #33334d; }
-    body.dark-mode .mp-uchip span b { color: #f0f0f7; }
-    body.dark-mode .mp-uchip input:checked + span { background: rgba(181,69,27,.12); }
+    .mp-uchip input:focus-visible + span { box-shadow: 0 0 0 3px color-mix(in srgb, var(--m-brand) 20%, transparent); }
+    body.dark-mode .mp-uchip span { border-color: var(--m-border); }
+    body.dark-mode .mp-uchip span b { color: var(--m-text); }
+    body.dark-mode .mp-uchip input:checked + span { background: color-mix(in srgb, var(--m-brand) 12%, transparent); }
 
     .mp-aviso { display: none; gap: .55rem; align-items: flex-start; border-radius: 10px; padding: .55rem .75rem; font-size: .8rem; margin-top: .55rem; }
     .mp-aviso.ver { display: flex; }
     .mp-aviso i { margin-top: .15rem; }
-    .mp-aviso.mal { background: #fdecea; color: #a93226; }
-    .mp-aviso.ojo { background: #fff6e5; color: #8a5a00; }
-    body.dark-mode .mp-aviso.mal { background: rgba(231,76,60,.15); color: #f1a097; }
-    body.dark-mode .mp-aviso.ojo { background: rgba(212,136,15,.15); color: #f0c674; }
+    .mp-aviso.mal { background: var(--m-danger-soft); color: var(--m-danger); }
+    .mp-aviso.ojo { background: var(--m-warning-soft); color: #8a5a00; }
+    body.dark-mode .mp-aviso.mal { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    body.dark-mode .mp-aviso.ojo { background: var(--m-warning-soft); color: var(--m-warning-text); }
     .mp-aviso a { color: inherit; text-decoration: underline; cursor: pointer; }
 
     .mp-conv { display: block; min-height: 1.1em; font-size: .78rem; font-weight: 700; color: var(--m-brand-text); margin-top: .2rem; }
-    .mp-sugerir { display: inline-flex; align-items: center; gap: .3rem; margin-top: .35rem; border: 1px dashed #d4a98f; background: var(--m-brand-soft); color: #a33d17; border-radius: 20px; padding: .2rem .7rem; font-size: .76rem; font-weight: 700; cursor: pointer; }
-    .mp-sugerir:hover { background: #fdeee5; }
-    body.dark-mode .mp-sugerir { background: rgba(181,69,27,.1); color: #f0a07a; border-color: #6d3a22; }
+    .mp-sugerir { display: inline-flex; align-items: center; gap: .3rem; margin-top: .35rem; border: 1px dashed var(--m-brand-light); background: var(--m-brand-soft); color: var(--m-brand-hover); border-radius: 20px; padding: .2rem .7rem; font-size: .76rem; font-weight: 700; cursor: pointer; }
+    .mp-sugerir:hover { background: var(--m-brand-soft); }
+    body.dark-mode .mp-sugerir { background: color-mix(in srgb, var(--m-brand) 10%, transparent); color: var(--m-brand-text); border-color: var(--m-brand-soft); }
     .mp-nota { font-size: .8rem; color: var(--m-muted); background: var(--m-surface-2); border-radius: 10px; padding: .55rem .75rem; margin-top: .9rem; }
     .mp-nota b { color: var(--m-text); }
-    body.dark-mode .mp-nota { background: #24243b; color: #b0b0cc; }
-    body.dark-mode .mp-nota b { color: #f0f0f7; }
+    body.dark-mode .mp-nota { background: var(--m-surface-2); color: var(--m-muted); }
+    body.dark-mode .mp-nota b { color: var(--m-text); }
     .prev-badges { position: absolute; top: .5rem; left: .5rem; display: flex; gap: .3rem; }
     .prev-badges span { background: rgba(0,0,0,.55); color: #fff; font-size: .66rem; font-weight: 700; border-radius: 20px; padding: .12rem .55rem; }
 </style>

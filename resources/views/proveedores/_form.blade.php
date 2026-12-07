@@ -13,15 +13,15 @@
     .pf-aviso { display: none; gap: .5rem; align-items: flex-start; border-radius: 10px; padding: .5rem .75rem; font-size: .8rem; margin-top: .45rem; }
     .pf-aviso.ver { display: flex; }
     .pf-aviso i { margin-top: .15rem; }
-    .pf-aviso.mal { background: #fdecea; color: #a93226; }
+    .pf-aviso.mal { background: var(--m-danger-soft); color: var(--m-danger); }
     .pf-aviso.ok { background: #e9f8ef; color: #1e7a4c; }
-    body.dark-mode .pf-aviso.mal { background: rgba(231,76,60,.15); color: #f1a097; }
-    body.dark-mode .pf-aviso.ok { background: rgba(46,204,113,.12); color: #6ee7a5; }
+    body.dark-mode .pf-aviso.mal { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    body.dark-mode .pf-aviso.ok { background: var(--m-success-soft); color: var(--m-success-text); }
     .pf-vista { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); padding: 1rem; }
-    body.dark-mode .pf-vista { background: #1f1f33; }
+    body.dark-mode .pf-vista { background: var(--m-surface); }
     .pf-vista .pv-cab { display: flex; gap: .7rem; align-items: center; margin-bottom: .6rem; }
     .pf-vista b.nm { display: block; font-weight: 800; color: var(--m-text); line-height: 1.2; }
-    body.dark-mode .pf-vista b.nm { color: #f0f0f7; }
+    body.dark-mode .pf-vista b.nm { color: var(--m-text); }
 </style>
 @endpush
 @endonce

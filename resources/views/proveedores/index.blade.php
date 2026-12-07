@@ -12,17 +12,17 @@
     .pv-cab { display: flex; gap: .7rem; align-items: center; margin-bottom: .6rem; }
     .pv-cab a.pv-nombre { font-weight: 800; color: var(--m-text); font-size: .98rem; line-height: 1.2; display: block; }
     .pv-cab a.pv-nombre:hover { color: var(--m-brand-text); text-decoration: none; }
-    body.dark-mode .pv-cab a.pv-nombre { color: #f0f0f7; }
+    body.dark-mode .pv-cab a.pv-nombre { color: var(--m-text); }
     .pv-cab small { color: var(--m-muted); font-size: .74rem; }
     .pv-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin: .75rem 0 .2rem; text-align: center; }
-    .pv-numeros div { background: #faf7f4; border-radius: 10px; padding: .45rem .2rem; }
+    .pv-numeros div { background: var(--m-surface-2); border-radius: 10px; padding: .45rem .2rem; }
     .pv-numeros b { display: block; font-size: .92rem; color: var(--m-text); }
-    .pv-numeros span { font-size: .64rem; color: var(--m-muted); text-transform: uppercase; letter-spacing: .03em; font-weight: 700; }
-    body.dark-mode .pv-numeros div { background: #24243b; }
-    body.dark-mode .pv-numeros b { color: #f0f0f7; }
+    .pv-numeros span { font-size: .64rem; color: var(--m-muted); font-weight: 700; }
+    body.dark-mode .pv-numeros div { background: var(--m-surface-2); }
+    body.dark-mode .pv-numeros b { color: var(--m-text); }
     .pv-aviso { font-size: .74rem; font-weight: 700; border-radius: 8px; padding: .25rem .55rem; margin-top: .45rem; display: inline-flex; gap: .3rem; align-items: center; }
-    .pv-aviso.espera { background: rgba(243,156,18,.15); color: var(--m-warning-text); }
-    .pv-aviso.orden { background: rgba(52,152,219,.12); color: var(--m-info-text); }
+    .pv-aviso.espera { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    .pv-aviso.orden { background: var(--m-info-soft); color: var(--m-info-text); }
     .pv-aviso.vacio { background: var(--m-surface-3); color: var(--m-muted); }
 </style>
 @endpush
@@ -44,10 +44,10 @@
     @if($stats['inactivos'])
         <a href="{{ route('proveedores.index', ['estado' => 'inactivo']) }}" class="ir {{ request('estado') === 'inactivo' ? 'activo' : '' }}"><i class="fas fa-ban" style="color: var(--m-muted)"></i><b>{{ $stats['inactivos'] }}</b> inactivos</a>
     @endif
-    <span class="ir"><i class="fas fa-coins" style="color:#d4880f"></i>Comprado este mes: <b>S/ {{ number_format($stats['gasto_mes'], 2) }}</b></span>
+    <span class="ir"><i class="fas fa-coins" style="color:var(--m-maiz)"></i>Comprado este mes: <b>S/ {{ number_format($stats['gasto_mes'], 2) }}</b></span>
     @if($stats['insumos_sin_proveedor'] && auth()->user()->hasPermiso('inventario.materia_prima'))
         <a href="{{ route('materia-prima.index', ['proveedor' => 'ninguno']) }}" class="ir" title="Sin proveedor no se puede convertir su orden automática en compra">
-            <i class="fas fa-exclamation-triangle" style="color:#e67e22"></i><b>{{ $stats['insumos_sin_proveedor'] }}</b> insumo{{ $stats['insumos_sin_proveedor'] == 1 ? '' : 's' }} sin proveedor
+            <i class="fas fa-exclamation-triangle" style="color:var(--m-maiz)"></i><b>{{ $stats['insumos_sin_proveedor'] }}</b> insumo{{ $stats['insumos_sin_proveedor'] == 1 ? '' : 's' }} sin proveedor
         </a>
     @endif
 </div>

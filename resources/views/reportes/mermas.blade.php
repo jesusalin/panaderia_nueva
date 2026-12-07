@@ -28,7 +28,7 @@
 
 @include('reportes._periodo', ['ruta' => 'reportes.mermas', 'extra' => ['tipo' => $tipo !== 'todos' ? $tipo : null]])
 
-<div class="inv-hero" style="--acento:#c0392b">
+<div class="inv-hero" style="--acento:var(--m-danger)">
     <div class="ih-icono"><i class="fas fa-trash-alt"></i></div>
     <div><small>Pérdida por mermas</small><h3>S/ {{ number_format($total, 2) }}</h3></div>
     <div class="ih-datos">

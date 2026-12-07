@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Nueva Categoría')
+@section('title', 'Nueva categoría')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('categorias.index') }}">Categorías</a></li>
     <li class="breadcrumb-item active">Nueva</li>
@@ -13,7 +13,7 @@
     <div class="cat-form-header">
         <div class="cat-form-icon"><i class="fas fa-tags"></i></div>
         <div>
-            <h5>Nueva Categoría</h5>
+            <h5>Nueva categoría</h5>
             <p>Agrupa productos similares (ej: Panes, Pasteles, Bebidas)</p>
         </div>
     </div>

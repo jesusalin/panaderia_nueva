@@ -113,6 +113,8 @@ class RegistrarActividad
             'backups.proteger' => ['editar',   'Respaldos', fn () => 'Cambió la protección del respaldo ' . $r->route('archivo')],
             'menu.orden.guardar'     => ['editar', 'Sistema', fn () => 'Cambió el orden del menú'],
             'menu.orden.restablecer' => ['editar', 'Sistema', fn () => 'Restableció el orden original del menú'],
+            'apariencia.logo.guardar' => ['editar', 'Sistema', fn () => 'Cambió el logo de la panadería'],
+            'apariencia.logo.quitar'  => ['editar', 'Sistema', fn () => 'Volvió al logo original de la panadería'],
         ];
 
         if (isset($mapa[$ruta])) {

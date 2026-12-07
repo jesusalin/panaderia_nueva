@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', $m->nombre)
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia Prima</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia prima</a></li>
     <li class="breadcrumb-item active">{{ $m->nombre }}</li>
 @endsection
 
@@ -18,7 +18,7 @@
     $motivos = ['compra' => 'Compra', 'produccion' => 'Producción', 'merma' => 'Merma', 'ajuste_manual' => 'Ajuste', 'devolucion' => 'Devolución'];
 @endphp
 
-<div class="inv-hero" style="--acento: {{ $nivel === 'ok' ? '#1e8e5a' : '#c0392b' }}">
+<div class="inv-hero" style="--acento: {{ $nivel === 'ok' ? 'var(--m-success)' : 'var(--m-danger)' }}">
     <div class="ih-icono"><i class="fas fa-wheat-awn"></i></div>
     <div>
         <small>Insumo · {{ $m->proveedor->nombre ?? 'sin proveedor' }}

@@ -12,7 +12,7 @@
 
 @include('partials.form-secciones')
 
-<div class="pfm-grid" style="--cat: {{ $p->categoria->color_final ?? '#b5451b' }}" id="pfmRaiz">
+<div class="pfm-grid" style="--cat: {{ $p->categoria->color_final ?? 'var(--m-brand)' }}" id="pfmRaiz">
     <div>
         {{-- Información --}}
         <div class="pfm-card">

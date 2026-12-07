@@ -11,7 +11,7 @@
 <style>
     .rc-tiempo { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 1rem; overflow-x: auto; }
     .rc-tiempo .t { flex: 1 0 34px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-    .rc-tiempo .t span { width: 100%; max-width: 44px; background: linear-gradient(180deg, #d9653a, #b5451b); border-radius: 5px 5px 0 0; min-height: 2px; }
+    .rc-tiempo .t span { width: 100%; max-width: 44px; background: linear-gradient(180deg, var(--m-brand-light), var(--m-brand)); border-radius: 5px 5px 0 0; min-height: 2px; }
     .rc-tiempo .t em { font-style: normal; font-size: .64rem; color: var(--m-muted); margin-top: .25rem; white-space: nowrap; }
     .rc-tiempo .t b { font-size: .6rem; color: var(--m-muted); white-space: nowrap; margin-bottom: .15rem; }
 </style>
@@ -47,7 +47,7 @@
     </select>
 </form>
 
-<div class="inv-hero" style="--acento:#d4880f">
+<div class="inv-hero" style="--acento:var(--m-maiz)">
     <div class="ih-icono"><i class="fas fa-shopping-basket"></i></div>
     <div><small>Gastado (con IGV, sin anuladas)</small><h3>S/ {{ number_format($tot['total'], 2) }}</h3></div>
     <div class="ih-datos">

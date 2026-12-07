@@ -8,39 +8,39 @@
 @push('styles')
 <style>
     .cl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1rem; }
-    .cl-card { display: flex; flex-direction: column; border-top: 4px solid var(--tc, #b5451b); }
+    .cl-card { display: flex; flex-direction: column; border-top: 4px solid var(--tc, var(--m-brand)); }
     .cl-card .item-card-body { padding: 1rem 1.1rem .8rem; flex: 1; }
     .cl-cab { display: flex; gap: .75rem; align-items: center; margin-bottom: .55rem; }
     .cl-avatar { width: 46px; height: 46px; border-radius: 12px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;
         background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 70%, #000), var(--tc)); font-size: 1rem; }
     .cl-card.is-inactive .cl-avatar { background: #adb5bd; }
     .cl-nombre { font-weight: 800; color: var(--m-text); line-height: 1.2; font-size: .98rem; }
-    body.dark-mode .cl-nombre { color: #f0f0f7; }
+    body.dark-mode .cl-nombre { color: var(--m-text); }
     .cl-sub { font-size: .76rem; color: var(--m-muted); }
     .cl-tipo { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 800; border-radius: 20px; padding: .12rem .55rem;
         background: color-mix(in srgb, var(--tc) 12%, transparent); color: var(--tc); }
     body.dark-mode .cl-tipo { color: color-mix(in srgb, var(--tc) 55%, #fff); }
     .cl-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-top: .7rem; }
-    .cl-numeros div { background: #faf7f4; border-radius: 9px; padding: .4rem .3rem; text-align: center; }
+    .cl-numeros div { background: var(--m-surface-2); border-radius: 9px; padding: .4rem .3rem; text-align: center; }
     .cl-numeros b { display: block; font-size: .92rem; color: var(--m-text); line-height: 1.15; }
-    .cl-numeros span { font-size: .64rem; color: var(--m-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
-    body.dark-mode .cl-numeros div { background: #24243b; }
-    body.dark-mode .cl-numeros b { color: #f0f0f7; }
+    .cl-numeros span { font-size: .64rem; color: var(--m-muted); font-weight: 700; letter-spacing: .02em; }
+    body.dark-mode .cl-numeros div { background: var(--m-surface-2); }
+    body.dark-mode .cl-numeros b { color: var(--m-text); }
     .cl-ultima { font-size: .76rem; color: var(--m-muted); margin-top: .55rem; }
     .cl-ultima.alerta { color: var(--m-danger-text); font-weight: 700; }
     .cl-ultima.bien { color: var(--m-success-text); font-weight: 700; }
-    .cl-nota { font-size: .76rem; color: #6c5a48; background: #fff8ec; border-radius: 8px; padding: .3rem .55rem; margin-top: .5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    body.dark-mode .cl-nota { background: rgba(212,136,15,.12); color: #f0d6a8; }
+    .cl-nota { font-size: .76rem; color: var(--m-muted); background: var(--m-warning-soft); border-radius: 8px; padding: .3rem .55rem; margin-top: .5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    body.dark-mode .cl-nota { background: var(--m-warning-soft); color: var(--m-warning-text); }
     .cl-general { font-size: .72rem; font-weight: 700; color: var(--m-info-text); background: #eef4fb; border-radius: 8px; padding: .3rem .55rem; margin-top: .5rem; }
-    body.dark-mode .cl-general { background: rgba(52,152,219,.15); color: #9fd0f5; }
+    body.dark-mode .cl-general { background: var(--m-info-soft); color: var(--m-info-text); }
     .cl-tipos { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: .8rem; }
-    .cl-tipos a { display: inline-flex; align-items: center; gap: .35rem; border: 1.5px solid #eee5dd; background: var(--m-surface); border-radius: 20px; padding: .22rem .7rem;
+    .cl-tipos a { display: inline-flex; align-items: center; gap: .35rem; border: 1.5px solid var(--m-border); background: var(--m-surface); border-radius: 20px; padding: .22rem .7rem;
         font-size: .76rem; font-weight: 700; color: var(--m-text-2); text-decoration: none !important; }
     .cl-tipos a i { color: var(--tc); }
     .cl-tipos a small { color: var(--m-muted-2); font-weight: 700; }
-    .cl-tipos a.activo { border-color: var(--tc, #b5451b); background: color-mix(in srgb, var(--tc, #b5451b) 10%, #fff); color: var(--m-text); }
-    body.dark-mode .cl-tipos a { background: #1f1f33; border-color: #33334d; color: #ccc; }
-    body.dark-mode .cl-tipos a.activo { background: #2c2c44; color: #fff; }
+    .cl-tipos a.activo { border-color: var(--tc, var(--m-brand)); background: color-mix(in srgb, var(--tc, var(--m-brand)) 10%, #fff); color: var(--m-text); }
+    body.dark-mode .cl-tipos a { background: var(--m-surface); border-color: var(--m-border); color: var(--m-text-2); }
+    body.dark-mode .cl-tipos a.activo { background: var(--m-surface-3); color: #fff; }
     .pagination, .pg-list { flex-wrap: wrap; }
 </style>
 @endpush
@@ -62,7 +62,7 @@
     </div>
 </div>
 
-<div class="inv-hero" style="--acento:#1e8e5a">
+<div class="inv-hero" style="--acento:var(--m-success)">
     <div class="ih-icono"><i class="fas fa-users"></i></div>
     <div>
         <small>Clientes este mes</small>
@@ -110,7 +110,7 @@
 </form>
 
 <div class="cl-tipos">
-    <a href="{{ route('clientes.index', request()->except(['page', 'tipo'])) }}" class="{{ request('tipo') ? '' : 'activo' }}" style="--tc:#b5451b">Todos los tipos</a>
+    <a href="{{ route('clientes.index', request()->except(['page', 'tipo'])) }}" class="{{ request('tipo') ? '' : 'activo' }}" style="--tc:var(--m-brand)">Todos los tipos</a>
     @foreach($T as $clave => $t)
         @if($porTipo[$clave] ?? 0)
             <a href="{{ route('clientes.index', array_merge(request()->except('page'), ['tipo' => $clave])) }}" class="{{ request('tipo') === $clave ? 'activo' : '' }}" style="--tc: {{ $t['color'] }}">

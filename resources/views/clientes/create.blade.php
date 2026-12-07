@@ -6,7 +6,7 @@
 @endsection
 
 @section('content')
-<div class="pfm-hero" style="--cat:#1e8e5a">
+<div class="pfm-hero" style="--cat:var(--m-success)">
     <div class="ph-foto"><i class="fas fa-user-plus"></i></div>
     <div><small>Nuevo cliente</small><h3>Bodega, colegio, restaurante o persona que nos compra</h3></div>
 </div>

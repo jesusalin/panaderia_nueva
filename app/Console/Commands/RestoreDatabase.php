@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\VolcadoMysql;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -93,16 +94,41 @@ class RestoreDatabase extends Command
         return $ok;
     }
 
+    /**
+     * MySQL: con BACKUP_METODO=auto intenta el cliente mysql y, si no existe o el servidor no
+     * permite ejecutarlo (hostings gratuitos), ejecuta el volcado con PHP sentencia por sentencia.
+     */
     private function restaurarMysql(string $ruta): bool
     {
-        $conexion = config('database.connections.mysql');
-        $mysql = config('backup.mysql_path', 'mysql');
-
-        $sql = gzdecode(File::get($ruta));
+        $sql = @gzdecode(File::get($ruta));
         if ($sql === false) {
             logger()->error("backup:restore — no se pudo descomprimir {$ruta}");
             return false;
         }
+
+        $metodo = config('backup.metodo', 'auto');
+        if ($metodo !== 'php' && VolcadoMysql::puedeEjecutarProgramas()) {
+            try {
+                if ($this->restaurarConClienteMysql($sql)) return true;
+            } catch (\Throwable $e) {
+                logger()->warning('backup:restore — no se pudo ejecutar el cliente mysql: ' . $e->getMessage());
+            }
+            if ($metodo === 'mysqldump') return false;
+        }
+
+        try {
+            VolcadoMysql::restaurar($sql);
+            return true;
+        } catch (\Throwable $e) {
+            logger()->error('backup:restore — falló la restauración con PHP: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    private function restaurarConClienteMysql(string $sql): bool
+    {
+        $conexion = config('database.connections.mysql');
+        $mysql = config('backup.mysql_path', 'mysql');
 
         $comando = [
             $mysql,

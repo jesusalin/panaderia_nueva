@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Editar Producto')
+@section('title', 'Editar producto')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('productos.index') }}">Productos</a></li>
     <li class="breadcrumb-item"><a href="{{ route('productos.show', $producto) }}">{{ $producto->nombre }}</a></li>
@@ -9,7 +9,7 @@
 @include('productos.partials._styles')
 
 @section('content')
-<div class="pfm-hero" style="--cat: {{ $producto->categoria->color_final ?? '#b5451b' }}">
+<div class="pfm-hero" style="--cat: {{ $producto->categoria->color_final ?? 'var(--m-brand)' }}">
     <div class="ph-foto">
         @if($producto->imagen)<img src="{{ asset('storage/' . $producto->imagen) }}" alt="">@else<i class="fas {{ $producto->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
     </div>

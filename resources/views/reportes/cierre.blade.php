@@ -12,47 +12,47 @@
     .cd-dia { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .7rem; margin-bottom: 1.1rem; }
     .cd-dia > * { background: var(--m-surface); border-radius: 12px; padding: .7rem .9rem; box-shadow: 0 1px 6px rgba(0,0,0,.05); color: inherit; text-decoration: none !important;
                   border: 1.5px solid transparent; display: flex; gap: .7rem; align-items: center; transition: border-color .15s, transform .15s; }
-    .cd-dia a:hover { border-color: #e2c9b8; transform: translateY(-2px); }
+    .cd-dia a:hover { border-color: var(--m-border-strong); transform: translateY(-2px); }
     .cd-dia .cd-ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; font-size: .95rem; }
-    .cd-dia small { display: block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--m-muted); }
+    .cd-dia small { display: block; font-size: .7rem; font-weight: 700; color: var(--m-muted); }
     .cd-dia b { font-size: 1.02rem; color: var(--m-text); }
     .cd-dia span.sub { display: block; font-size: .76rem; color: var(--m-muted); }
-    body.dark-mode .cd-dia > * { background: #1f1f33; }
-    body.dark-mode .cd-dia b { color: #f0f0f7; }
+    body.dark-mode .cd-dia > * { background: var(--m-surface); }
+    body.dark-mode .cd-dia b { color: var(--m-text); }
 
     .cd-tabs { display: flex; gap: .4rem; margin-bottom: .8rem; flex-wrap: wrap; }
     .cd-tabs a { padding: .5rem 1rem; border-radius: 12px; font-weight: 700; font-size: .9rem; background: var(--m-surface-3); color: var(--m-text-2); text-decoration: none !important; }
-    .cd-tabs a.activo { background: #1a1a2e; color: #fff; }
+    .cd-tabs a.activo { background: var(--m-ink-deep); color: #fff; }
     .cd-tabs a span { opacity: .7; font-weight: 600; margin-left: .25rem; }
-    body.dark-mode .cd-tabs a { background: #2c2c44; color: #b0b0cc; }
-    body.dark-mode .cd-tabs a.activo { background: #b5451b; color: #fff; }
+    body.dark-mode .cd-tabs a { background: var(--m-surface-3); color: var(--m-muted); }
+    body.dark-mode .cd-tabs a.activo { background: var(--m-brand); color: #fff; }
 
     .cd-cerrar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; background: var(--m-surface); border-radius: 14px; padding: .8rem 1rem;
-                 box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 1.2rem; border-left: 4px solid #1e8e5a; }
+                 box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 1.2rem; border-left: 4px solid var(--m-success); }
     .cd-cerrar .cd-reloj { font-size: .78rem; color: var(--m-muted); white-space: nowrap; }
     .cd-cerrar .cd-reloj b { color: var(--m-text); font-variant-numeric: tabular-nums; }
-    body.dark-mode .cd-cerrar { background: #1f1f33; }
-    body.dark-mode .cd-cerrar .cd-reloj b { color: #f0f0f7; }
+    body.dark-mode .cd-cerrar { background: var(--m-surface); }
+    body.dark-mode .cd-cerrar .cd-reloj b { color: var(--m-text); }
 
-    .cd-tci { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; background: rgba(30,142,90,.1); color: var(--m-success-text); border-radius: 20px; padding: .25rem .75rem; font-weight: 700; }
+    .cd-tci { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; background: var(--m-success-soft); color: var(--m-success-text); border-radius: 20px; padding: .25rem .75rem; font-weight: 700; }
     .cd-hist { background: var(--m-surface); border-radius: 14px; padding: .7rem .9rem .55rem; box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 1rem; }
     .cd-hist-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; font-size: .82rem; color: var(--m-muted); margin-bottom: .5rem; }
     .cd-hist-dias { display: flex; gap: .35rem; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: thin; }
     .cd-d { flex: 0 0 auto; width: 58px; text-align: center; border-radius: 10px; padding: .35rem .2rem; text-decoration: none !important;
             border: 1.5px solid var(--m-border); color: var(--m-text); display: flex; flex-direction: column; align-items: center; gap: .05rem; transition: transform .12s, border-color .12s; }
-    .cd-d:hover { transform: translateY(-2px); border-color: #d9b9a5; }
+    .cd-d:hover { transform: translateY(-2px); border-color: var(--m-border-strong); }
     .cd-d small { font-size: .66rem; font-weight: 700; text-transform: capitalize; color: var(--m-muted); }
     .cd-d b { font-size: 1rem; line-height: 1.1; }
     .cd-d i { font-size: .72rem; }
     .cd-d em { font-style: normal; font-size: .6rem; color: var(--m-info-text); font-weight: 700; white-space: nowrap; }
-    .cd-d.ok { background: rgba(30,142,90,.07); } .cd-d.ok i { color: var(--m-success-text); }
-    .cd-d.no { background: rgba(192,57,43,.06); } .cd-d.no i { color: var(--m-danger-text); }
+    .cd-d.ok { background: var(--m-success-soft); } .cd-d.ok i { color: var(--m-success-text); }
+    .cd-d.no { background: var(--m-danger-soft); } .cd-d.no i { color: var(--m-danger-text); }
     .cd-d.nada i { color: #c4c4cf; }
-    .cd-d.activo { border-color: #b5451b; box-shadow: 0 0 0 2px rgba(181,69,27,.18); }
+    .cd-d.activo { border-color: var(--m-brand); box-shadow: 0 0 0 2px color-mix(in srgb, var(--m-brand) 18%, transparent); }
     .cd-hist-ley { display: flex; gap: .9rem; font-size: .7rem; color: var(--m-muted); margin-top: .15rem; }
     .cd-hist-ley .ok i { color: var(--m-success-text); } .cd-hist-ley .no i { color: var(--m-danger-text); } .cd-hist-ley .nada i { color: #c4c4cf; }
-    body.dark-mode .cd-hist { background: #1f1f33; }
-    body.dark-mode .cd-d { border-color: #33334d; color: #f0f0f7; }
+    body.dark-mode .cd-hist { background: var(--m-surface); }
+    body.dark-mode .cd-d { border-color: var(--m-border); color: var(--m-text); }
 </style>
 @endpush
 
@@ -63,7 +63,7 @@
     $esProd = $de === 'productos';
     $base = array_filter(['fecha' => $dia->toDateString(), 'de' => $esProd ? 'productos' : null]);
     $q = array_filter($base + ['ver' => $filtro !== 'todos' ? $filtro : null, 'buscar' => request('buscar')]) + \App\Support\TablaFiltro::parametros(request());
-    $acento = $cierre ? ($cambio ? '#d4880f' : '#1e8e5a') : '#b5451b';
+    $acento = $cierre ? ($cambio ? 'var(--m-maiz)' : 'var(--m-success)') : 'var(--m-brand)';
     $tot = $esProd ? $totalesProd : $totales;
     $difAyer = $totales['valor_final'] - $valorAyer;
     $u = auth()->user();
@@ -150,9 +150,9 @@
              $u->hasPermiso('reportes.compras') ? route('reportes.compras', $diaQ) : null],
             ['Producción', $resumenDia['producciones'], $C::conUnidad($resumenDia['producido'], 'uds') . ' horneadas', 'fa-industry', '#b5700a', 'rgba(212,136,15,.14)',
              $u->hasPermiso('produccion.produccion') ? route('produccion.index', ['fecha_desde' => $dia->toDateString(), 'fecha_hasta' => $dia->toDateString()]) : null],
-            ['Ventas', $resumenDia['ventas'], 'S/ ' . number_format($resumenDia['ventas_total'], 2), 'fa-cash-register', '#1e8e5a', 'rgba(30,142,90,.12)',
+            ['Ventas', $resumenDia['ventas'], 'S/ ' . number_format($resumenDia['ventas_total'], 2), 'fa-cash-register', 'var(--m-success)', 'rgba(30,142,90,.12)',
              $u->hasPermiso('reportes.ventas') ? route('reportes.ventas', $diaQ) : null],
-            ['Mermas', 'S/ ' . number_format($resumenDia['merma'], 2), 'perdido en el día', 'fa-trash-can', '#c0392b', 'rgba(192,57,43,.1)',
+            ['Mermas', 'S/ ' . number_format($resumenDia['merma'], 2), 'perdido en el día', 'fa-trash-can', 'var(--m-danger)', 'rgba(192,57,43,.1)',
              $u->hasPermiso('reportes.mermas') ? route('reportes.mermas', $diaQ) : null],
         ];
     @endphp
@@ -191,7 +191,7 @@
     <span class="ir"><span class="im-flecha sube mr-1"><i class="fas fa-arrow-up"></i></span>{{ $esProd ? 'Producido' : 'Entró' }}: <b>S/ {{ number_format($tot['valor_entradas'], 2) }}</b></span>
     <span class="ir"><span class="im-flecha baja mr-1"><i class="fas fa-arrow-down"></i></span>{{ $esProd ? 'Vendido y mermas' : 'Salió' }}: <b>S/ {{ number_format($tot['valor_salidas'], 2) }}</b></span>
     <span class="ir"><i class="fas fa-exchange-alt text-muted"></i><b>{{ $tot['con_movimiento'] }} / {{ $tot['insumos'] }}</b> con movimiento</span>
-    <a href="{{ route('reportes.cierre', $base + ['ver' => 'bajo']) }}" class="ir {{ $filtro === 'bajo' ? 'activo' : '' }}"><i class="fas fa-exclamation-triangle" style="color:#e67e22"></i><b>{{ $tot['bajo_minimo'] }}</b> bajo el mínimo</a>
+    <a href="{{ route('reportes.cierre', $base + ['ver' => 'bajo']) }}" class="ir {{ $filtro === 'bajo' ? 'activo' : '' }}"><i class="fas fa-exclamation-triangle" style="color:var(--m-maiz)"></i><b>{{ $tot['bajo_minimo'] }}</b> bajo el mínimo</a>
 </div>
 
 <div class="d-flex flex-wrap align-items-center mb-2" style="gap:.5rem">

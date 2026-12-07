@@ -8,15 +8,15 @@
 @push('styles')
 <style>
     .pf-head { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); overflow: hidden; display: flex; flex-wrap: wrap; margin-bottom: 1.2rem; }
-    .pf-img { width: 220px; min-height: 180px; background: linear-gradient(135deg, #1a1a2e, var(--cat-color)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 3.2rem; flex-shrink: 0; }
+    .pf-img { width: 220px; min-height: 180px; background: linear-gradient(135deg, var(--m-ink-deep), var(--cat-color)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 3.2rem; flex-shrink: 0; }
     .pf-img img { width: 100%; height: 100%; object-fit: cover; }
     .pf-info { flex: 1; padding: 1.3rem 1.5rem; min-width: 260px; }
-    .pf-cat { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--cat-color); }
+    .pf-cat { font-size: .78rem; font-weight: 800; color: color-mix(in srgb, var(--cat-color) 60%, var(--m-text)); }
     body.dark-mode .pf-cat { color: color-mix(in srgb, var(--cat-color) 60%, #fff); }
     .pf-info h2 { font-weight: 800; color: var(--m-text); margin: .15rem 0 .2rem; font-size: 1.55rem; }
     .pf-info p { color: var(--m-muted); margin: 0 0 .9rem; font-size: .9rem; }
     .pf-cifras { display: flex; flex-wrap: wrap; gap: 1.6rem; }
-    .pf-cifra small { display: block; font-size: .7rem; font-weight: 800; text-transform: uppercase; color: var(--m-muted); letter-spacing: .03em; }
+    .pf-cifra small { display: block; font-size: .7rem; font-weight: 800; color: var(--m-muted); }
     .pf-cifra b { font-size: 1.3rem; color: var(--m-text); }
     .pf-cifra .verde { color: var(--m-success-text); } .pf-cifra .rojo { color: var(--m-danger-text); } .pf-cifra .ambar { color: var(--m-warning-text); }
     .pf-acciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
@@ -26,11 +26,11 @@
     .pf-box { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); padding: 1.1rem 1.3rem; }
     .pf-box h5 { font-size: .95rem; font-weight: 800; color: var(--m-text); margin-bottom: .9rem; }
     .pf-box table { width: 100%; font-size: .85rem; }
-    .pf-box th { font-size: .7rem; text-transform: uppercase; color: var(--m-muted); font-weight: 800; padding: .3rem 0; border-bottom: 1px solid #f0ece8; }
-    .pf-box td { padding: .4rem 0; border-bottom: 1px solid #f6f3f0; }
+    .pf-box th { font-size: .7rem; color: var(--m-muted); font-weight: 800; padding: .3rem 0; border-bottom: 1px solid var(--m-border); }
+    .pf-box td { padding: .4rem 0; border-bottom: 1px solid var(--m-surface-2); }
     .pf-box th + th, .pf-box td + td { padding-left: 1rem; }
     .pf-box tr:last-child td { border-bottom: none; }
-    .pf-aviso { font-size: .8rem; border-radius: 8px; padding: .5rem .7rem; margin-top: .7rem; background: #fff8ec; color: #8a6215; }
+    .pf-aviso { font-size: .8rem; border-radius: 8px; padding: .5rem .7rem; margin-top: .7rem; background: var(--m-warning-soft); color: var(--m-warning-text); }
 
     .pf-barras { display: flex; align-items: flex-end; gap: 4px; height: 110px; padding-top: .5rem; }
     .pf-barras .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
@@ -39,15 +39,15 @@
     .pf-barras .b:hover span { opacity: 1; }
     .pf-mov-tipo { font-weight: 800; }
     .pf-mov-tipo.entrada { color: var(--m-success-text); } .pf-mov-tipo.salida { color: var(--m-danger-text); }
-    body.dark-mode .pf-head, body.dark-mode .pf-box { background: #1f1f33; }
-    body.dark-mode .pf-info h2, body.dark-mode .pf-cifra b, body.dark-mode .pf-box h5 { color: #f0f0f7; }
-    body.dark-mode .pf-box th, body.dark-mode .pf-box td { border-color: #33334d; }
+    body.dark-mode .pf-head, body.dark-mode .pf-box { background: var(--m-surface); }
+    body.dark-mode .pf-info h2, body.dark-mode .pf-cifra b, body.dark-mode .pf-box h5 { color: var(--m-text); }
+    body.dark-mode .pf-box th, body.dark-mode .pf-box td { border-color: var(--m-border); }
 </style>
 @endpush
 
 @section('content')
 @php
-    $color = $producto->categoria->color_final ?? '#b5451b';
+    $color = $producto->categoria->color_final ?? 'var(--m-brand)';
     $nivel = $producto->estaAgotado() ? 'rojo' : ($producto->tieneStockBajo() ? 'ambar' : 'verde');
     $maxDia = max(1, $dias->max('cantidad'));
     $motivos = ['produccion' => 'Producción', 'venta' => 'Venta', 'ajuste_manual' => 'Ajuste', 'devolucion' => 'Devolución'];

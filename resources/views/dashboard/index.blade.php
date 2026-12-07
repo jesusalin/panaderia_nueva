@@ -5,7 +5,7 @@
 <style>
     .dash-greeting { margin-bottom: 1.75rem; }
     .dash-greeting h2 { font-weight: 800; margin: 0; color: var(--m-text); }
-    .dash-greeting p { margin: .2rem 0 0; color: var(--m-muted); font-size: .9rem; text-transform: capitalize; }
+    .dash-greeting p { margin: .2rem 0 0; color: var(--m-muted); font-size: .9rem; }
 
     .section-heading {
         display: flex; align-items: center; gap: .6rem; margin: 2rem 0 1rem;
@@ -13,7 +13,7 @@
     }
     .section-heading:first-of-type { margin-top: 0; }
     .section-heading .sh-icon {
-        width: 30px; height: 30px; border-radius: 8px; background: #f4e9e3; color: var(--m-brand-text);
+        width: 30px; height: 30px; border-radius: 8px; background: var(--m-brand-soft); color: var(--m-brand-text);
         display: flex; align-items: center; justify-content: center; font-size: .8rem;
     }
     .section-heading small { font-weight: 500; color: var(--m-muted-2); margin-left: .3rem; }
@@ -21,14 +21,14 @@
     /* Hero: venta de hoy */
     .stat-hero {
         border-radius: 16px; padding: 1.75rem; color: #fff; position: relative; overflow: hidden;
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 55%, #b5451b 100%);
+        background: linear-gradient(135deg, var(--m-ink-deep) 0%, var(--m-ink-mid) 55%, var(--m-brand) 100%);
         box-shadow: 0 10px 30px rgba(26,26,46,.25); height: 100%;
     }
-    .stat-hero .label { font-size: .8rem; opacity: .75; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .stat-hero .label { font-size: .8rem; opacity: .75; font-weight: 600; }
     .stat-hero .value { font-size: 2.4rem; font-weight: 800; margin: .3rem 0; }
     .stat-hero .delta { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 700; padding: .25rem .6rem; border-radius: 20px; }
     .stat-hero .delta.up { background: rgba(46,204,113,.25); color: #6ee7a5; }
-    .stat-hero .delta.down { background: rgba(231,76,60,.25); color: #ff9b8f; }
+    .stat-hero .delta.down { background: rgba(231,76,60,.25); color: var(--m-danger-text); }
     .stat-hero .delta.flat { background: rgba(255,255,255,.15); color: #cfcfe0; }
     .stat-hero .foot-link { display: block; margin-top: 1rem; color: #fff; opacity: .8; font-size: .8rem; text-decoration: none; }
     .stat-hero .foot-link:hover { opacity: 1; color: #fff; text-decoration: underline; }
@@ -40,11 +40,11 @@
         box-shadow: 0 2px 12px rgba(0,0,0,.05); border-left: 4px solid var(--m-border-strong);
         display: flex; flex-direction: column; justify-content: space-between;
     }
-    .stat-card.acc-success { border-left-color: #2ecc71; }
-    .stat-card.acc-danger  { border-left-color: #e74c3c; }
-    .stat-card.acc-warn    { border-left-color: #f39c12; }
-    .stat-card.acc-info    { border-left-color: #3498db; }
-    .stat-card .label { font-size: .78rem; color: var(--m-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+    .stat-card.acc-success { border-left-color: var(--m-success); }
+    .stat-card.acc-danger  { border-left-color: var(--m-danger); }
+    .stat-card.acc-warn    { border-left-color: var(--m-maiz); }
+    .stat-card.acc-info    { border-left-color: var(--m-info); }
+    .stat-card .label { font-size: .78rem; color: var(--m-muted); font-weight: 700; }
     .stat-card .value { font-size: 1.55rem; font-weight: 800; color: var(--m-text); margin: .25rem 0; }
     .stat-card .foot-link { font-size: .78rem; color: var(--m-brand-text); font-weight: 700; text-decoration: none; }
     .stat-card .foot-link:hover { text-decoration: underline; }
@@ -70,15 +70,15 @@
     .ai-nombre { font-weight: 700; color: var(--m-text); }
     .ai-barra { height: 8px; border-radius: 6px; background: var(--m-surface-3); overflow: hidden; }
     .ai-fill { height: 100%; border-radius: 6px; }
-    .ai-fill.rojo { background: #e74c3c; } .ai-fill.ambar { background: #f39c12; }
+    .ai-fill.rojo { background: var(--m-danger); } .ai-fill.ambar { background: var(--m-maiz); }
     .ai-dato { color: var(--m-muted); font-size: .8rem; white-space: nowrap; }
     .ai-links a { color: var(--m-muted); margin-left: .6rem; } .ai-links a:hover { color: var(--m-brand-text); }
     .almacen-vacio { padding: 1rem 1.3rem; color: var(--m-muted); }
-    body.dark-mode .almacen-panel { background: #1f1f33; }
-    body.dark-mode .almacen-head { border-bottom-color: #33334d; color: #f0f0f7; }
-    body.dark-mode .almacen-item { border-bottom-color: #33334d; }
-    body.dark-mode .ai-nombre { color: #f0f0f7; }
-    body.dark-mode .ai-barra { background: #33334d; }
+    body.dark-mode .almacen-panel { background: var(--m-surface); }
+    body.dark-mode .almacen-head { border-bottom-color: var(--m-border); color: var(--m-text); }
+    body.dark-mode .almacen-item { border-bottom-color: var(--m-border); }
+    body.dark-mode .ai-nombre { color: var(--m-text); }
+    body.dark-mode .ai-barra { background: var(--m-border); }
     @media (max-width: 700px) { .almacen-item { grid-template-columns: 1fr auto; } .ai-barra { grid-column: 1 / -1; } }
 
 
@@ -92,36 +92,36 @@
         display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.05rem;
         border: 5px solid var(--m-border);
     }
-    .kpi-card .kpi-ring.good { border-color: #2ecc71; color: var(--m-success-text); }
-    .kpi-card .kpi-ring.mid  { border-color: #f39c12; color: var(--m-warning-text); }
-    .kpi-card .kpi-ring.bad  { border-color: #e74c3c; color: var(--m-danger-text); }
+    .kpi-card .kpi-ring.good { border-color: var(--m-success); color: var(--m-success-text); }
+    .kpi-card .kpi-ring.mid  { border-color: var(--m-maiz); color: var(--m-warning-text); }
+    .kpi-card .kpi-ring.bad  { border-color: var(--m-danger); color: var(--m-danger-text); }
     .kpi-card .kpi-ring.neutral { border-color: var(--m-border-strong); color: var(--m-muted); }
     .kpi-card .kpi-title { font-weight: 800; font-size: .85rem; color: var(--m-text); margin-bottom: .25rem; }
     .kpi-card .kpi-desc { font-size: .76rem; color: var(--m-muted); line-height: 1.35; }
 
     /* ══════════ Modo oscuro (mismos tonos que el resto del sistema) ══════════ */
-    body.dark-mode .dash-greeting h2 { color: #f0f0f7; }
-    body.dark-mode .dash-greeting p { color: #9a9ac0; }
+    body.dark-mode .dash-greeting h2 { color: var(--m-text); }
+    body.dark-mode .dash-greeting p { color: var(--m-muted); }
 
-    body.dark-mode .section-heading { color: #f0f0f7; }
-    body.dark-mode .section-heading .sh-icon { background: rgba(181,69,27,.22); color: #ff9d6e; }
-    body.dark-mode .section-heading small { color: #6c6c8a; }
+    body.dark-mode .section-heading { color: var(--m-text); }
+    body.dark-mode .section-heading .sh-icon { background: color-mix(in srgb, var(--m-brand) 22%, transparent); color: var(--m-brand-text); }
+    body.dark-mode .section-heading small { color: var(--m-muted-2); }
 
-    body.dark-mode .stat-card { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
-    body.dark-mode .stat-card .label { color: #9a9ac0; }
-    body.dark-mode .stat-card .value { color: #f0f0f7; }
-    body.dark-mode .stat-card .foot-link { color: #ff9d6e; }
+    body.dark-mode .stat-card { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+    body.dark-mode .stat-card .label { color: var(--m-muted); }
+    body.dark-mode .stat-card .value { color: var(--m-text); }
+    body.dark-mode .stat-card .foot-link { color: var(--m-brand-text); }
 
-    body.dark-mode .kpi-card { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
-    body.dark-mode .kpi-card .kpi-title { color: #f0f0f7; }
-    body.dark-mode .kpi-card .kpi-desc { color: #9a9ac0; }
+    body.dark-mode .kpi-card { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+    body.dark-mode .kpi-card .kpi-title { color: var(--m-text); }
+    body.dark-mode .kpi-card .kpi-desc { color: var(--m-muted); }
     .kpi-card .kpi-desc a { color: var(--m-brand-text); font-weight: 700; }
-    body.dark-mode .kpi-card .kpi-desc a { color: #ff9d6e; }
-    body.dark-mode .kpi-ring { border-color: #33334d; }
-    body.dark-mode .kpi-ring.good    { border-color: #2ecc71; color: #6ee7a5; }
-    body.dark-mode .kpi-ring.mid     { border-color: #f39c12; color: #ffc673; }
-    body.dark-mode .kpi-ring.bad     { border-color: #e74c3c; color: #ff9b8f; }
-    body.dark-mode .kpi-ring.neutral { border-color: #33334d; color: #9a9ac0; }
+    body.dark-mode .kpi-card .kpi-desc a { color: var(--m-brand-text); }
+    body.dark-mode .kpi-ring { border-color: var(--m-border); }
+    body.dark-mode .kpi-ring.good    { border-color: var(--m-success); color: var(--m-success-text); }
+    body.dark-mode .kpi-ring.mid     { border-color: var(--m-maiz); color: var(--m-warning-text); }
+    body.dark-mode .kpi-ring.bad     { border-color: var(--m-danger); color: var(--m-danger-text); }
+    body.dark-mode .kpi-ring.neutral { border-color: var(--m-border); color: var(--m-muted); }
 
     /* ══════════ Dashboard del almacén ══════════ */
     /* Accesos rápidos: botones grandes a las tareas del día */
@@ -133,20 +133,20 @@
         background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.05); text-decoration: none !important;
         border: 1.5px solid transparent; transition: border-color .15s, transform .15s, box-shadow .15s;
     }
-    .accion:hover { border-color: #e2b49c; transform: translateY(-2px); box-shadow: 0 8px 22px rgba(181,69,27,.12); }
-    .accion:focus-visible { outline: 2px solid #b5451b; outline-offset: 2px; }
+    .accion:hover { border-color: var(--m-brand-light); transform: translateY(-2px); box-shadow: 0 8px 22px color-mix(in srgb, var(--m-brand) 12%, transparent); }
+    .accion:focus-visible { outline: 2px solid var(--m-brand); outline-offset: 2px; }
     .accion .ac-ico {
         width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-        background: #f4e9e3; color: var(--m-brand-text); font-size: 1.15rem;
+        background: var(--m-brand-soft); color: var(--m-brand-text); font-size: 1.15rem;
     }
-    .accion.principal .ac-ico { background: #b5451b; color: #fff; }
+    .accion.principal .ac-ico { background: var(--m-brand); color: #fff; }
     .accion .ac-txt strong { display: block; color: var(--m-text); font-size: .92rem; line-height: 1.2; }
     .accion .ac-txt span { display: block; color: var(--m-muted); font-size: .74rem; margin-top: .15rem; }
 
     /* Tarjetas del almacén */
     .alm-card { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); padding: 1.15rem 1.3rem; height: 100%; display: flex; flex-direction: column; }
     .alm-card .ac-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .8rem; }
-    .alm-card .ac-title { font-size: .78rem; color: var(--m-muted); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+    .alm-card .ac-title { font-size: .78rem; color: var(--m-muted); font-weight: 800; }
     .alm-card .ac-title i { color: var(--m-brand-text); margin-right: .35rem; }
     .alm-card .ac-foot { margin-top: auto; padding-top: .8rem; font-size: .78rem; display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
     .alm-card .ac-foot a { color: var(--m-brand-text); font-weight: 700; text-decoration: none; }
@@ -164,8 +164,8 @@
     .per-valor.good { color: var(--m-success-text); } .per-valor.mid { color: var(--m-warning-text); } .per-valor.bad { color: var(--m-danger-text); }
     .per-detalle { font-size: .8rem; color: var(--m-muted); line-height: 1.35; }
     .per-tendencia { display: flex; align-items: flex-end; gap: 6px; height: 46px; margin-top: .9rem; }
-    .per-barra { flex: 1; min-width: 14px; border-radius: 4px 4px 0 0; background: #f4e9e3; position: relative; }
-    .per-barra.ultimo { background: #b5451b; }
+    .per-barra { flex: 1; min-width: 14px; border-radius: 4px 4px 0 0; background: var(--m-brand-soft); position: relative; }
+    .per-barra.ultimo { background: var(--m-brand); }
     .per-barra.cero { background: #c8f0d8; height: 4px !important; }
     .per-eje { display: flex; gap: 6px; font-size: .64rem; color: var(--m-muted-2); margin-top: .25rem; }
     .per-eje span { flex: 1; min-width: 14px; text-align: center; }
@@ -182,18 +182,18 @@
     .ai-dias { font-size: .72rem; font-weight: 800; padding: .1rem .45rem; border-radius: 999px; white-space: nowrap; }
     .ai-dias.urgente { background: var(--m-danger-soft); color: var(--m-danger-text); }
     .ai-dias.pronto  { background: var(--m-warning-soft); color: var(--m-warning-text); }
-    .ai-tipo { font-size: .66rem; font-weight: 700; color: var(--m-muted); text-transform: uppercase; letter-spacing: .04em; margin-left: .3rem; }
+    .ai-tipo { font-size: .66rem; font-weight: 700; color: var(--m-muted); margin-left: .3rem; }
     .almacen-item { grid-template-columns: minmax(160px, 1.4fr) 1.1fr auto auto auto; }
 
-    body.dark-mode .accion, body.dark-mode .alm-card { background: #1f1f33; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
-    body.dark-mode .accion .ac-txt strong { color: #f0f0f7; }
-    body.dark-mode .accion .ac-ico { background: rgba(181,69,27,.22); color: #ff9d6e; }
-    body.dark-mode .accion.principal .ac-ico { background: #b5451b; color: #fff; }
-    body.dark-mode .hoy-cifra { background: #26263d; }
-    body.dark-mode .recibir-lista .rl-prov { color: #f0f0f7; }
-    body.dark-mode .recibir-lista li { border-bottom-color: #33334d; }
-    body.dark-mode .per-barra { background: rgba(181,69,27,.25); }
-    body.dark-mode .per-barra.ultimo { background: #b5451b; }
+    body.dark-mode .accion, body.dark-mode .alm-card { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+    body.dark-mode .accion .ac-txt strong { color: var(--m-text); }
+    body.dark-mode .accion .ac-ico { background: color-mix(in srgb, var(--m-brand) 22%, transparent); color: var(--m-brand-text); }
+    body.dark-mode .accion.principal .ac-ico { background: var(--m-brand); color: #fff; }
+    body.dark-mode .hoy-cifra { background: var(--m-surface-2); }
+    body.dark-mode .recibir-lista .rl-prov { color: var(--m-text); }
+    body.dark-mode .recibir-lista li { border-bottom-color: var(--m-border); }
+    body.dark-mode .per-barra { background: color-mix(in srgb, var(--m-brand) 25%, transparent); }
+    body.dark-mode .per-barra.ultimo { background: var(--m-brand); }
 
     /* Listas cortas (producción, por agotarse) */
     .lista-corta { list-style: none; margin: 0; padding: 0; font-size: .86rem; }
@@ -202,8 +202,8 @@
     .lista-corta .lc-nombre { font-weight: 700; color: var(--m-text); }
     .lista-corta .lc-dato { color: var(--m-muted); font-size: .8rem; white-space: nowrap; }
 
-    body.dark-mode .lista-corta .lc-nombre { color: #f0f0f7; }
-    body.dark-mode .lista-corta li { border-bottom-color: #33334d; }
+    body.dark-mode .lista-corta .lc-nombre { color: var(--m-text); }
+    body.dark-mode .lista-corta li { border-bottom-color: var(--m-border); }
 </style>
 @endpush
 
@@ -241,9 +241,32 @@
     $acciones = array_slice($acciones, 0, 6);
 @endphp
 
+@php
+    // Saludo según la hora y resumen del día (solo lo que el usuario puede ver)
+    $hora = now()->hour;
+    $saludo = $hora < 12 ? 'Buenos días' : ($hora < 19 ? 'Buenas tardes' : 'Buenas noches');
+    $nombreSaludo = explode(' ', trim($u->nombre))[0] ?: ($u->apodo ?? '');
+    $linkStock = $u->hasPermiso('reportes.stock') ? route('reportes.stock')
+        : ($u->hasPermiso('inventario.materia_prima') ? route('materia-prima.index', ['stock' => 'bajo'])
+        : ($u->hasPermiso('compras.ordenes') ? route('ordenes-automaticas.index') : null));
+    $veVentasHoy = $u->hasPermiso('ventas');
+    $veRecibir = $u->hasPermiso('compras.compras') && $comprasPendientes->count() > 0;
+@endphp
 <div class="dash-greeting">
-    <h2>Hola, {{ $u->apodo ?? explode(' ', $u->nombre)[0] }}</h2>
-    <p>{{ \Carbon\Carbon::now()->locale('es')->translatedFormat('l, d \d\e F \d\e Y') }}</p>
+    <h2>{{ $saludo }}, {{ $nombreSaludo }}</h2>
+    <p>{{ \Illuminate\Support\Str::ucfirst(\Carbon\Carbon::now()->locale('es')->translatedFormat('l, j \d\e F \d\e Y')) }}</p>
+    <div class="dg-hoy">
+        @if($veVentasHoy)
+            <a href="{{ route('ventas.index') }}"><i class="fas fa-cash-register"></i>Vendido hoy <b>S/ {{ number_format($ventasHoy, 2) }}</b></a>
+        @endif
+        @if($linkStock)
+            <a href="{{ $linkStock }}" class="{{ $totalAlertas > 0 ? 'aviso' : '' }}"><i class="fas fa-exclamation-triangle"></i>
+                @if($totalAlertas > 0)<b>{{ $totalAlertas }}</b> {{ $totalAlertas === 1 ? 'ítem necesita' : 'ítems necesitan' }} reposición @else Stock al día @endif</a>
+        @endif
+        @if($veRecibir)
+            <a href="{{ route('compras.index') }}"><i class="fas fa-truck"></i><b>{{ $comprasPendientes->count() }}</b> {{ $comprasPendientes->count() === 1 ? 'compra' : 'compras' }} por recibir</a>
+        @endif
+    </div>
 </div>
 
 {{-- ══════════ ACCESOS RÁPIDOS (según las pantallas del usuario) ══════════ --}}
@@ -634,19 +657,27 @@
 (function () {
     if (typeof Chart === 'undefined') return;
     const semana = @json($ventasSemana);
+    // Colores del tema (el lienzo del gráfico no entiende var(--...), se leen aquí)
+    const css = getComputedStyle(document.body);
+    const marca = css.getPropertyValue('--m-brand').trim() || '#2e3f99';
+    const texto = css.getPropertyValue('--m-muted').trim() || '#5f6582';
+    const rejilla = css.getPropertyValue('--m-border').trim() || '#d9ddd4';
     new Chart(document.getElementById('chartVentas'), {
         type: 'bar',
         data: {
             labels: semana.map(d => d.etiqueta),
             datasets: [{
                 label: 'Ventas (S/)', data: semana.map(d => d.total),
-                backgroundColor: 'rgba(181,69,27,0.7)', borderColor: 'rgba(181,69,27,1)', borderWidth: 2, borderRadius: 6,
+                backgroundColor: marca, hoverBackgroundColor: css.getPropertyValue('--m-maiz').trim() || '#e0a526', borderRadius: 6, maxBarThickness: 48,
             }]
         },
         options: {
             responsive: true,
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => 'S/ ' + c.parsed.y.toFixed(2) } } },
-            scales: { y: { beginAtZero: true, ticks: { callback: v => 'S/ ' + v } } }
+            scales: {
+                x: { ticks: { color: texto }, grid: { display: false } },
+                y: { beginAtZero: true, ticks: { color: texto, callback: v => 'S/ ' + v }, grid: { color: rejilla } }
+            }
         }
     });
 })();

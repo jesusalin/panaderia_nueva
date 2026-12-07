@@ -1,31 +1,31 @@
 <style>
-    .compra-topbar { height: 5px; background: linear-gradient(90deg, #b5451b, #e8935f); }
+    .compra-topbar { height: 5px; background: linear-gradient(90deg, var(--m-brand), var(--m-brand-light)); }
     .compra-head { display: flex; align-items: center; gap: 1rem; padding: 1.4rem 1.5rem; }
     .compra-head .ch-icon {
         width: 54px; height: 54px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
-        font-size: 1.4rem; color: #fff; background: linear-gradient(135deg, #1a1a2e, #b5451b); flex-shrink: 0;
-        box-shadow: 0 4px 10px rgba(181,69,27,.3);
+        font-size: 1.4rem; color: #fff; background: linear-gradient(135deg, var(--m-ink-deep), var(--m-brand)); flex-shrink: 0;
+        box-shadow: 0 4px 10px color-mix(in srgb, var(--m-brand) 30%, transparent);
     }
     .compra-head h5 { margin: 0; font-weight: 800; }
     .compra-head p { margin: .1rem 0 0; color: var(--m-muted); font-size: .85rem; }
     .info-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding: 0 1.5rem 1.4rem; }
-    .info-strip .is-item { border-left: 3px solid #f0e4dc; padding-left: .7rem; }
-    .info-strip .is-item .is-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .03em; color: var(--m-muted-2); font-weight: 700; }
+    .info-strip .is-item { border-left: 3px solid var(--m-border); padding-left: .7rem; }
+    .info-strip .is-item .is-label { font-size: .68rem; color: var(--m-muted-2); font-weight: 700; }
     .info-strip .is-item .is-value { font-size: .95rem; font-weight: 700; color: var(--m-text); }
-    body.dark-mode .info-strip .is-item { border-left-color: #3a2a22; }
-    body.dark-mode .info-strip .is-item .is-value { color: #f0f0f7; }
+    body.dark-mode .info-strip .is-item { border-left-color: var(--m-border); }
+    body.dark-mode .info-strip .is-item .is-value { color: var(--m-text); }
     @media (max-width: 767px) { .info-strip { grid-template-columns: repeat(2, 1fr); } }
 
-    .compra-note { background: rgba(181,69,27,.06); border-left: 3px solid #b5451b; border-radius: 8px; padding: .9rem 1.1rem; display: flex; gap: .6rem; align-items: flex-start; }
+    .compra-note { background: color-mix(in srgb, var(--m-brand) 6%, transparent); border-left: 3px solid var(--m-brand); border-radius: 8px; padding: .9rem 1.1rem; display: flex; gap: .6rem; align-items: flex-start; }
     .compra-note i { color: var(--m-brand-text); margin-top: .15rem; }
-    body.dark-mode .compra-note { background: rgba(181,69,27,.14); }
+    body.dark-mode .compra-note { background: color-mix(in srgb, var(--m-brand) 14%, transparent); }
 
-    .compra-table thead th { background: rgba(181,69,27,.05) !important; }
-    body.dark-mode .compra-table thead th { background: rgba(181,69,27,.1) !important; }
+    .compra-table thead th { background: color-mix(in srgb, var(--m-brand) 5%, transparent) !important; }
+    body.dark-mode .compra-table thead th { background: color-mix(in srgb, var(--m-brand) 10%, transparent) !important; }
 
     .action-icon-chip {
         width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
-        background: rgba(181,69,27,.12); color: var(--m-brand-text); margin-right: .6rem; flex-shrink: 0;
+        background: color-mix(in srgb, var(--m-brand) 12%, transparent); color: var(--m-brand-text); margin-right: .6rem; flex-shrink: 0;
     }
 
     .prod-form-card { border: none; border-radius: 14px; box-shadow: 0 4px 24px rgba(0,0,0,.06); overflow: hidden; }
@@ -79,7 +79,7 @@
                         <tr>
                             <th>Ingrediente</th>
                             <th class="text-center">Cantidad</th>
-                            <th class="text-right">Precio Unit.</th>
+                            <th class="text-right">Precio unit.</th>
                             <th class="text-right">Subtotal</th>
                         </tr>
                     </thead>
@@ -104,7 +104,7 @@
                             <div class="d-flex justify-content-between text-muted small mb-2">
                                 <span>IGV (18%)</span><span>S/ {{ number_format($compra->igv, 2) }}</span>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center" style="border-top:1px solid #e5e0da;padding-top:.5rem;">
+                            <div class="d-flex justify-content-between align-items-center" style="border-top:1px solid var(--m-border);padding-top:.5rem;">
                                 <span class="font-weight-bold">Total</span>
                                 <span class="font-weight-bold text-warning" style="font-size:1.2rem;">S/ {{ number_format($compra->total, 2) }}</span>
                             </div>
@@ -137,7 +137,7 @@
                     data-confirm="Se cancelará este pedido a &quot;{{ $compra->proveedor->nombre }}&quot;. Útil si se registró con el proveedor equivocado. No se puede deshacer.">
                     @csrf @method('PUT')
                     <button class="btn btn-outline-danger btn-block">
-                        <i class="fas fa-ban mr-2"></i>Anular Compra
+                        <i class="fas fa-ban mr-2"></i>Anular compra
                     </button>
                 </form>
                 @elseif($compra->estado === 'recibida')
@@ -146,7 +146,7 @@
                     data-confirm="Esta compra ya sumó stock de materia prima. Al anularla, el sistema intentará revertir ese stock. Si parte de esos insumos ya se usó en producción, no se podrá anular. No se puede deshacer.">
                     @csrf @method('PUT')
                     <button class="btn btn-outline-danger btn-block">
-                        <i class="fas fa-ban mr-2"></i>Anular Compra (revierte stock)
+                        <i class="fas fa-ban mr-2"></i>Anular compra (revierte stock)
                     </button>
                 </form>
                 @else

@@ -11,26 +11,26 @@
 <style>
     .cs-meses { display: flex; align-items: flex-end; gap: .6rem; height: 130px; margin-top: .4rem; }
     .cs-meses .m { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-    .cs-meses .m span { width: 100%; max-width: 46px; background: linear-gradient(180deg, #34c27d, #1e8e5a); border-radius: 6px 6px 0 0; min-height: 3px; }
+    .cs-meses .m span { width: 100%; max-width: 46px; background: var(--m-success); border-radius: 6px 6px 0 0; min-height: 3px; }
     .cs-meses .m em { font-style: normal; font-size: .7rem; color: var(--m-muted); margin-top: .3rem; text-transform: capitalize; }
     .cs-meses .m b { font-size: .68rem; color: var(--m-muted); margin-bottom: .2rem; white-space: nowrap; }
-    .cs-datos div { display: flex; justify-content: space-between; gap: .8rem; padding: .35rem 0; border-bottom: 1px solid #f6f3f0; font-size: .86rem; }
+    .cs-datos div { display: flex; justify-content: space-between; gap: .8rem; padding: .35rem 0; border-bottom: 1px solid var(--m-surface-2); font-size: .86rem; }
     .cs-datos div:last-child { border-bottom: none; }
     .cs-datos span { color: var(--m-muted); flex-shrink: 0; }
     .cs-datos b { text-align: right; }
-    body.dark-mode .cs-datos div { border-color: #33334d; }
+    body.dark-mode .cs-datos div { border-color: var(--m-border); }
     .cs-av { width: 62px; height: 62px; border-radius: 14px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.35rem; flex-shrink: 0;
         background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.25); }
-    .cs-nota { background: #fff8ec; border-radius: 12px; padding: .7rem .9rem; margin-bottom: 1rem; color: #6c5a48; font-size: .88rem; display: flex; gap: .6rem; }
-    body.dark-mode .cs-nota { background: rgba(212,136,15,.12); color: #f0d6a8; }
-    .cs-alerta { background: #fdecea; border-radius: 12px; padding: .7rem .9rem; margin-bottom: 1rem; color: #a93226; font-size: .88rem; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
-    body.dark-mode .cs-alerta { background: rgba(231,76,60,.15); color: #f1a097; }
-    .cs-prod { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .4rem 0; border-bottom: 1px dashed #eee5dd; }
+    .cs-nota { background: var(--m-warning-soft); border-radius: 12px; padding: .7rem .9rem; margin-bottom: 1rem; color: var(--m-muted); font-size: .88rem; display: flex; gap: .6rem; }
+    body.dark-mode .cs-nota { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    .cs-alerta { background: var(--m-danger-soft); border-radius: 12px; padding: .7rem .9rem; margin-bottom: 1rem; color: var(--m-danger); font-size: .88rem; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+    body.dark-mode .cs-alerta { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    .cs-prod { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: .6rem; align-items: center; padding: .4rem 0; border-bottom: 1px dashed var(--m-border); }
     .cs-prod:last-child { border-bottom: 0; }
     .cs-prod .ic { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: .85rem;
         background: color-mix(in srgb, var(--c) 14%, #fff); color: var(--c); }
-    body.dark-mode .cs-prod { border-color: #33334d; }
-    body.dark-mode .cs-prod .ic { background: #2c2c44; }
+    body.dark-mode .cs-prod { border-color: var(--m-border); }
+    body.dark-mode .cs-prod .ic { background: var(--m-surface-3); }
     .cs-venta td { vertical-align: middle; }
 </style>
 @endpush
@@ -122,7 +122,7 @@
         <h5><i class="fas fa-bread-slice"></i>Lo que más compra</h5>
         @forelse($productos as $p)
             <div class="cs-prod">
-                <span class="ic" style="--c: {{ $p->producto?->categoria?->color_final ?? '#b5451b' }}"><i class="fas {{ $p->producto?->categoria?->icono_final ?? 'fa-bread-slice' }}"></i></span>
+                <span class="ic" style="--c: {{ $p->producto?->categoria?->color_final ?? 'var(--m-brand)' }}"><i class="fas {{ $p->producto?->categoria?->icono_final ?? 'fa-bread-slice' }}"></i></span>
                 <div style="min-width:0"><b class="d-block text-truncate">{{ $p->producto->nombre ?? 'Producto eliminado' }}</b>
                     <small class="text-muted">{{ (int) $p->cantidad }} und en {{ $p->veces }} compra(s) · {{ round($p->cantidad / max(1, $p->veces)) }} por vez</small></div>
                 <b>S/ {{ number_format($p->total, 2) }}</b>

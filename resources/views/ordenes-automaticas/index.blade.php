@@ -10,46 +10,46 @@
 @push('styles')
 <style>
     .oa-grupo { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 1rem; overflow: hidden; }
-    body.dark-mode .oa-grupo { background: #1f1f33; }
-    .oa-cab { display: flex; align-items: center; gap: .75rem; padding: .8rem 1.1rem; background: #faf7f4; border-bottom: 1px solid #f1ebe5; flex-wrap: wrap; }
-    body.dark-mode .oa-cab { background: #24243b; border-color: #33334d; }
+    body.dark-mode .oa-grupo { background: var(--m-surface); }
+    .oa-cab { display: flex; align-items: center; gap: .75rem; padding: .8rem 1.1rem; background: var(--m-surface-2); border-bottom: 1px solid var(--m-border); flex-wrap: wrap; }
+    body.dark-mode .oa-cab { background: var(--m-surface-2); border-color: var(--m-border); }
     .oa-cab .oc-nombre { font-weight: 800; color: var(--m-text); }
-    body.dark-mode .oa-cab .oc-nombre { color: #f0f0f7; }
+    body.dark-mode .oa-cab .oc-nombre { color: var(--m-text); }
     .oa-cab .oc-sub { font-size: .76rem; color: var(--m-muted); }
     .oa-cab .oc-der { margin-left: auto; display: flex; gap: .6rem; align-items: center; }
     .oa-cab .oc-total { font-weight: 800; color: var(--m-brand-text); }
-    .oa-cab.sinprov { background: #fdf0ee; }
-    body.dark-mode .oa-cab.sinprov { background: rgba(231,76,60,.1); }
-    .oa-fila { display: grid; grid-template-columns: 28px minmax(170px, 1.4fr) minmax(150px, 1fr) 190px 110px 40px; gap: .8rem; align-items: center; padding: .75rem 1.1rem; border-top: 1px solid #f5f1ed; }
+    .oa-cab.sinprov { background: var(--m-danger-soft); }
+    body.dark-mode .oa-cab.sinprov { background: var(--m-danger-soft); }
+    .oa-fila { display: grid; grid-template-columns: 28px minmax(170px, 1.4fr) minmax(150px, 1fr) 190px 110px 40px; gap: .8rem; align-items: center; padding: .75rem 1.1rem; border-top: 1px solid var(--m-surface-2); }
     .oa-fila:first-of-type { border-top: none; }
-    body.dark-mode .oa-fila { border-color: #2c2c44; }
+    body.dark-mode .oa-fila { border-color: var(--m-surface-3); }
     .oa-fila.desmarcada { opacity: .55; }
     .oa-fila .of-nombre a, .oa-fila .of-nombre b { font-weight: 700; color: var(--m-text); }
-    body.dark-mode .oa-fila .of-nombre a, body.dark-mode .oa-fila .of-nombre b { color: #f0f0f7; }
+    body.dark-mode .oa-fila .of-nombre a, body.dark-mode .oa-fila .of-nombre b { color: var(--m-text); }
     .oa-fila .of-nombre small { display: block; font-size: .74rem; color: var(--m-muted); }
     .oa-fila .of-stock small { font-size: .74rem; color: var(--m-muted); display: block; }
     .oa-fila .of-stock .urg { font-weight: 800; font-size: .74rem; }
-    .oa-fila .of-cant label { font-size: .64rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--m-muted-2); margin: 0; }
+    .oa-fila .of-cant label { font-size: .64rem; font-weight: 800; color: var(--m-muted-2); margin: 0; }
     .oa-fila .of-cant .input-group { flex-wrap: nowrap; }
     .oa-fila .of-costo { text-align: right; font-weight: 800; color: var(--m-text); }
-    body.dark-mode .oa-fila .of-costo { color: #f0f0f7; }
+    body.dark-mode .oa-fila .of-costo { color: var(--m-text); }
     .oa-fila input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--m-brand-text); }
     .oa-prov { max-width: 330px; font-size: .78rem; }
-    .oa-destino { display: inline-block; margin-top: .3rem; font-size: .74rem; font-weight: 600; color: #1c5d80; background: rgba(52,152,219,.12); border-radius: 10px; padding: .1rem .55rem; }
-    body.dark-mode .oa-destino { color: #9fd0f5; }
+    .oa-destino { display: inline-block; margin-top: .3rem; font-size: .74rem; font-weight: 600; color: var(--m-info); background: var(--m-info-soft); border-radius: 10px; padding: .1rem .55rem; }
+    body.dark-mode .oa-destino { color: var(--m-info-text); }
     .oa-pie-det { font-size: .76rem; opacity: .8; flex: 1 1 200px; min-width: 0; }
-    .oa-ya { font-size: .7rem; font-weight: 800; background: rgba(46,204,113,.15); color: var(--m-success-text); border-radius: 10px; padding: .05rem .45rem; }
+    .oa-ya { font-size: .7rem; font-weight: 800; background: var(--m-success-soft); color: var(--m-success-text); border-radius: 10px; padding: .05rem .45rem; }
     @media (max-width: 991px) {
         .oa-fila { grid-template-columns: 28px 1fr auto; }
         .oa-fila .of-stock, .oa-fila .of-cant { grid-column: 2 / -1; }
         .oa-fila .of-costo { grid-column: 2; text-align: left; }
     }
-    .oa-pie {  z-index: 20; background: #1a1a2e; color: #fff; border-radius: 14px; padding: .8rem 1.1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; box-shadow: 0 -4px 20px rgba(0,0,0,.15); }
+    .oa-pie {  z-index: 20; background: var(--m-ink-deep); color: #fff; border-radius: 14px; padding: .8rem 1.1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; box-shadow: 0 -4px 20px rgba(0,0,0,.15); }
     .oa-pie b { font-size: 1.1rem; }
-    .oa-pie small { opacity: .7; display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+    .oa-pie small { opacity: .7; display: block; font-size: .7rem; }
     .oa-pie .btn { margin-left: auto; }
-    .oa-info { background: #eef6fc; color: #1c5d80; border-radius: 12px; padding: .75rem 1rem; font-size: .84rem; margin-bottom: 1rem; display: flex; gap: .6rem; }
-    body.dark-mode .oa-info { background: rgba(52,152,219,.12); color: #9fd0f5; }
+    .oa-info { background: #eef6fc; color: var(--m-info); border-radius: 12px; padding: .75rem 1rem; font-size: .84rem; margin-bottom: 1rem; display: flex; gap: .6rem; }
+    body.dark-mode .oa-info { background: var(--m-info-soft); color: var(--m-info-text); }
     .oa-tabs { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
 </style>
 @endpush
@@ -113,7 +113,7 @@
                             <div class="pv-avatar inactivo"><i class="fas fa-question"></i></div>
                             <div>
                                 <div class="oc-nombre text-danger">Sin proveedor{{ $prov ? ' activo' : '' }}</div>
-                                <div class="oc-sub">Elige en cada insumo a quién pedírselo (o asígnale un proveedor principal en Materia Prima)</div>
+                                <div class="oc-sub">Elige en cada insumo a quién pedírselo (o asígnale un proveedor principal en Materia prima)</div>
                             </div>
                         </div>
                 @else

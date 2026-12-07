@@ -12,9 +12,9 @@
     .perfil-foto .pf-ayuda { font-size: .78rem; color: var(--m-muted); }
     .perfil-dato { font-size: .85rem; color: var(--m-muted); }
     .perfil-dato b { color: var(--m-text); }
-    body.dark-mode .perfil-dato b { color: #f0f0f7; }
+    body.dark-mode .perfil-dato b { color: var(--m-text); }
     .perfil-nota { display: flex; gap: .6rem; align-items: center; background: #f1f7fd; border: 1px solid #d6e7f7; color: #2c4a66; border-radius: 10px; padding: .7rem 1rem; font-size: .84rem; margin-top: 1.4rem; }
-    body.dark-mode .perfil-nota { background: #1d2a3a; border-color: #2b4058; color: #c9dcf0; }
+    body.dark-mode .perfil-nota { background: var(--m-info-soft); border-color: var(--m-border); color: var(--m-info-text); }
 </style>
 @endpush
 
@@ -83,6 +83,7 @@
                 </div>
             </div>
             <div class="form-actions">
+                <a href="{{ $volver }}" class="btn btn-outline-secondary">Cancelar</a>
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Guardar mis datos</button>
             </div>
         </form>
@@ -147,10 +148,10 @@ function togglePass(id, icon) {
         if (!f) return;
         var ayuda = document.querySelector('.pf-ayuda');
         if (f.size > 2 * 1024 * 1024) {
-            ayuda.textContent = 'Esa foto pesa más de 2 MB. Elige una más liviana.'; ayuda.style.color = '#c0392b';
+            ayuda.textContent = 'Esa foto pesa más de 2 MB. Elige una más liviana.'; ayuda.style.color = 'var(--m-danger)';
             archivo.value = ''; return;
         }
-        ayuda.textContent = 'Foto lista: pulsa "Guardar mis datos".'; ayuda.style.color = '#1e8e5a';
+        ayuda.textContent = 'Foto lista: pulsa "Guardar mis datos".'; ayuda.style.color = 'var(--m-success)';
         var url = URL.createObjectURL(f);
         document.querySelector('#pfVista .avatar-usuario').innerHTML = '<img src="' + url + '" alt="Vista previa">';
         var quitar = document.getElementById('pfQuitar'); if (quitar) quitar.checked = false;

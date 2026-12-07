@@ -12,18 +12,18 @@
     .cs-tabla td.num, .cs-tabla th.num { text-align: right; white-space: nowrap; }
     .cs-totales { margin-left: auto; max-width: 300px; font-size: .88rem; margin-top: .8rem; }
     .cs-totales div { display: flex; justify-content: space-between; padding: .15rem 0; color: var(--m-muted); }
-    .cs-totales .tt { border-top: 1px solid #eee5dd; margin-top: .3rem; padding-top: .45rem; font-weight: 800; color: var(--m-text); font-size: 1.05rem; }
-    body.dark-mode .cs-totales .tt { color: #f0f0f7; border-color: #33334d; }
+    .cs-totales .tt { border-top: 1px solid var(--m-border); margin-top: .3rem; padding-top: .45rem; font-weight: 800; color: var(--m-text); font-size: 1.05rem; }
+    body.dark-mode .cs-totales .tt { color: var(--m-text); border-color: var(--m-border); }
     .cs-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 1.1rem; }
     @media (max-width: 991px) { .cs-grid { grid-template-columns: minmax(0, 1fr); } }
     .cs-aviso { border-radius: 12px; padding: .75rem 1rem; margin-bottom: 1rem; font-size: .88rem; display: flex; gap: .6rem; align-items: flex-start; background: #f2f2f4; color: var(--m-text-2); }
-    body.dark-mode .cs-aviso { background: #24243b; color: #b0b0cc; }
+    body.dark-mode .cs-aviso { background: var(--m-surface-2); color: var(--m-muted); }
     .vs-pago { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .6rem; }
-    .vs-pago div { background: #faf7f4; border-radius: 10px; padding: .55rem .75rem; }
-    .vs-pago small { display: block; font-size: .64rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--m-muted); }
+    .vs-pago div { background: var(--m-surface-2); border-radius: 10px; padding: .55rem .75rem; }
+    .vs-pago small { display: block; font-size: .64rem; font-weight: 800; color: var(--m-muted); }
     .vs-pago b { font-size: .98rem; color: var(--m-text); }
-    body.dark-mode .vs-pago div { background: #24243b; }
-    body.dark-mode .vs-pago b { color: #f0f0f7; }
+    body.dark-mode .vs-pago div { background: var(--m-surface-2); }
+    body.dark-mode .vs-pago b { color: var(--m-text); }
 </style>
 @endpush
 
@@ -35,7 +35,7 @@
     $unidades = (int) $venta->detalles->sum('cantidad');
 @endphp
 
-<div class="inv-hero" style="--acento: {{ $anulada ? '#6c757d' : '#1e8e5a' }}">
+<div class="inv-hero" style="--acento: {{ $anulada ? '#6c757d' : 'var(--m-success)' }}">
     <div class="ih-icono"><i class="fas fa-receipt"></i></div>
     <div>
         <small>Venta {{ $venta->numero_venta }} · <span class="cp-estado {{ $anulada ? 'anulada' : 'recibida' }}" style="text-transform:none;letter-spacing:0">{{ $anulada ? 'Anulada' : 'Completada' }}</span></small>

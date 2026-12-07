@@ -8,34 +8,34 @@
 <style>
     .vt-medios { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
     .vt-medio { display: flex; align-items: center; gap: .55rem; background: var(--m-surface); border-radius: 12px; padding: .55rem .85rem; box-shadow: 0 1px 6px rgba(0,0,0,.05); text-decoration: none !important; color: inherit; border: 1.5px solid transparent; }
-    .vt-medio:hover { border-color: #eee5dd; color: inherit; }
-    .vt-medio.activo { border-color: #b5451b; }
+    .vt-medio:hover { border-color: var(--m-border); color: inherit; }
+    .vt-medio.activo { border-color: var(--m-brand); }
     .vt-medio .ic { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .8rem; }
     .vt-medio b { display: block; font-size: .95rem; color: var(--m-text); line-height: 1.1; }
     .vt-medio small { color: var(--m-muted); font-size: .72rem; }
-    body.dark-mode .vt-medio { background: #1f1f33; }
-    body.dark-mode .vt-medio b { color: #f0f0f7; }
+    body.dark-mode .vt-medio { background: var(--m-surface); }
+    body.dark-mode .vt-medio b { color: var(--m-text); }
 
-    .vt-dia { display: flex; justify-content: space-between; align-items: center; margin: 1.1rem 0 .45rem; font-size: .76rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--m-muted); }
+    .vt-dia { display: flex; justify-content: space-between; align-items: center; margin: 1.1rem 0 .45rem; font-size: .76rem; font-weight: 800; color: var(--m-muted); }
     .vt-dia b { color: var(--m-text); font-size: .85rem; letter-spacing: 0; }
-    body.dark-mode .vt-dia b { color: #f0f0f7; }
+    body.dark-mode .vt-dia b { color: var(--m-text); }
     .vt-fila { display: grid; grid-template-columns: 56px minmax(160px, 1.1fr) minmax(170px, 1.5fr) 120px 100px 110px auto; gap: .8rem; align-items: center;
         background: var(--m-surface); border-radius: 12px; padding: .65rem 1rem; box-shadow: 0 1px 6px rgba(0,0,0,.05); cursor: pointer; }
     .vt-fila + .vt-fila { margin-top: .45rem; }
     .vt-fila:hover { box-shadow: 0 4px 16px rgba(0,0,0,.09); }
     .vt-fila.anulada { opacity: .6; }
     .vt-fila.anulada .vt-total { text-decoration: line-through; }
-    body.dark-mode .vt-fila { background: #1f1f33; }
+    body.dark-mode .vt-fila { background: var(--m-surface); }
     .vt-hora { font-weight: 800; font-size: .95rem; color: var(--m-text); }
-    body.dark-mode .vt-hora { color: #f0f0f7; }
+    body.dark-mode .vt-hora { color: var(--m-text); }
     .vt-num { font-family: ui-monospace, monospace; font-size: .74rem; color: var(--m-muted); }
     .vt-cli b { display: block; font-size: .9rem; color: var(--m-text); }
-    body.dark-mode .vt-cli b { color: #f0f0f7; }
+    body.dark-mode .vt-cli b { color: var(--m-text); }
     .vt-cli small, .vt-prod { font-size: .78rem; color: var(--m-muted); }
     .vt-prod { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .vt-pago { display: inline-flex; align-items: center; gap: .3rem; font-size: .74rem; font-weight: 700; border-radius: 20px; padding: .18rem .6rem; background: var(--m-surface-3); color: var(--m-text-2); white-space: nowrap; }
     .vt-total { text-align: right; font-weight: 800; font-size: 1rem; color: var(--m-text); white-space: nowrap; }
-    body.dark-mode .vt-total { color: #f0f0f7; }
+    body.dark-mode .vt-total { color: var(--m-text); }
     .vt-acc { display: flex; gap: .3rem; justify-content: flex-end; }
     @media (max-width: 991px) {
         .vt-fila { grid-template-columns: 52px 1fr auto; }
@@ -72,7 +72,7 @@
 </div>
 
 {{-- Caja de hoy --}}
-<div class="inv-hero" style="--acento:#1e8e5a">
+<div class="inv-hero" style="--acento:var(--m-success)">
     <div class="ih-icono"><i class="fas fa-cash-register"></i></div>
     <div>
         <small>Caja de hoy · {{ ucfirst(today()->locale('es')->translatedFormat('l d \d\e F')) }}</small>

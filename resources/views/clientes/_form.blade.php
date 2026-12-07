@@ -16,32 +16,32 @@
     .cf-aviso { display: none; gap: .5rem; align-items: flex-start; border-radius: 10px; padding: .5rem .75rem; font-size: .8rem; margin-top: .45rem; }
     .cf-aviso.ver { display: flex; }
     .cf-aviso i { margin-top: .15rem; }
-    .cf-aviso.mal { background: #fdecea; color: #a93226; }
+    .cf-aviso.mal { background: var(--m-danger-soft); color: var(--m-danger); }
     .cf-aviso.ok { background: #e9f8ef; color: #1e7a4c; }
-    body.dark-mode .cf-aviso.mal { background: rgba(231,76,60,.15); color: #f1a097; }
-    body.dark-mode .cf-aviso.ok { background: rgba(46,204,113,.12); color: #6ee7a5; }
+    body.dark-mode .cf-aviso.mal { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    body.dark-mode .cf-aviso.ok { background: var(--m-success-soft); color: var(--m-success-text); }
 
     .cf-tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: .45rem; }
     .cf-tipos input { position: absolute; opacity: 0; pointer-events: none; }
-    .cf-tipos label { margin: 0; border: 1.5px solid #eee5dd; border-radius: 12px; padding: .55rem .4rem; text-align: center; cursor: pointer; font-size: .78rem; font-weight: 700;
+    .cf-tipos label { margin: 0; border: 1.5px solid var(--m-border); border-radius: 12px; padding: .55rem .4rem; text-align: center; cursor: pointer; font-size: .78rem; font-weight: 700;
         color: var(--m-text-2); background: var(--m-surface); transition: border-color .12s, background .12s; }
     .cf-tipos label i { display: block; font-size: 1.15rem; margin-bottom: .25rem; color: var(--tc); }
     .cf-tipos label:hover { border-color: var(--tc); }
     .cf-tipos input:checked + label { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 11%, #fff); color: var(--m-text); box-shadow: 0 0 0 1px var(--tc) inset; }
     .cf-tipos input:focus-visible + label { outline: 2px solid var(--tc); outline-offset: 2px; }
-    body.dark-mode .cf-tipos label { background: #24243b; border-color: #33334d; color: #ccc; }
-    body.dark-mode .cf-tipos input:checked + label { background: #2c2c44; color: #fff; }
+    body.dark-mode .cf-tipos label { background: var(--m-surface-2); border-color: var(--m-border); color: var(--m-text-2); }
+    body.dark-mode .cf-tipos input:checked + label { background: var(--m-surface-3); color: #fff; }
 
     .cf-doc { display: flex; gap: .5rem; align-items: stretch; }
     .cf-doc select { width: auto; flex-shrink: 0; }
-    .cf-vista { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); padding: 1rem; border-top: 4px solid var(--tc, #b5451b); }
-    body.dark-mode .cf-vista { background: #1f1f33; }
+    .cf-vista { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.06); padding: 1rem; border-top: 4px solid var(--tc, var(--m-brand)); }
+    body.dark-mode .cf-vista { background: var(--m-surface); }
     .cf-vista .cv-cab { display: flex; gap: .7rem; align-items: center; margin-bottom: .6rem; }
     .cf-vista .cv-av { width: 46px; height: 46px; border-radius: 12px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;
         background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 70%, #000), var(--tc)); }
     .cf-vista .cv-av.inactivo { background: #adb5bd; }
     .cf-vista b.nm { display: block; font-weight: 800; color: var(--m-text); line-height: 1.2; }
-    body.dark-mode .cf-vista b.nm { color: #f0f0f7; }
+    body.dark-mode .cf-vista b.nm { color: var(--m-text); }
 </style>
 @endpush
 @endonce
@@ -233,7 +233,7 @@
 
         const t = document.querySelector('#cfRaiz input[name=tipo]:checked');
         const activo = !$('swEstado') || $('swEstado').checked;
-        $('cvTarjeta').style.setProperty('--tc', t ? t.dataset.color : '#b5451b');
+        $('cvTarjeta').style.setProperty('--tc', t ? t.dataset.color : 'var(--m-brand)');
         $('cvIni').textContent = nombre ? iniciales(nombre) : '?';
         $('cvIni').classList.toggle('inactivo', !activo);
         $('cvNombre').textContent = nombre || 'Nombre del cliente';

@@ -13,17 +13,17 @@
     .cs-dif { font-size: .72rem; font-weight: 800; color: var(--m-danger-text); display: block; }
     .cs-totales { margin-left: auto; max-width: 300px; font-size: .88rem; margin-top: .8rem; }
     .cs-totales div { display: flex; justify-content: space-between; padding: .15rem 0; color: var(--m-muted); }
-    .cs-totales .tt { border-top: 1px solid #eee5dd; margin-top: .3rem; padding-top: .45rem; font-weight: 800; color: var(--m-text); font-size: 1.05rem; }
-    body.dark-mode .cs-totales .tt { color: #f0f0f7; border-color: #33334d; }
+    .cs-totales .tt { border-top: 1px solid var(--m-border); margin-top: .3rem; padding-top: .45rem; font-weight: 800; color: var(--m-text); font-size: 1.05rem; }
+    body.dark-mode .cs-totales .tt { color: var(--m-text); border-color: var(--m-border); }
     .cs-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 1.1rem; }
     @media (max-width: 991px) { .cs-grid { grid-template-columns: 1fr; } }
     .cs-aviso { border-radius: 12px; padding: .75rem 1rem; margin-bottom: 1rem; font-size: .88rem; display: flex; gap: .6rem; align-items: flex-start; }
     .cs-aviso.anulada { background: #f2f2f4; color: var(--m-text-2); }
-    .cs-aviso.pendiente { background: #fff6e5; color: #7a5200; }
-    .cs-aviso.atrasada { background: #fdecea; color: #a93226; }
-    body.dark-mode .cs-aviso.anulada { background: #24243b; color: #b0b0cc; }
-    body.dark-mode .cs-aviso.pendiente { background: rgba(212,136,15,.14); color: #f0c674; }
-    body.dark-mode .cs-aviso.atrasada { background: rgba(231,76,60,.14); color: #f1a097; }
+    .cs-aviso.pendiente { background: var(--m-warning-soft); color: #7a5200; }
+    .cs-aviso.atrasada { background: var(--m-danger-soft); color: var(--m-danger); }
+    body.dark-mode .cs-aviso.anulada { background: var(--m-surface-2); color: var(--m-muted); }
+    body.dark-mode .cs-aviso.pendiente { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    body.dark-mode .cs-aviso.atrasada { background: var(--m-danger-soft); color: var(--m-danger-text); }
     .cs-impresion { display: none; }
     @media print {
         .main-sidebar, .main-header, .main-footer, .content-header, .ih-acciones, .no-imprimir, .breadcrumb, .alert { display: none !important; }
@@ -41,7 +41,7 @@
 @php
     $C = \App\Support\Cantidad::class;
     $est = $compra->estado === 'pendiente' && $compra->atrasada ? 'atrasada' : $compra->estado;
-    $acento = ['pendiente' => '#d4880f', 'atrasada' => '#c0392b', 'recibida' => '#1e8e5a', 'anulada' => '#6c757d'][$est];
+    $acento = ['pendiente' => 'var(--m-maiz)', 'atrasada' => 'var(--m-danger)', 'recibida' => 'var(--m-success)', 'anulada' => '#6c757d'][$est];
     $textoEstado = ['pendiente' => 'Por recibir', 'atrasada' => 'Atrasada', 'recibida' => 'Recibida', 'anulada' => 'Anulada'][$est];
     $prov = $compra->proveedor;
     $puedeInsumo = auth()->user()->hasPermiso('inventario.materia_prima');

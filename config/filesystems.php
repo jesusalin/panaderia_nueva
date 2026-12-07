@@ -40,7 +40,10 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
+            // En hostings gratuitos (AeonFree, InfinityFree…) no se puede crear el enlace de
+            // "php artisan storage:link": con ARCHIVOS_EN_PUBLIC=true las fotos se guardan
+            // directamente en public/storage, que el navegador ve sin ningún enlace.
+            'root' => env('ARCHIVOS_EN_PUBLIC', false) ? public_path('storage') : storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,

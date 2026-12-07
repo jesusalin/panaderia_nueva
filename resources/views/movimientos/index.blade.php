@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Movimientos de Materia Prima')
-@section('breadcrumb') <li class="breadcrumb-item active">Movimientos de Materia Prima</li> @endsection
+@section('title', 'Movimientos de materia prima')
+@section('breadcrumb') <li class="breadcrumb-item active">Movimientos de materia prima</li> @endsection
 
 @include('partials.inv-estilos')
 
@@ -11,7 +11,7 @@
 @endphp
 <div class="page-toolbar">
     <div>
-        <h2><i class="fas fa-exchange-alt mr-2 text-info"></i>Movimientos de Materia Prima</h2>
+        <h2><i class="fas fa-exchange-alt mr-2 text-info"></i>Movimientos de materia prima</h2>
         <p>{{ $materia ? 'Todo lo que entró y salió de "' . $materia->nombre . '"' : 'Entradas, salidas y ajustes de los insumos' }}</p>
     </div>
     @if($materia)

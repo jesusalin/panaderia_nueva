@@ -16,7 +16,19 @@ class PerfilController extends Controller
 {
     public function edit(Request $request)
     {
-        return view('perfil.edit', ['usuario' => $request->user()->load('rol')]);
+        // Recordar la página desde la que se entró, para que "Cancelar" regrese ahí
+        // (al guardar se recarga el perfil, así que no basta con la página anterior).
+        $anterior = url()->previous();
+        $esDelSistema = parse_url($anterior, PHP_URL_HOST) === $request->getHost();
+        $esPerfil = str_starts_with(parse_url($anterior, PHP_URL_PATH) ?? '', parse_url(route('perfil.edit'), PHP_URL_PATH));
+        if ($esDelSistema && ! $esPerfil && $anterior !== $request->fullUrl()) {
+            $request->session()->put('perfil_volver', $anterior);
+        }
+
+        return view('perfil.edit', [
+            'usuario' => $request->user()->load('rol'),
+            'volver'  => $request->session()->get('perfil_volver', route('dashboard')),
+        ]);
     }
 
     public function update(Request $request)

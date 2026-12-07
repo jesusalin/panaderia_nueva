@@ -1,24 +1,24 @@
 @extends('layouts.app')
-@section('title', 'Reporte de Kardex')
-@section('breadcrumb') <li class="breadcrumb-item active">Reporte de Kardex</li> @endsection
+@section('title', 'Reporte de kardex')
+@section('breadcrumb') <li class="breadcrumb-item active">Reporte de kardex</li> @endsection
 
 @push('styles')
 <style>
     .rp-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
     .rp-stat { background: var(--m-surface); border-radius: 14px; padding: 1rem 1.2rem; box-shadow: 0 2px 12px rgba(0,0,0,.05); border-left: 4px solid var(--m-border-strong); }
-    .rp-stat.acc-info    { border-left-color: #3498db; }
-    .rp-stat.acc-success { border-left-color: #2ecc71; }
-    .rp-stat.acc-danger  { border-left-color: #e74c3c; }
-    .rp-stat.acc-warn    { border-left-color: #f39c12; }
-    .rp-stat .rp-label { font-size: .72rem; font-weight: 700; color: var(--m-muted); text-transform: uppercase; letter-spacing: .03em; }
+    .rp-stat.acc-info    { border-left-color: var(--m-info); }
+    .rp-stat.acc-success { border-left-color: var(--m-success); }
+    .rp-stat.acc-danger  { border-left-color: var(--m-danger); }
+    .rp-stat.acc-warn    { border-left-color: var(--m-maiz); }
+    .rp-stat .rp-label { font-size: .72rem; font-weight: 700; color: var(--m-muted); }
     .rp-stat .rp-value { font-size: 1.3rem; font-weight: 800; color: var(--m-text); margin-top: .2rem; }
     .rp-stat .rp-sub { font-size: .74rem; color: var(--m-muted); }
-    body.dark-mode .rp-stat { background: #1f1f33; }
-    body.dark-mode .rp-stat .rp-value { color: #f0f0f7; }
+    body.dark-mode .rp-stat { background: var(--m-surface); }
+    body.dark-mode .rp-stat .rp-value { color: var(--m-text); }
 
     .rp-filter { border: none; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); padding: 1rem 1.3rem; margin-bottom: 1.2rem; }
     .rp-filter .form-control { border-radius: 10px; border: 1.5px solid var(--m-border); }
-    body.dark-mode .rp-filter .form-control { background: #24243b; border-color: #33334d; color: #e4e4ef; }
+    body.dark-mode .rp-filter .form-control { background: var(--m-surface-2); border-color: var(--m-border); color: var(--m-text); }
 
     .kd-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; align-items: center; }
     .kd-chip {
@@ -26,25 +26,25 @@
         background: var(--m-surface-3); color: var(--m-muted); border: 1.5px solid transparent; transition: all .15s;
     }
     .kd-chip:hover { background: #e7e7ec; color: var(--m-text); text-decoration: none; }
-    .kd-chip.active { background: rgba(181,69,27,.12); color: var(--m-brand-text); border-color: rgba(181,69,27,.35); }
-    body.dark-mode .kd-chip { background: #2c2c44; color: #b0b0cc; }
-    body.dark-mode .kd-chip:hover { background: #33334d; color: #fff; }
-    body.dark-mode .kd-chip.active { background: rgba(181,69,27,.25); color: #ff9d6e; border-color: rgba(255,157,110,.4); }
+    .kd-chip.active { background: color-mix(in srgb, var(--m-brand) 12%, transparent); color: var(--m-brand-text); border-color: color-mix(in srgb, var(--m-brand) 35%, transparent); }
+    body.dark-mode .kd-chip { background: var(--m-surface-3); color: var(--m-muted); }
+    body.dark-mode .kd-chip:hover { background: var(--m-border); color: #fff; }
+    body.dark-mode .kd-chip.active { background: color-mix(in srgb, var(--m-brand) 25%, transparent); color: var(--m-brand-text); border-color: rgba(255,157,110,.4); }
 
     .kd-estado { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; padding: .3rem .75rem; border-radius: 20px; }
-    .kd-estado.ok   { background: rgba(46,204,113,.14); color: var(--m-success-text); }
-    .kd-estado.warn { background: rgba(243,156,18,.16); color: var(--m-warning-text); }
-    body.dark-mode .kd-estado.ok   { color: #6ee7a5; }
-    body.dark-mode .kd-estado.warn { color: #ffc673; }
+    .kd-estado.ok   { background: var(--m-success-soft); color: var(--m-success-text); }
+    .kd-estado.warn { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    body.dark-mode .kd-estado.ok   { color: var(--m-success-text); }
+    body.dark-mode .kd-estado.warn { color: var(--m-warning-text); }
 
     .kd-motivos { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
     .kd-motivo { background: var(--m-surface); border-radius: 10px; padding: .45rem .8rem; font-size: .8rem; box-shadow: 0 1px 6px rgba(0,0,0,.05); }
     .kd-motivo b { color: var(--m-text); }
-    body.dark-mode .kd-motivo { background: #1f1f33; color: #b0b0cc; }
-    body.dark-mode .kd-motivo b { color: #f0f0f7; }
+    body.dark-mode .kd-motivo { background: var(--m-surface); color: var(--m-muted); }
+    body.dark-mode .kd-motivo b { color: var(--m-text); }
 
     .kd-row-inicial td { background: var(--m-surface-2); font-style: italic; font-weight: 700; }
-    body.dark-mode .kd-row-inicial td { background: #24243b; }
+    body.dark-mode .kd-row-inicial td { background: var(--m-surface-2); }
 </style>
 @endpush
 
@@ -58,7 +58,7 @@
 
 <div class="page-toolbar">
     <div>
-        <h2><i class="fas fa-file-invoice mr-2 text-info"></i>Reporte de Kardex</h2>
+        <h2><i class="fas fa-file-invoice mr-2 text-info"></i>Reporte de kardex</h2>
         <p>Ficha cronológica de entradas, salidas y saldo de un insumo o producto</p>
     </div>
     @if($item)
@@ -193,7 +193,7 @@
         $chartSaldos = collect([(float) $saldoInicial])->concat($movimientos->map(fn($m) => (float) $m->stock_despues))->all();
     @endphp
     <div class="card rp-filter" style="padding:1rem 1.3rem;">
-        <div class="rp-label mb-2" style="font-size:.72rem;font-weight:700;color: var(--m-muted);text-transform:uppercase;letter-spacing:.03em;">
+        <div class="rp-label mb-2" style="font-size:.72rem;font-weight:700;color: var(--m-muted);letter-spacing:.03em;">
             Evolución del saldo ({{ $unidad }}) — la línea punteada es el stock mínimo
         </div>
         <div style="height:220px;"><canvas id="chartSaldo"></canvas></div>
@@ -247,10 +247,7 @@
     </div>
     @endif
 @else
-<div class="empty-state">
-    <i class="fas fa-hand-pointer"></i>
-    <p>Elige un insumo o producto arriba y su kardex aparece al instante.</p>
-</div>
+@include('partials.ilus-kardex')
 @endif
 
 @endsection
@@ -265,8 +262,12 @@
     (function () {
         if (typeof Chart === 'undefined') return;   // sin internet no se puede cargar el gráfico; lo demás sigue funcionando
         const oscuro = document.body.classList.contains('dark-mode');
-        const texto  = oscuro ? '#b0b0cc' : '#6c757d';
-        const rejilla = oscuro ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)';
+        // Colores del tema (el lienzo del gráfico no entiende var(--...), se leen aquí)
+        const css = getComputedStyle(document.body);
+        const tok = (n, d) => css.getPropertyValue(n).trim() || d;
+        const texto  = tok('--m-muted', '#5f6582');
+        const rejilla = tok('--m-border', 'rgba(0,0,0,.06)');
+        const marca = tok('--m-brand', '#2e3f99');
         const etiquetas = @json($chartLabels);
         const saldos    = @json($chartSaldos);
         const minimo    = {{ (float) $item->stock_minimo }};
@@ -276,9 +277,9 @@
             data: {
                 labels: etiquetas,
                 datasets: [
-                    { label: 'Saldo', data: saldos, borderColor: '#b5451b', backgroundColor: 'rgba(181,69,27,.12)',
+                    { label: 'Saldo', data: saldos, borderColor: marca, backgroundColor: marca + '1f',
                       fill: true, tension: .25, stepped: false, pointRadius: 3 },
-                    { label: 'Stock mínimo', data: etiquetas.map(() => minimo), borderColor: '#e74c3c',
+                    { label: 'Stock mínimo', data: etiquetas.map(() => minimo), borderColor: tok('--m-danger', '#b42318'),
                       borderDash: [6, 5], pointRadius: 0, fill: false }
                 ]
             },

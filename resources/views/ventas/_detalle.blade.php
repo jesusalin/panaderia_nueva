@@ -6,14 +6,14 @@
 <style>
     .vd-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: .9rem; }
     .vd-cab b { font-size: 1.5rem; color: var(--m-text); }
-    body.dark-mode .vd-cab b { color: #f0f0f7; }
+    body.dark-mode .vd-cab b { color: var(--m-text); }
     .vd-cab small { display: block; color: var(--m-muted); font-size: .8rem; }
     .vd-tabla { width: 100%; font-size: .88rem; }
-    .vd-tabla td { padding: .35rem 0; border-bottom: 1px dashed #eee5dd; }
+    .vd-tabla td { padding: .35rem 0; border-bottom: 1px dashed var(--m-border); }
     .vd-tabla td.num { text-align: right; white-space: nowrap; }
     .vd-tot { display: flex; justify-content: space-between; font-size: .82rem; color: var(--m-muted); margin-top: .25rem; }
     .vd-tot.tt { font-size: 1rem; font-weight: 800; color: var(--m-text); }
-    body.dark-mode .vd-tot.tt { color: #f0f0f7; }
+    body.dark-mode .vd-tot.tt { color: var(--m-text); }
     .vd-chip { display: inline-flex; align-items: center; gap: .3rem; border-radius: 20px; padding: .18rem .6rem; font-size: .74rem; font-weight: 700; background: var(--m-surface-3); color: var(--m-text-2); }
 </style>
 <div class="vd-cab">

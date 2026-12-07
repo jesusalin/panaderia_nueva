@@ -33,10 +33,10 @@
     .pp-ver span.pp-de { font-weight: 600; padding: 0 .7rem 0 .4rem; }
     .pp-ver a { font-size: .82rem; font-weight: 700; color: var(--m-text-2); padding: .25rem .7rem; border-radius: 18px; text-decoration: none !important; }
     .pp-ver a:hover { background: var(--m-surface); color: var(--m-text); }
-    .pp-ver a.activo { background: #b5451b; color: #fff; }
-    body.dark-mode .pp-ver { background: #2c2c44; }
-    body.dark-mode .pp-ver a { color: #b0b0cc; }
-    body.dark-mode .pp-ver a:hover { background: #33334d; color: #fff; }
-    body.dark-mode .pp-ver a.activo { background: #b5451b; color: #fff; }
+    .pp-ver a.activo { background: var(--m-brand); color: #fff; }
+    body.dark-mode .pp-ver { background: var(--m-surface-3); }
+    body.dark-mode .pp-ver a { color: var(--m-muted); }
+    body.dark-mode .pp-ver a:hover { background: var(--m-border); color: #fff; }
+    body.dark-mode .pp-ver a.activo { background: var(--m-brand); color: #fff; }
 </style>
 @endonce

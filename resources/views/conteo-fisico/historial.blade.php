@@ -1,8 +1,8 @@
 @extends('layouts.app')
-@section('title', 'Historial de Conteos')
+@section('title', 'Historial de conteos')
 @section('breadcrumb')
-    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia Prima</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('conteo-fisico.index') }}">Conteo Físico</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('materia-prima.index') }}">Materia prima</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('conteo-fisico.index') }}">Conteo físico</a></li>
     <li class="breadcrumb-item active">Historial</li>
 @endsection
 
@@ -12,40 +12,40 @@
         display: inline-flex; align-items: center; justify-content: center; min-width: 52px; padding: .25rem .5rem;
         border-radius: 8px; font-weight: 800; font-size: .85rem;
     }
-    .cf-exact-badge.good { background: rgba(46,204,113,.15); color: var(--m-success-text); }
-    .cf-exact-badge.mid  { background: rgba(243,156,18,.15); color: var(--m-warning-text); }
-    .cf-exact-badge.bad  { background: rgba(231,76,60,.15); color: var(--m-danger-text); }
-    body.dark-mode .cf-exact-badge.good { color: #6ee7a5; }
-    body.dark-mode .cf-exact-badge.mid  { color: #ffc673; }
-    body.dark-mode .cf-exact-badge.bad  { color: #ff9b8f; }
+    .cf-exact-badge.good { background: var(--m-success-soft); color: var(--m-success-text); }
+    .cf-exact-badge.mid  { background: var(--m-warning-soft); color: var(--m-warning-text); }
+    .cf-exact-badge.bad  { background: var(--m-danger-soft); color: var(--m-danger-text); }
+    body.dark-mode .cf-exact-badge.good { color: var(--m-success-text); }
+    body.dark-mode .cf-exact-badge.mid  { color: var(--m-warning-text); }
+    body.dark-mode .cf-exact-badge.bad  { color: var(--m-danger-text); }
 
-    /* Pestañas (mismo patrón que Órdenes Automáticas) */
+    /* Pestañas (mismo patrón que Órdenes automáticas) */
     .oa-tabs { display: flex; gap: .5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
     .oa-tab {
         display: flex; align-items: center; gap: .45rem; padding: .5rem 1rem; border-radius: 24px;
         background: var(--m-surface); border: 1.5px solid var(--m-border); color: var(--m-muted); font-weight: 700; font-size: .83rem; text-decoration: none;
         transition: all .12s;
     }
-    .oa-tab:hover { border-color: #d4a98f; color: var(--m-brand-text); text-decoration: none; }
-    .oa-tab.active { background: #b5451b; border-color: #b5451b; color: #fff; }
+    .oa-tab:hover { border-color: var(--m-brand-light); color: var(--m-brand-text); text-decoration: none; }
+    .oa-tab.active { background: var(--m-brand); border-color: var(--m-brand); color: #fff; }
     .oa-tab .oa-count { background: rgba(0,0,0,.12); border-radius: 10px; padding: 0 .45rem; font-size: .74rem; min-width: 20px; text-align: center; }
     .oa-tab.active .oa-count { background: rgba(255,255,255,.25); }
-    body.dark-mode .oa-tab { background: #1f1f33; border-color: #33334d; color: #9a9ac0; }
-    body.dark-mode .oa-tab:hover { border-color: #b5451b; color: #ff9d6e; }
-    body.dark-mode .oa-tab.active { background: #b5451b; border-color: #b5451b; color: #fff; }
+    body.dark-mode .oa-tab { background: var(--m-surface); border-color: var(--m-border); color: var(--m-muted); }
+    body.dark-mode .oa-tab:hover { border-color: var(--m-brand); color: var(--m-brand-text); }
+    body.dark-mode .oa-tab.active { background: var(--m-brand); border-color: var(--m-brand); color: #fff; }
 
     #cfHistorialContainer { transition: opacity .15s ease; }
     .cf-tendencia { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); padding: 1rem 1.25rem; margin-bottom: 1.1rem; }
-    body.dark-mode .cf-tendencia { background: #1f1f33; }
+    body.dark-mode .cf-tendencia { background: var(--m-surface); }
     .ct-tit { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; font-size: .85rem; }
     .ct-tit span { color: var(--m-muted); font-size: .78rem; }
     .ct-barras { display: flex; align-items: flex-end; gap: .6rem; height: 120px; }
     .ct-b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
     .ct-barra { width: 100%; max-width: 46px; border-radius: 6px 6px 0 0; }
-    .ct-barra.good { background: #2ecc71; } .ct-barra.mid { background: #f39c12; } .ct-barra.bad { background: #e74c3c; }
+    .ct-barra.good { background: var(--m-success); } .ct-barra.mid { background: var(--m-maiz); } .ct-barra.bad { background: var(--m-danger); }
     .ct-v { font-size: .72rem; font-weight: 800; color: var(--m-text-2); margin-bottom: .2rem; }
     .ct-b em { font-style: normal; font-size: .66rem; color: var(--m-muted-2); margin-top: .2rem; }
-    body.dark-mode .ct-v { color: #d5d5e2; }
+    body.dark-mode .ct-v { color: var(--m-text-2); }
     #cfHistorialContainer.cargando { opacity: .4; pointer-events: none; }
 </style>
 @endpush
@@ -54,7 +54,7 @@
 
 <div class="page-toolbar">
     <div>
-        <h2><i class="fas fa-history mr-2 text-info"></i>Historial de Conteos Físicos</h2>
+        <h2><i class="fas fa-history mr-2 text-info"></i>Historial de conteos físicos</h2>
         <p>Cada conteo y su PER (insumos con diferencia ÷ insumos contados × 100; 0 % es lo ideal)</p>
     </div>
     <div class="toolbar-actions">
