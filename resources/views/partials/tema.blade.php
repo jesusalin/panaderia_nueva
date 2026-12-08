@@ -639,6 +639,34 @@
     :root body.dark-mode :is(.cf-vacio, .prod-empty-panel, .cart-empty, .nc-vacio)::before { background-image: var(--m-ilus-vacio-oscuro); }
     :root :is(.cf-vacio, .prod-empty-panel, .cart-empty, .nc-vacio) > i.fas { display: none !important; }
     :root .nc-vacio { display: block !important; }
+    /* Buscadores: el campo llena su caja (en barras "form-inline" Bootstrap lo dejaba angosto)
+       y la caja tiene un ancho cómodo para que el texto de ayuda no se corte */
+    :root .search-box { display: block; flex: 1 1 260px; min-width: 240px; }
+    :root .search-box .form-control { width: 100% !important; display: block; }
+    :root .search-box input::placeholder { text-overflow: ellipsis; }
+    @media (max-width: 767px) {
+        :root .search-box { flex: 1 1 100%; width: 100%; min-width: 0 !important; }
+        /* menos margen alrededor en celular: más espacio para el contenido */
+        :root .content-wrapper > .content > .container-fluid { padding-left: 12px; padding-right: 12px; }
+        :root .content-wrapper .filter-bar { padding: 14px !important; }
+    }
+
+    /* ══ Celular: nada debe obligar a mover la página hacia los lados ══ */
+    @media (max-width: 767px) {
+        /* tablas sueltas: se deslizan dentro de su caja en vez de ensanchar la página */
+        :root .content-wrapper table:not(.table-responsive > table):not(.table-responsive table) { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        /* campos y filtros: nunca más anchos que la pantalla */
+        :root .content-wrapper .form-control, :root .content-wrapper select { max-width: 100%; min-width: 0 !important; }
+        :root .content-wrapper .filter-bar > *, :root .content-wrapper .filter-bar .form-control { max-width: 100%; }
+        :root .content-wrapper .filter-bar > select.form-control { flex: 1 1 0; width: auto !important; }
+        :root .content-wrapper .fb-par { max-width: 100%; min-width: 0; display: flex; align-items: center; gap: .4rem; }
+        :root .content-wrapper .fb-par select.form-control { flex: 1 1 0; width: auto !important; }
+        /* cajas de rejilla: pueden encogerse */
+        :root .content-wrapper [class*="grid"] > *, :root .content-wrapper .inv-box, :root .content-wrapper .pf-box { min-width: 0; max-width: 100%; }
+        /* paginación: pasa a la siguiente línea */
+        :root .pg-list, :root .pagination { flex-wrap: wrap; row-gap: .35rem; }
+    }
+
     /* los íconos dentro de botones y enlaces de la pantalla vacía vuelven a su tamaño normal */
     :root .empty-state .btn i, :root .empty-state a i { display: inline-block !important; font-size: inherit !important; margin: 0 .3rem 0 0 !important; opacity: 1 !important; color: inherit !important; }
     :root .empty-state > i.fas, :root .empty-state > i.far, :root .empty-state > .es-icon { display: none !important; }

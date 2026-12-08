@@ -72,7 +72,7 @@
             <div class="form-group">
                 <label>Motivo <span class="text-danger">*</span></label>
                 <input type="text" name="observacion" maxlength="200" class="form-control @error('observacion') is-invalid @enderror"
-                    value="{{ old('observacion') }}" placeholder="Ej: se quemó una bandeja en el horno" required>
+                    value="{{ old('observacion') }}" placeholder="Ej: se quemó una bandeja" required>
                 @error('observacion')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 

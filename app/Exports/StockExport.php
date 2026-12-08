@@ -20,7 +20,27 @@ class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyl
     public function __construct(
         protected Collection $materias,
         protected Collection $productos,
+        protected ?array $cols = null,   // columnas elegidas al exportar (null = todas)
     ) {}
+
+    /** Columnas del Excel: [clave de la elección, título, ancho, cómo se saca el valor]. */
+    private function definicion(): array
+    {
+        $todas = [
+            [null,         'Tipo',                  14, fn ($f) => $f->tipo],
+            [null,         'Nombre',                28, fn ($f) => $f->nombre],
+            ['referencia', 'Proveedor / Categoría', 22, fn ($f) => $f->referencia],
+            ['stock',      'Stock',                 10, fn ($f) => round($f->stock, 2)],
+            ['stock',      'Unidad',                10, fn ($f) => $f->unidad],
+            ['minimo',     'Stock Mínimo',          12, fn ($f) => round($f->minimo, 2)],
+            ['costo',      'Costo Unitario',        14, fn ($f) => round($f->costo, 2)],
+            ['valor',      'Valor Total',           14, fn ($f) => round($f->valor, 2)],
+            ['estado',     'Estado',                12, fn ($f) => $f->estado],
+            ['reponer',    'Cantidad a reponer',    18, fn ($f) => $f->reponer > 0 ? round($f->reponer, 2) : ''],
+            ['alcanza',    'Alcanza (días)',        14, fn ($f) => isset($f->dias) && $f->dias !== null ? $f->dias : ''],
+        ];
+        return array_values(array_filter($todas, fn ($c) => $c[0] === null || $this->cols === null || in_array($c[0], $this->cols, true)));
+    }
 
     public function collection()
     {
@@ -62,29 +82,21 @@ class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
     public function headings(): array
     {
-        return ['Tipo', 'Nombre', 'Proveedor / Categoría', 'Stock', 'Unidad', 'Stock Mínimo', 'Costo Unitario', 'Valor Total', 'Estado', 'Cantidad a reponer', 'Alcanza (días)'];
+        return array_column($this->definicion(), 1);
     }
 
     public function map($fila): array
     {
-        return [
-            $fila->tipo,
-            $fila->nombre,
-            $fila->referencia,
-            round($fila->stock, 2),
-            $fila->unidad,
-            round($fila->minimo, 2),
-            round($fila->costo, 2),
-            round($fila->valor, 2),
-            $fila->estado,
-            $fila->reponer > 0 ? round($fila->reponer, 2) : '',
-            isset($fila->dias) && $fila->dias !== null ? $fila->dias : '',
-        ];
+        return array_map(fn ($c) => ($c[3])($fila), $this->definicion());
     }
 
     public function columnWidths(): array
     {
-        return ['A' => 14, 'B' => 28, 'C' => 22, 'D' => 10, 'E' => 10, 'F' => 12, 'G' => 14, 'H' => 14, 'I' => 12, 'J' => 18, 'K' => 14];
+        $anchos = [];
+        foreach ($this->definicion() as $i => $c) {
+            $anchos[\PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($i + 1)] = $c[2];
+        }
+        return $anchos;
     }
 
     public function styles(Worksheet $sheet)

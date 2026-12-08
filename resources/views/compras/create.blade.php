@@ -110,7 +110,7 @@
                     </div>
                     <div class="col-md-3 col-6 form-group mb-2">
                         <label>Factura / boleta</label>
-                        <input type="text" name="numero_doc" maxlength="50" class="form-control @error('numero_doc') is-invalid @enderror" value="{{ old('numero_doc') }}" placeholder="F001-000123">
+                        <input type="text" name="numero_doc" maxlength="50" class="form-control @error('numero_doc') is-invalid @enderror" value="{{ old('numero_doc') }}" placeholder="F001-123">
                     </div>
                 </div>
                 <div class="nc-prov-info" id="provInfo"></div>
@@ -127,7 +127,7 @@
             <div class="pfm-card-body">
                 <div class="search-box nc-buscar">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="ncBuscar" class="form-control" autocomplete="off" placeholder="Busca un insumo para agregarlo… (Enter lo agrega)"
+                    <input type="text" id="ncBuscar" class="form-control" autocomplete="off" placeholder="Busca un insumo…"
                            role="combobox" aria-autocomplete="list" aria-controls="ncSug" aria-label="Buscar insumo para agregar">
                     <div class="sug-lista" id="ncSug" role="listbox"></div>
                 </div>

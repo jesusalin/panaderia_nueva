@@ -85,12 +85,11 @@
             </button>
         </form>
         @endif
-        <a href="{{ route('reportes.stock.pdf', request()->query()) }}" target="_blank" class="btn btn-outline-secondary">
-            <i class="fas fa-file-pdf mr-1"></i>PDF
-        </a>
-        <a href="{{ route('reportes.stock.excel', request()->query()) }}" class="btn btn-outline-success">
-            <i class="fas fa-file-excel mr-1"></i>Excel
-        </a>
+        @include('partials.exportar-columnas', [
+            'id' => 'stock', 'fija' => 'Nombre',
+            'columnas' => \App\Http\Controllers\ReportesController::COLUMNAS_STOCK,
+            'pdf' => route('reportes.stock.pdf'), 'excel' => route('reportes.stock.excel'),
+        ])
     </div>
 </div>
 
@@ -118,7 +117,7 @@
         <i class="fas fa-search"></i>
         <input type="text" name="buscar" id="inBuscar" class="form-control" autocomplete="off"
                data-sugerencias="{{ ['materia' => 'insumos', 'producto' => 'productos'][$tipo ?? 'todos'] ?? 'stock' }}"
-               placeholder="Buscar insumo o producto…" value="{{ request('buscar') }}">
+               placeholder="Insumo o producto…" value="{{ request('buscar') }}">
     </div>
     <label class="fb-label mb-0">Mostrar</label>
     <select name="tipo" class="form-control" style="width:auto;" onchange="this.form.submit()">

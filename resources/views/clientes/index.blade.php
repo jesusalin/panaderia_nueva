@@ -95,7 +95,7 @@
     @if(request('tipo'))<input type="hidden" name="tipo" value="{{ request('tipo') }}">@endif
     <div class="search-box flex-grow-1" style="min-width:220px;">
         <i class="fas fa-search"></i>
-        <input type="text" name="buscar" data-sugerencias="clientes" autocomplete="off" class="form-control" placeholder="Nombre, RUC, DNI, teléfono, distrito o contacto…" value="{{ request('buscar') }}">
+        <input type="text" name="buscar" data-sugerencias="clientes" autocomplete="off" class="form-control" placeholder="Nombre, RUC, DNI o teléfono…" value="{{ request('buscar') }}">
     </div>
     <label class="fb-label mb-0">Ordenar</label>
     <select name="orden" class="form-control" style="width:auto" onchange="this.form.submit()">

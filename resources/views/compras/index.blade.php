@@ -92,7 +92,7 @@
     <div class="search-box flex-grow-1" style="min-width:220px;">
         <i class="fas fa-search"></i>
         <input type="text" name="buscar" data-sugerencias="proveedores" autocomplete="off" class="form-control"
-               placeholder="Proveedor, insumo, factura o #número…" value="{{ request('buscar') }}">
+               placeholder="Proveedor, insumo o factura…" value="{{ request('buscar') }}">
     </div>
     <label class="fb-label mb-0">Proveedor</label>
     <select name="id_proveedor" class="form-control" style="width:auto;" onchange="this.form.submit()">

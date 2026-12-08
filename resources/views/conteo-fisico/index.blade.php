@@ -134,7 +134,7 @@
     <div class="cf-barra">
         <div class="search-box cf-buscar">
             <i class="fas fa-search"></i>
-            <input type="text" id="cfBuscar" class="form-control" placeholder="Buscar insumo para contarlo…" autocomplete="off"
+            <input type="text" id="cfBuscar" class="form-control" placeholder="Buscar insumo…" autocomplete="off"
                    value="{{ request('q') }}" aria-label="Buscar insumo en la lista">
             <button type="button" id="cfLimpiar" class="cf-limpiar" title="Borrar búsqueda (Esc)" aria-label="Borrar búsqueda"><i class="fas fa-times"></i></button>
         </div>

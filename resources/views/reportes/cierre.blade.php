@@ -176,7 +176,7 @@
     <input type="hidden" name="fecha" value="{{ $dia->toDateString() }}">
     <input type="hidden" name="abierto" value="{{ $abierto }}">
     <div class="flex-grow-1" style="min-width:220px">
-        <input type="text" name="observacion" maxlength="300" class="form-control" value="{{ old('observacion', $cierre->observacion ?? '') }}" placeholder="Nota del cierre (opcional): ej. se recibió harina tarde">
+        <input type="text" name="observacion" maxlength="300" class="form-control" value="{{ old('observacion', $cierre->observacion ?? '') }}" placeholder="Nota del cierre (opcional)">
     </div>
     <span class="cd-reloj" title="Se mide desde que abriste esta pantalla hasta que confirmas el cierre (indicador TCI)"><i class="far fa-clock mr-1"></i>Tiempo de cierre: <b id="cdReloj">0:00</b></span>
     <button class="btn {{ $cierre ? 'btn-outline-success' : 'btn-success' }}"><i class="fas fa-lock mr-1"></i>{{ $cierre ? 'Volver a cerrar el día' : 'Cerrar el día' }}</button>

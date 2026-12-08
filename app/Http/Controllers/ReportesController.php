@@ -87,6 +87,27 @@ class ReportesController extends Controller
         'valor'  => ['texto' => 'Valor',             'dir' => 'desc', 'asc' => 'menor primero',      'desc' => 'mayor primero',      'icono' => 'fa-coins'],
     ];
 
+    /** Columnas del reporte de stock que se pueden quitar al exportar (el nombre siempre sale). */
+    public const COLUMNAS_STOCK = [
+        'referencia' => 'Proveedor / categoría',
+        'stock'      => 'Stock',
+        'minimo'     => 'Mínimo',
+        'alcanza'    => 'Alcanza (días)',
+        'costo'      => 'Costo unitario',
+        'valor'      => 'Valor total',
+        'estado'     => 'Estado',
+        'reponer'    => 'Reponer',
+        'resumen'    => 'Resumen de valores (arriba)',
+    ];
+
+    /** Columnas elegidas al exportar. Si no se eligió nada (enlace directo), salen todas. */
+    private function columnasStock(Request $request): array
+    {
+        $pedidas = $request->input('cols');
+        if (! is_array($pedidas)) return array_keys(self::COLUMNAS_STOCK);
+        return array_values(array_intersect(array_keys(self::COLUMNAS_STOCK), $pedidas));
+    }
+
     private function datosStock(Request $request)
     {
         $tipo = $request->get('tipo', 'todos'); // todos | materia | producto
@@ -191,6 +212,7 @@ class ReportesController extends Controller
     public function stockPdf(Request $request)
     {
         $datos = $this->datosStock($request);
+        $datos['cols'] = $this->columnasStock($request);
         $pdf = Pdf::loadView('reportes.stock-pdf', $datos)->setPaper('a4');
         return $pdf->stream('reporte-stock-' . now()->format('Y-m-d') . '.pdf');
     }
@@ -199,7 +221,7 @@ class ReportesController extends Controller
     {
         $datos = $this->datosStock($request);
         return Excel::download(
-            new StockExport($datos['materias'], $datos['productos']),
+            new StockExport($datos['materias'], $datos['productos'], $this->columnasStock($request)),
             'reporte-stock-' . now()->format('Y-m-d') . '.xlsx'
         );
     }

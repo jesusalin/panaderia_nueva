@@ -97,7 +97,7 @@
         <div class="inv-box mb-3">
             <h5><i class="fas fa-wallet"></i>Pago</h5>
             <div class="vs-pago">
-                <div><small>Medio</small><b style="color: {{ $m['color'] }}"><i class="fas {{ $m['icono'] }} mr-1"></i>{{ $m['texto'] }}</b></div>
+                <div><small>Medio</small><b style="color: color-mix(in srgb, {{ $m['color'] }} 62%, var(--m-text))"><i class="fas {{ $m['icono'] }} mr-1"></i>{{ $m['texto'] }}</b></div>
                 @if($venta->tipo_pago === 'efectivo' && $venta->monto_recibido !== null)
                     <div><small>Recibido</small><b>S/ {{ number_format($venta->monto_recibido, 2) }}</b></div>
                     <div><small>Vuelto</small><b>S/ {{ number_format($venta->vuelto ?? 0, 2) }}</b></div>

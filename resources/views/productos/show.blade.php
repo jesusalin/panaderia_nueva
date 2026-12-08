@@ -20,6 +20,13 @@
     .pf-cifra b { font-size: 1.3rem; color: var(--m-text); }
     .pf-cifra .verde { color: var(--m-success-text); } .pf-cifra .rojo { color: var(--m-danger-text); } .pf-cifra .ambar { color: var(--m-warning-text); }
     .pf-acciones { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    @media (max-width: 576px) {
+        .pf-img { width: 100%; min-height: 130px; }
+        .pf-info { min-width: 0; padding: 1.1rem; }
+        .pf-cifras { gap: 1rem 1.4rem; }
+    }
+    .pf-barras { overflow: hidden; }
+    .pf-barras .b { min-width: 0; }
 
     .pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
     @media (max-width: 992px) { .pf-grid { grid-template-columns: 1fr; } }
@@ -81,8 +88,8 @@
             @endif
         </div>
         <div class="pf-acciones">
-            <a href="{{ route('productos.edit', $producto) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit mr-1"></i>Editar</a>
-            <a href="{{ route('productos.ajuste', $producto) }}" class="btn btn-info btn-sm"><i class="fas fa-balance-scale mr-1"></i>Ajustar stock</a>
+            <a href="{{ route('productos.edit', $producto) }}" class="btn btn-primary btn-sm"><i class="fas fa-edit mr-1"></i>Editar</a>
+            <a href="{{ route('productos.ajuste', $producto) }}" class="btn btn-light btn-sm"><i class="fas fa-balance-scale mr-1"></i>Ajustar stock</a>
             @if(auth()->user()->hasPermiso('produccion.produccion'))
                 <a href="{{ route('produccion.create', ['producto' => $producto->id]) }}" class="btn btn-light btn-sm"><i class="fas fa-industry mr-1"></i>Producir</a>
             @endif

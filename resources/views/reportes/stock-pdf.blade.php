@@ -38,6 +38,7 @@
 </style>
 </head>
 <body>
+@php $cols = $cols ?? array_keys(\App\Http\Controllers\ReportesController::COLUMNAS_STOCK); $ver = fn ($c) => in_array($c, $cols, true); @endphp
 
     <div class="encabezado">
         <h1>Reporte de Stock</h1>
@@ -45,6 +46,7 @@
         <p style="margin-top:4px;"><strong>{{ $vista }}</strong></p>
     </div>
 
+    @if($ver('resumen'))
     <table class="resumen" width="100%">
         <tr>
             <td width="25%"><div class="caja"><div class="lbl">Ítems</div><div class="val">{{ $materias->count() + $productos->count() }}</div></div></td>
@@ -53,27 +55,35 @@
             <td width="25%"><div class="caja"><div class="lbl">Valor Total</div><div class="val">S/ {{ number_format($valorMateria + $valorProducto, 2) }}</div></div></td>
         </tr>
     </table>
+    @endif
 
     @if($materias->count() > 0)
     <div class="seccion">Materia Prima</div>
     <table class="reporte">
         <thead>
             <tr>
-                <th>Insumo</th><th>Proveedor</th><th class="num">Stock</th>
-                <th class="num">Mínimo</th><th class="num">Alcanza</th><th class="num">Costo Unit.</th><th class="num">Valor Total</th><th>Estado</th><th class="num">Reponer</th>
+                <th>Insumo</th>
+                @if($ver('referencia'))<th>Proveedor</th>@endif
+                @if($ver('stock'))<th class="num">Stock</th>@endif
+                @if($ver('minimo'))<th class="num">Mínimo</th>@endif
+                @if($ver('alcanza'))<th class="num">Alcanza</th>@endif
+                @if($ver('costo'))<th class="num">Costo unit.</th>@endif
+                @if($ver('valor'))<th class="num">Valor total</th>@endif
+                @if($ver('estado'))<th>Estado</th>@endif
+                @if($ver('reponer'))<th class="num">Reponer</th>@endif
             </tr>
         </thead>
         <tbody>
             @foreach($materias as $m)
             <tr>
                 <td>{{ $m->nombre }}</td>
-                <td>{{ $m->proveedor->nombre ?? '—' }}</td>
-                <td class="num">{{ \App\Support\Cantidad::conUnidad($m->stock_actual, $m->unidad->abreviatura) }}</td>
-                <td class="num">{{ \App\Support\Cantidad::conUnidad($m->stock_minimo, $m->unidad->abreviatura) }}</td>
-                <td class="num">{{ $m->dias === null ? '—' : ($m->dias < 1 ? '< 1 día' : $m->dias . ' d') }}</td>
-                <td class="num">S/ {{ number_format($m->costo_unitario, 2) }}</td>
-                <td class="num">S/ {{ number_format($m->stock_actual * $m->costo_unitario, 2) }}</td>
-                <td>
+                @if($ver('referencia'))<td>{{ $m->proveedor->nombre ?? '—' }}</td>@endif
+                @if($ver('stock'))<td class="num">{{ \App\Support\Cantidad::conUnidad($m->stock_actual, $m->unidad->abreviatura) }}</td>@endif
+                @if($ver('minimo'))<td class="num">{{ \App\Support\Cantidad::conUnidad($m->stock_minimo, $m->unidad->abreviatura) }}</td>@endif
+                @if($ver('alcanza'))<td class="num">{{ $m->dias === null ? '—' : ($m->dias < 1 ? '< 1 día' : $m->dias . ' d') }}</td>@endif
+                @if($ver('costo'))<td class="num">S/ {{ number_format($m->costo_unitario, 2) }}</td>@endif
+                @if($ver('valor'))<td class="num">S/ {{ number_format($m->stock_actual * $m->costo_unitario, 2) }}</td>@endif
+                @if($ver('estado'))<td>
                     @if($m->nivel === 'agotado')
                         <span class="badge badge-bad">Agotado</span>
                     @elseif($m->nivel === 'bajo')
@@ -82,7 +92,8 @@
                         <span class="badge badge-ok">Normal</span>
                     @endif
                 </td>
-                <td class="num">{{ $m->reponer > 0 ? \App\Support\Cantidad::conUnidad($m->reponer, $m->unidad->abreviatura) : '' }}</td>
+                @endif
+                @if($ver('reponer'))<td class="num">{{ $m->reponer > 0 ? \App\Support\Cantidad::conUnidad($m->reponer, $m->unidad->abreviatura) : '' }}</td>@endif
             </tr>
             @endforeach
         </tbody>
@@ -94,20 +105,26 @@
     <table class="reporte">
         <thead>
             <tr>
-                <th>Producto</th><th>Categoría</th><th class="num">Stock</th>
-                <th class="num">Mínimo</th><th class="num">Costo Unit.</th><th class="num">Valor Total</th><th>Estado</th><th class="num">Reponer</th>
+                <th>Producto</th>
+                @if($ver('referencia'))<th>Categoría</th>@endif
+                @if($ver('stock'))<th class="num">Stock</th>@endif
+                @if($ver('minimo'))<th class="num">Mínimo</th>@endif
+                @if($ver('costo'))<th class="num">Costo unit.</th>@endif
+                @if($ver('valor'))<th class="num">Valor total</th>@endif
+                @if($ver('estado'))<th>Estado</th>@endif
+                @if($ver('reponer'))<th class="num">Reponer</th>@endif
             </tr>
         </thead>
         <tbody>
             @foreach($productos as $p)
             <tr>
                 <td>{{ $p->nombre }}</td>
-                <td>{{ $p->categoria->nombre ?? '—' }}</td>
-                <td class="num">{{ $p->stock_actual }} uds</td>
-                <td class="num">{{ $p->stock_minimo }}</td>
-                <td class="num">S/ {{ number_format($p->costo_produccion ?? 0, 2) }}</td>
-                <td class="num">S/ {{ number_format($p->stock_actual * ($p->costo_produccion ?? 0), 2) }}</td>
-                <td>
+                @if($ver('referencia'))<td>{{ $p->categoria->nombre ?? '—' }}</td>@endif
+                @if($ver('stock'))<td class="num">{{ $p->stock_actual }} uds</td>@endif
+                @if($ver('minimo'))<td class="num">{{ $p->stock_minimo }}</td>@endif
+                @if($ver('costo'))<td class="num">S/ {{ number_format($p->costo_produccion ?? 0, 2) }}</td>@endif
+                @if($ver('valor'))<td class="num">S/ {{ number_format($p->stock_actual * ($p->costo_produccion ?? 0), 2) }}</td>@endif
+                @if($ver('estado'))<td>
                     @if($p->nivel === 'agotado')
                         <span class="badge badge-bad">Agotado</span>
                     @elseif($p->nivel === 'bajo')
@@ -116,7 +133,8 @@
                         <span class="badge badge-ok">Normal</span>
                     @endif
                 </td>
-                <td class="num">{{ $p->reponer > 0 ? \App\Support\Cantidad::fmt($p->reponer) . ' uds' : '' }}</td>
+                @endif
+                @if($ver('reponer'))<td class="num">{{ $p->reponer > 0 ? \App\Support\Cantidad::fmt($p->reponer) . ' uds' : '' }}</td>@endif
             </tr>
             @endforeach
         </tbody>

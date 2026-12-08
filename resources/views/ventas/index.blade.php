@@ -108,9 +108,9 @@
 
 <form method="GET" action="{{ route('ventas.index') }}" class="filter-bar flex-wrap" style="gap:.6rem">
     <input type="hidden" name="periodo" value="{{ $periodo }}">
-    <div class="search-box flex-grow-1" style="min-width:220px;">
+    <div class="search-box flex-grow-1" style="min-width:260px;">
         <i class="fas fa-search"></i>
-        <input type="text" name="buscar" class="form-control" placeholder="N° de venta, cliente o producto…" value="{{ request('buscar') }}" data-sugerencias="clientes" autocomplete="off">
+        <input type="text" name="buscar" class="form-control" placeholder="Venta, cliente o producto…" value="{{ request('buscar') }}" data-sugerencias="clientes" autocomplete="off">
     </div>
     <label class="fb-label mb-0">Pago</label>
     <select name="tipo_pago" class="form-control" style="width:auto" onchange="this.form.submit()">

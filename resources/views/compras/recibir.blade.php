@@ -97,7 +97,7 @@
             <div class="pfm-card-body">
                 <label for="nota">Nota de la recepción <span id="notaReq" class="text-danger" style="display:none">* (llegó otra cantidad: cuenta qué pasó)</span></label>
                 <input type="text" name="nota_recepcion" id="nota" maxlength="200" class="form-control @error('nota_recepcion') is-invalid @enderror" value="{{ old('nota_recepcion') }}"
-                       placeholder="Ej: faltaron 2 sacos, los traen el lunes">
+                       placeholder="Ej: faltaron 2 sacos">
             </div>
         </div>
     </div>

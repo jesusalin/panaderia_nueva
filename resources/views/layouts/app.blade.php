@@ -1809,6 +1809,8 @@
 </script>
 @include('partials.tabla-interactiva')
 @include('partials.acciones-bloqueadas')
+{{-- ventanas que agregan las pantallas (fuera del contenido, para que se vean encima de todo) --}}
+@stack('modals')
 @stack('scripts')
 </body>
 </html>

@@ -97,7 +97,7 @@
             <i class="fas fa-search"></i>
             <input type="text" id="itemBuscar" class="form-control" autocomplete="off"
                    data-sugerencias="kardex" data-sugerencias-lista="itemsKardex" data-sugerencias-valor="#itemValor"
-                   placeholder="Busca un insumo o producto…"
+                   placeholder="Insumo o producto…"
                    value="{{ $item ? $item->nombre : '' }}">
         </div>
         @php
