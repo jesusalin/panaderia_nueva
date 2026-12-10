@@ -6,6 +6,24 @@
 @endsection
 
 @include('partials.inv-estilos')
+@push('styles')
+<style>
+    /* Aviso: otro proveedor lo vende más barato */
+    .mp-sug { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .85rem 1rem; margin-bottom: 1rem; border-radius: 12px;
+              background: var(--m-success-soft); color: var(--m-text); border: 1px solid color-mix(in srgb, var(--m-success) 30%, transparent); }
+    .mp-sug-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 40px;
+                  background: var(--m-success); color: #fff; font-size: 1.1rem; }
+    .mp-sug-txt { flex: 1 1 320px; font-size: .86rem; line-height: 1.45; }
+    .mp-sug-txt b { color: var(--m-success-text); }
+    .mp-sug-acc { display: flex; gap: .4rem; flex-wrap: wrap; }
+    /* Anotar un precio ofrecido */
+    .mp-anotar { display: grid; grid-template-columns: auto minmax(160px, 1fr) 190px auto; gap: .5rem; align-items: center;
+                 margin-top: 1rem; padding-top: .9rem; border-top: 1px dashed var(--m-border); }
+    .mp-anotar-t { font-size: .84rem; font-weight: 700; color: var(--m-text-2); white-space: nowrap; }
+    .mp-anotar .input-group { flex-wrap: nowrap; }
+    @media (max-width: 767px) { .mp-anotar { grid-template-columns: 1fr; } }
+</style>
+@endpush
 
 @section('content')
 @php
@@ -96,35 +114,84 @@
 </div>
 
 @php
-    $conPrecio = $preciosProv->whereNotNull('precio');
+    $conPrecio = $preciosProv->whereNotNull('precio')->where('activo', true);
     $barato = $conPrecio->min('precio');
     $puedeComprarProv = auth()->user()->hasPermiso('compras.compras');
+    $puedeEditarInsumo = auth()->user()->hasPermiso('inventario.materia_prima');
+    $fechaCorta = fn ($f) => $f ? $f->locale('es')->isoFormat('D MMM YYYY') : '';
 @endphp
-<div class="inv-box mb-3">
-    <h5><i class="fas fa-balance-scale-left"></i>Precios por proveedor</h5>
+<div class="inv-box mb-3" id="precios">
+    <h5><i class="fas fa-balance-scale-left"></i>Quién lo vende y a cuánto</h5>
+
+    @if($sugerencia)
+        <div class="mp-sug">
+            <div class="mp-sug-ico"><i class="fas fa-piggy-bank"></i></div>
+            <div class="mp-sug-txt">
+                @if($sugerencia['actual'])
+                    <b>{{ $sugerencia['mejor']['nombre'] }} lo vende {{ $sugerencia['pct'] }} % más barato.</b>
+                    S/ {{ number_format($sugerencia['mejor']['precio'], 2) }} por {{ $u }} contra S/ {{ number_format($sugerencia['actual']['precio'], 2) }} de tu proveedor principal ({{ $sugerencia['actual']['nombre'] }}):
+                    ahorras <b>S/ {{ number_format($sugerencia['ahorro'], 2) }}</b> por {{ $u }}.
+                @else
+                    <b>No tiene proveedor principal.</b> El que lo vende más barato es {{ $sugerencia['mejor']['nombre'] }} (S/ {{ number_format($sugerencia['mejor']['precio'], 2) }} por {{ $u }}).
+                @endif
+            </div>
+            <div class="mp-sug-acc">
+                @if($puedeEditarInsumo)
+                    <form action="{{ route('materia-prima.principal', $m) }}" method="POST">@csrf
+                        <input type="hidden" name="id_proveedor" value="{{ $sugerencia['mejor']['id_proveedor'] }}">
+                        <button class="btn btn-sm btn-success"><i class="fas fa-star mr-1"></i>Hacerlo principal</button>
+                    </form>
+                @endif
+                @if($puedeComprarProv)
+                    <a href="{{ route('compras.create', ['materia' => $m->id, 'proveedor' => $sugerencia['mejor']['id_proveedor']]) }}" class="btn btn-sm btn-light"><i class="fas fa-cart-plus mr-1"></i>Comprarle</a>
+                @endif
+            </div>
+        </div>
+    @endif
+
     @if($preciosProv->count())
         <div class="table-responsive">
         <table class="inv-tabla" data-tabla>
-            <thead><tr><th>Proveedor</th><th class="text-right">Último precio</th><th class="text-right">Promedio</th><th class="text-right">Diferencia</th><th>Última compra</th><th></th></tr></thead>
+            <thead><tr><th>Proveedor</th><th class="text-right">Precio actual</th><th class="text-right">Última compra</th><th class="text-right">Diferencia</th><th></th></tr></thead>
             <tbody>
             @foreach($preciosProv as $pp)
-                @php $dif = $pp['precio'] !== null && $barato ? round(($pp['precio'] - $barato) / $barato * 100) : null; @endphp
+                @php $dif = $pp['precio'] !== null && $barato && $pp['activo'] ? round(($pp['precio'] - $barato) / $barato * 100) : null; @endphp
                 <tr>
                     <td>
                         <b>{{ $pp['nombre'] }}</b>
-                        @if($pp['id_proveedor'] == $m->id_proveedor)<span class="badge-soft badge-soft-primary ml-1">principal</span>@endif
-                        @if($pp['precio'] !== null && $pp['precio'] == $barato && $conPrecio->count() > 1)<span class="badge-soft badge-soft-success ml-1">más barato</span>@endif
+                        @if($pp['id_proveedor'] == $m->id_proveedor)<span class="badge-soft badge-soft-primary ml-1"><i class="fas fa-star mr-1"></i>principal</span>@endif
+                        @if($pp['precio'] !== null && $pp['activo'] && $pp['precio'] == $barato && $conPrecio->count() > 1)<span class="badge-soft badge-soft-success ml-1">más barato</span>@endif
                         @if(!$pp['activo'])<span class="badge-soft badge-soft-secondary ml-1">inactivo</span>@endif
                     </td>
-                    <td class="text-right">{{ $pp['precio'] !== null ? 'S/ ' . number_format($pp['precio'], 2) : '—' }}<small class="text-muted">{{ $pp['precio'] !== null ? '/' . $u : '' }}</small></td>
-                    <td class="text-right text-muted">{{ $pp['promedio'] !== null ? 'S/ ' . number_format($pp['promedio'], 2) : '—' }}</td>
+                    <td class="text-right">
+                        @if($pp['precio'] !== null)
+                            <b>S/ {{ number_format($pp['precio'], 2) }}</b><small class="text-muted">/{{ $u }}</small>
+                            <small class="d-block text-muted">{{ $pp['origen'] === 'cotizacion' ? 'ofrecido el ' : 'cobrado el ' }}{{ $fechaCorta($pp['fecha']) }}</small>
+                        @else
+                            <span class="text-muted">Sin precio</span>
+                            <small class="d-block text-muted">anótalo abajo</small>
+                        @endif
+                    </td>
+                    <td class="text-right">
+                        @if($pp['ultimo_compra'] !== null)
+                            S/ {{ number_format($pp['ultimo_compra'], 2) }}
+                            <small class="d-block text-muted">{{ $fechaCorta($pp['fecha_compra']) }} · {{ $pp['veces'] }} compra{{ $pp['veces'] == 1 ? '' : 's' }}</small>
+                        @else
+                            <span class="text-muted small">Todavía no le compramos</span>
+                        @endif
+                    </td>
                     <td class="text-right">
                         @if($dif === null || $conPrecio->count() < 2)<span class="text-muted">—</span>
                         @elseif($dif <= 0)<span class="inv-mas">el mejor</span>
                         @else<span class="inv-menos">+{{ $dif }}%</span>@endif
                     </td>
-                    <td class="small text-muted">{{ $pp['fecha'] ? $pp['fecha']->format('d/m/Y') . ' · ' . $pp['veces'] . ' compra' . ($pp['veces'] == 1 ? '' : 's') : 'Todavía no le compramos' }}</td>
-                    <td class="text-right">
+                    <td class="text-right text-nowrap">
+                        @if($puedeEditarInsumo && $pp['activo'] && $pp['id_proveedor'] != $m->id_proveedor)
+                            <form action="{{ route('materia-prima.principal', $m) }}" method="POST" class="d-inline">@csrf
+                                <input type="hidden" name="id_proveedor" value="{{ $pp['id_proveedor'] }}">
+                                <button class="btn btn-sm btn-light" title="Hacer principal"><i class="fas fa-star"></i><span class="d-none d-xl-inline ml-1">Hacer principal</span></button>
+                            </form>
+                        @endif
                         @if($puedeComprarProv && $pp['activo'])
                             <a href="{{ route('compras.create', ['materia' => $m->id, 'proveedor' => $pp['id_proveedor']]) }}" class="btn btn-sm btn-light"><i class="fas fa-cart-plus mr-1"></i>Comprarle</a>
                         @endif
@@ -134,9 +201,28 @@
             </tbody>
         </table>
         </div>
-        <p class="small text-muted mt-2 mb-0">Precios sin IGV. El costo del insumo (S/ {{ number_format($m->costo_unitario, 2) }}) es el <b>promedio ponderado</b> de lo que hay en el almacén, por eso puede ser distinto al último precio.</p>
+        <p class="small text-muted mt-2 mb-0">Precios sin IGV. El <b>precio actual</b> es el más reciente que conoces: lo que te ofreció el proveedor o lo que te cobró en la última compra.
+            El costo del insumo (S/ {{ number_format($m->costo_unitario, 2) }}) es el promedio de lo que hay en el almacén, por eso puede ser distinto.</p>
     @else
-        <p class="text-muted mb-0">Todavía no hay compras de este insumo.</p>
+        <p class="text-muted mb-0">Todavía no sabes quién lo vende. Anota abajo el precio que te ofrece un proveedor.</p>
+    @endif
+
+    @if($puedeEditarInsumo && $proveedoresActivos->count())
+        <form action="{{ route('materia-prima.precio-proveedor', $m) }}" method="POST" class="mp-anotar">
+            @csrf
+            <span class="mp-anotar-t"><i class="fas fa-tag mr-1"></i>¿Te ofrecieron otro precio?</span>
+            <select name="id_proveedor" class="form-control form-control-sm" required aria-label="Proveedor">
+                <option value="">— Proveedor —</option>
+                @foreach($proveedoresActivos as $pv)<option value="{{ $pv->id }}">{{ $pv->nombre }}</option>@endforeach
+            </select>
+            <div class="input-group input-group-sm">
+                <div class="input-group-prepend"><span class="input-group-text">S/</span></div>
+                <input type="number" name="precio_ofrecido" step="0.01" min="0.01" class="form-control" placeholder="por {{ $u }}, sin IGV" required aria-label="Precio por {{ $u }}">
+            </div>
+            <button class="btn btn-sm btn-primary"><i class="fas fa-save mr-1"></i>Anotar precio</button>
+        </form>
+        @error('precio_ofrecido')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+        @error('id_proveedor')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
     @endif
 </div>
 

@@ -27,7 +27,10 @@ class ConteoFisicoController extends Controller
         // PER del último conteo, para comparar
         $ultimo = ConteoFisico::select('lote')->selectRaw('MIN(created_at) as fecha, COUNT(*) as verificados, SUM(CASE WHEN diferencia <> 0 THEN 1 ELSE 0 END) as con_diferencia')
             ->groupBy('lote')->orderByDesc('fecha')->first();
-        if ($ultimo) $ultimo->per = $ultimo->verificados ? round($ultimo->con_diferencia / $ultimo->verificados * 100, 1) : 0;
+        if ($ultimo) {
+            $ultimo->per = $ultimo->verificados ? round($ultimo->con_diferencia / $ultimo->verificados * 100, 1) : 0;
+            $ultimo->dias = (int) \Carbon\Carbon::parse($ultimo->fecha)->startOfDay()->diffInDays(today());
+        }
 
         return view('conteo-fisico.index', compact('materias', 'modo', 'hayControl', 'ultimo'));
     }
@@ -45,6 +48,7 @@ class ConteoFisicoController extends Controller
             'conteo.*.unidad'        => 'nullable|in:base,sub',
             'observacion_general'    => 'nullable|string|max:200',
             'modo'                   => 'nullable|in:control,todos',
+            'conteo.*.causa'         => 'nullable|in:' . implode(',', array_keys(ConteoFisico::CAUSAS)),
         ]);
 
         $items = collect($request->conteo)->filter(fn($item) => isset($item['stock_fisico']) && $item['stock_fisico'] !== null && $item['stock_fisico'] !== '');
@@ -74,6 +78,7 @@ class ConteoFisicoController extends Controller
                     'stock_sistema' => $stockSistema,
                     'stock_fisico'  => $stockFisico,
                     'diferencia'    => $diferencia,
+                    'causa'         => $diferencia != 0 ? ($item['causa'] ?? null) ?: null : null,
                     'observacion'   => mb_substr($observacion, 0, 255),
                 ]);
 
@@ -89,7 +94,8 @@ class ConteoFisicoController extends Controller
                         'cantidad'      => abs($diferencia),
                         'stock_antes'   => $stockSistema,
                         'stock_despues' => $stockFisico,
-                        'observacion'   => "Conteo físico #{$lote} (" . \App\Support\Cantidad::conUnidad($diferencia, $materia->unidad->abreviatura ?? '', true) . ')',
+                        'observacion'   => "Conteo físico #{$lote} (" . \App\Support\Cantidad::conUnidad($diferencia, $materia->unidad->abreviatura ?? '', true) . ')'
+                            . (!empty($item['causa']) && isset(ConteoFisico::CAUSAS[$item['causa']]) ? ' — ' . ConteoFisico::CAUSAS[$item['causa']] : ''),
                         'created_at'    => now(),
                     ]);
                     $ajustados++;
@@ -107,6 +113,26 @@ class ConteoFisicoController extends Controller
             . " PER de este conteo: {$per} %.";
 
         return redirect()->route('conteo-fisico.detalle', $lote)->with('success', $mensaje);
+    }
+
+    /**
+     * Hoja para imprimir y contar a mano en el almacén. Sin lo que dice el sistema
+     * (para contar a ciegas), salvo que se pida con ?sistema=1.
+     */
+    public function hoja(Request $request)
+    {
+        $modo = $request->input('modo') === 'todos' ? 'todos' : 'control';
+        $materias = MateriaPrima::with('unidad')->where('estado', 'activo')
+            ->when($modo === 'control', fn ($q) => $q->where('es_control', true))
+            ->orderBy('nombre')->get();
+        if ($materias->isEmpty() && $modo === 'control') {
+            $modo = 'todos';
+            $materias = MateriaPrima::with('unidad')->where('estado', 'activo')->orderBy('nombre')->get();
+        }
+        $conSistema = $request->boolean('sistema');
+        $titulo = $modo === 'control' ? 'Hoja de conteo — insumos de control' : 'Hoja de conteo — todos los insumos';
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('conteo-fisico.hoja-pdf', compact('materias', 'modo', 'conSistema', 'titulo'))
+            ->setPaper('a4')->stream('hoja-conteo-' . now()->format('Y-m-d') . '.pdf');
     }
 
     /**
@@ -162,7 +188,12 @@ class ConteoFisicoController extends Controller
             return view('conteo-fisico._lista-historial', compact('lotes'));
         }
 
-        return view('conteo-fisico.historial', compact('lotes', 'conteos', 'tendencia'));
+        // De dónde vienen los errores: causas de las diferencias de los últimos 10 conteos
+        $ultimosLotes = $tendencia->count() ? ConteoFisico::select('lote')->groupBy('lote')->orderByRaw('MIN(created_at) desc')->take(10)->pluck('lote') : collect();
+        $causas = ConteoFisico::whereIn('lote', $ultimosLotes)->where('diferencia', '!=', 0)
+            ->selectRaw("COALESCE(causa, 'sin') as c, COUNT(*) as n")->groupBy('c')->pluck('n', 'c')->sortDesc();
+
+        return view('conteo-fisico.historial', compact('lotes', 'conteos', 'tendencia', 'causas'));
     }
 
     /**

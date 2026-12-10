@@ -229,7 +229,7 @@ class ComprasTest extends TestCase
         $this->assertEquals(2.9, $precios->first()['precio']);
 
         $this->actingAs($this->admin)->get(route('materia-prima.show', $this->harina))->assertOk()
-            ->assertSee('Precios por proveedor')->assertSee('más barato')->assertSee('principal');
+            ->assertSee('Quién lo vende y a cuánto')->assertSee('más barato')->assertSee('principal')->assertSee('Hacerlo principal');
         // Nueva compra a la granja propone lo que cobra la granja
         $this->actingAs($this->admin)->get(route('compras.create', ['materia' => $this->harina->id, 'proveedor' => $this->granja->id]))->assertOk()
             ->assertSee('"precio":2.9', false);

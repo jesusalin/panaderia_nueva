@@ -842,6 +842,46 @@
                         </a>
                     </li>
 
+@if(auth()->user()->hasModulo('catalogo') || auth()->user()->hasModulo('produccion'))
+                    @php
+                        // Una sola sección para todo lo que tiene que ver con lo que se fabrica:
+                        // Productos, Producción y Recetas (pestañas dentro de la pantalla, ver
+                        // partials/tabs-productos.blade.php) y Categorías.
+                        $abierta = request()->routeIs('productos.*', 'produccion.*', 'categorias.*');
+                        // "Productos" lleva a la primera pestaña que el usuario puede ver
+                        $rutaProductos = auth()->user()->hasPermiso('catalogo.productos') ? 'productos.index'
+                            : (auth()->user()->hasPermiso('produccion.produccion') ? 'produccion.index' : 'produccion.recetas');
+                        $veProductos = auth()->user()->hasPermiso('catalogo.productos') || auth()->user()->hasModulo('produccion');
+                    @endphp
+                    <li data-menu-id="sec-productos" class="nav-section {{ $abierta ? 'open' : '' }}">
+                        <a href="#" class="nav-header-toggle">
+                            <span>Productos y producción</span>
+                            <i class="fas fa-chevron-right chevron"></i>
+                        </a>
+                        <ul class="nav-section-body" data-menu-lista="sec-productos" style="{{ $abierta ? '' : 'display:none;' }}">
+                            @if(auth()->user()->hasPermiso('catalogo.categorias'))
+                            <li class="nav-item" data-menu-id="categorias">
+                                <a href="{{ route('categorias.index') }}" class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-tags"></i><p>Categorías</p>
+                                </a>
+                            </li>
+                            @endif
+                            @if($veProductos)
+                            <li class="nav-item" data-menu-id="productos">
+                                <a href="{{ route($rutaProductos) }}" class="nav-link {{ request()->routeIs('productos.*', 'produccion.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-bread-slice"></i><p>
+                                        Productos
+                                        @if($stockBajoProductosCount > 0)
+                                            <span class="badge badge-danger right">{{ $stockBajoProductosCount }}</span>
+                                        @endif
+                                    </p>
+                                </a>
+                            </li>
+                            @endif
+                        </ul>
+                    </li>
+                    @endif
+
                     @if(auth()->user()->hasModulo('inventario'))
                     @php $abierta = request()->routeIs('materia-prima.*') || request()->routeIs('movimientos.*') || request()->routeIs('kardex.*') || request()->routeIs('conteo-fisico.*'); @endphp
                     <li data-menu-id="sec-inventario" class="nav-section {{ $abierta ? 'open' : '' }}">
@@ -896,13 +936,6 @@
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
                         <ul class="nav-section-body" data-menu-lista="sec-compras" style="{{ $abierta ? '' : 'display:none;' }}">
-                            @if(auth()->user()->hasPermiso('compras.proveedores'))
-                            <li class="nav-item" data-menu-id="proveedores">
-                                <a href="{{ route('proveedores.index') }}" class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-truck"></i><p>Proveedores</p>
-                                </a>
-                            </li>
-                            @endif
                             @if(auth()->user()->hasPermiso('compras.compras'))
                             <li class="nav-item" data-menu-id="compras">
                                 <a href="{{ route('compras.index') }}" class="nav-link {{ request()->routeIs('compras.*') || request()->routeIs('ordenes-automaticas.*') ? 'active' : '' }}">
@@ -918,43 +951,36 @@
                                 </a>
                             </li>
                             @endif
+                            @if(auth()->user()->hasPermiso('compras.proveedores'))
+                            <li class="nav-item" data-menu-id="proveedores">
+                                <a href="{{ route('proveedores.index') }}" class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-truck"></i><p>Proveedores</p>
+                                </a>
+                            </li>
+                            @endif
                         </ul>
                     </li>
                     @endif
 
-@if(auth()->user()->hasModulo('catalogo') || auth()->user()->hasModulo('produccion'))
-                    @php
-                        // Una sola sección para todo lo que tiene que ver con lo que se fabrica:
-                        // Productos, Producción y Recetas (pestañas dentro de la pantalla, ver
-                        // partials/tabs-productos.blade.php) y Categorías.
-                        $abierta = request()->routeIs('productos.*', 'produccion.*', 'categorias.*');
-                        // "Productos" lleva a la primera pestaña que el usuario puede ver
-                        $rutaProductos = auth()->user()->hasPermiso('catalogo.productos') ? 'productos.index'
-                            : (auth()->user()->hasPermiso('produccion.produccion') ? 'produccion.index' : 'produccion.recetas');
-                        $veProductos = auth()->user()->hasPermiso('catalogo.productos') || auth()->user()->hasModulo('produccion');
-                    @endphp
-                    <li data-menu-id="sec-productos" class="nav-section {{ $abierta ? 'open' : '' }}">
+@if(auth()->user()->hasModulo('ventas') || auth()->user()->hasModulo('clientes'))
+                    @php $abierta = request()->routeIs('ventas.*', 'clientes.*'); @endphp
+                    <li data-menu-id="sec-ventas" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>Productos y producción</span>
+                            <span>Ventas y clientes</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
-                        <ul class="nav-section-body" data-menu-lista="sec-productos" style="{{ $abierta ? '' : 'display:none;' }}">
-                            @if($veProductos)
-                            <li class="nav-item" data-menu-id="productos">
-                                <a href="{{ route($rutaProductos) }}" class="nav-link {{ request()->routeIs('productos.*', 'produccion.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-bread-slice"></i><p>
-                                        Productos
-                                        @if($stockBajoProductosCount > 0)
-                                            <span class="badge badge-danger right">{{ $stockBajoProductosCount }}</span>
-                                        @endif
-                                    </p>
+                        <ul class="nav-section-body" data-menu-lista="sec-ventas" style="{{ $abierta ? '' : 'display:none;' }}">
+                            @if(auth()->user()->hasModulo('ventas'))
+                            <li class="nav-item" data-menu-id="ventas">
+                                <a href="{{ route('ventas.index') }}" class="nav-link {{ request()->routeIs('ventas.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-cash-register"></i><p>Ventas</p>
                                 </a>
                             </li>
                             @endif
-                            @if(auth()->user()->hasPermiso('catalogo.categorias'))
-                            <li class="nav-item" data-menu-id="categorias">
-                                <a href="{{ route('categorias.index') }}" class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-tags"></i><p>Categorías</p>
+                            @if(auth()->user()->hasModulo('clientes'))
+                            <li class="nav-item" data-menu-id="clientes">
+                                <a href="{{ route('clientes.index') }}" class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-users"></i><p>Clientes</p>
                                 </a>
                             </li>
                             @endif
@@ -1016,32 +1042,6 @@
                             <li class="nav-item" data-menu-id="reportes-ventas">
                                 <a href="{{ route('reportes.ventas') }}" class="nav-link {{ request()->routeIs('reportes.ventas*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-chart-line"></i><p>Reporte de ventas</p>
-                                </a>
-                            </li>
-                            @endif
-                        </ul>
-                    </li>
-                    @endif
-
-@if(auth()->user()->hasModulo('ventas') || auth()->user()->hasModulo('clientes'))
-                    @php $abierta = request()->routeIs('ventas.*', 'clientes.*'); @endphp
-                    <li data-menu-id="sec-ventas" class="nav-section {{ $abierta ? 'open' : '' }}">
-                        <a href="#" class="nav-header-toggle">
-                            <span>Ventas y clientes</span>
-                            <i class="fas fa-chevron-right chevron"></i>
-                        </a>
-                        <ul class="nav-section-body" data-menu-lista="sec-ventas" style="{{ $abierta ? '' : 'display:none;' }}">
-                            @if(auth()->user()->hasModulo('ventas'))
-                            <li class="nav-item" data-menu-id="ventas">
-                                <a href="{{ route('ventas.index') }}" class="nav-link {{ request()->routeIs('ventas.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-cash-register"></i><p>Ventas</p>
-                                </a>
-                            </li>
-                            @endif
-                            @if(auth()->user()->hasModulo('clientes'))
-                            <li class="nav-item" data-menu-id="clientes">
-                                <a href="{{ route('clientes.index') }}" class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-users"></i><p>Clientes</p>
                                 </a>
                             </li>
                             @endif
@@ -1125,6 +1125,16 @@
                         });
                         var guardado = @json(\App\Models\Configuracion::obtener(\App\Http\Controllers\MenuController::CLAVE));
                         if (guardado) aplicar(guardado);
+                        // Las secciones que dejaste abiertas siguen abiertas al cambiar de página
+                        try {
+                            JSON.parse(localStorage.getItem('panaderia_menu_abiertas') || '[]').forEach(function (id) {
+                                var sec = raiz.querySelector('.nav-section[data-menu-id="' + id + '"]');
+                                if (!sec) return;
+                                sec.classList.add('open');
+                                var cuerpo = sec.querySelector('.nav-section-body');
+                                if (cuerpo) cuerpo.style.display = '';
+                            });
+                        } catch (e) {}
                         return { aplicar: aplicar, leer: leer, listas: listas };
                     })();
                 </script>
@@ -1614,6 +1624,11 @@
                 const abrir = !section.classList.contains('open');
                 section.classList.toggle('open', abrir);
                 body.style.display = abrir ? 'block' : 'none';
+                // Recordar qué secciones quedaron abiertas (para la próxima página)
+                try {
+                    const abiertas = Array.prototype.map.call(document.querySelectorAll('#menuLateral .nav-section.open'), function (x) { return x.getAttribute('data-menu-id'); });
+                    localStorage.setItem('panaderia_menu_abiertas', JSON.stringify(abiertas));
+                } catch (err) {}
             });
         });
     })();

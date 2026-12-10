@@ -329,12 +329,15 @@ class ReportesGestionController extends Controller
         ];
         $tot['margen'] = $conCosto->sum('neto') > 0 ? round($tot['ganancia'] / $conCosto->sum('neto') * 100) : null;
 
-        // Comparación con el periodo anterior del mismo largo
+        // Comparación con un periodo anterior del mismo largo y con los MISMOS días de la
+        // semana (se retrocede en semanas completas): así un periodo con más sábados y
+        // domingos no parece una subida o una caída de ventas que no hubo.
         $anterior = null;
         if ($desde) {
-            $largo = $desde->diffInSeconds($hasta);
-            $antHasta = $desde->copy()->subSecond();
-            $antDesde = $antHasta->copy()->subSeconds($largo);
+            $dias = (int) ceil(($desde->diffInSeconds($hasta) + 1) / 86400);
+            $retroceso = (int) ceil($dias / 7) * 7;
+            $antDesde = $desde->copy()->subDays($retroceso);
+            $antHasta = $hasta->copy()->subDays($retroceso);
             $antTotal = (float) Venta::where('estado', 'completada')->whereBetween('fecha_venta', [$antDesde, $antHasta])
                 ->when($idVendedor, fn ($q) => $q->where('id_usuario', $idVendedor))->sum('total');
             $anterior = ['total' => round($antTotal, 2), 'desde' => $antDesde, 'hasta' => $antHasta,

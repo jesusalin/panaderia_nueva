@@ -47,6 +47,15 @@
     .ct-b em { font-style: normal; font-size: .66rem; color: var(--m-muted-2); margin-top: .2rem; }
     body.dark-mode .ct-v { color: var(--m-text-2); }
     #cfHistorialContainer.cargando { opacity: .4; pointer-events: none; }
+    .cf-causas .cc-fila { display: grid; grid-template-columns: minmax(180px, 260px) 1fr 90px; gap: .8rem; align-items: center; padding: .3rem 0; font-size: .84rem; }
+    .cf-causas .cc-nom { color: var(--m-text); font-weight: 600; }
+    .cf-causas .cc-barra { height: 10px; border-radius: 10px; background: var(--m-surface-3); overflow: hidden; }
+    .cf-causas .cc-barra span { display: block; height: 100%; background: var(--m-danger); border-radius: 10px; }
+    .cf-causas .cc-barra span.sin { background: var(--m-muted-2); }
+    .cf-causas .cc-n { text-align: right; font-weight: 800; color: var(--m-text); }
+    .cf-causas .cc-n small { font-weight: 500; color: var(--m-muted); }
+    .cf-causas .cc-nota { margin: .5rem 0 0; font-size: .78rem; color: var(--m-muted); }
+    @media (max-width: 575px) { .cf-causas .cc-fila { grid-template-columns: 1fr 70px; } .cf-causas .cc-barra { grid-column: 1 / -1; grid-row: 2; } }
 </style>
 @endpush
 
@@ -77,6 +86,21 @@
             </div>
         @endforeach
     </div>
+</div>
+@endif
+
+@if($causas->count())
+@php $totalCausas = $causas->sum(); $nombresCausa = \App\Models\ConteoFisico::CAUSAS + ['sin' => 'Sin indicar']; @endphp
+<div class="cf-tendencia cf-causas">
+    <div class="ct-tit"><b>¿Por qué no cuadra el stock?</b><span>causas de las diferencias en los últimos conteos</span></div>
+    @foreach($causas as $c => $n)
+        <div class="cc-fila">
+            <span class="cc-nom">{{ $nombresCausa[$c] ?? $c }}</span>
+            <span class="cc-barra"><span style="width: {{ round($n / $totalCausas * 100) }}%" class="{{ $c === 'sin' ? 'sin' : '' }}"></span></span>
+            <span class="cc-n">{{ $n }} <small>({{ round($n / $totalCausas * 100) }} %)</small></span>
+        </div>
+    @endforeach
+    <p class="cc-nota">Saber la causa ayuda a bajar el PER: si casi todo es merma no registrada, hay que registrar las mermas al momento.</p>
 </div>
 @endif
 

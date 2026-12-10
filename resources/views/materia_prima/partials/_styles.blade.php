@@ -32,5 +32,15 @@
 
     .form-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid #f0f0f0; }
     body.dark-mode .form-actions { border-top-color: var(--m-border); }
+    /* Otros proveedores que lo venden */
+    .mp-vend { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed var(--m-border); }
+    .mp-vend-cab b { display: block; color: var(--m-text); font-size: .9rem; }
+    .mp-vend-cab small { display: block; color: var(--m-muted); font-size: .78rem; margin-bottom: .6rem; }
+    .mp-vend-fila { display: grid; grid-template-columns: 92px minmax(0, 1fr) 170px 36px; gap: .5rem; align-items: center; margin-bottom: .45rem; }
+    .mp-vend-tag { font-size: .7rem; font-weight: 800; border-radius: 999px; padding: .2rem .55rem; text-align: center; background: var(--m-warning-soft); color: var(--m-warning-text); white-space: nowrap; }
+    .mp-vend-tag.otro { background: var(--m-surface-2); color: var(--m-muted); }
+    .mp-vend-nombre { font-weight: 700; color: var(--m-text); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mp-vend-precio { flex-wrap: nowrap; }
+    @media (max-width: 575px) { .mp-vend-fila { grid-template-columns: 1fr 36px; } .mp-vend-tag { justify-self: start; } .mp-vend-precio { grid-column: 1; } }
 </style>
 @endpush

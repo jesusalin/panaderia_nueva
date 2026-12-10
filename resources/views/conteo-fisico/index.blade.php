@@ -74,6 +74,37 @@
         .cf-entrada { grid-column: 1 / -1; }
     }
 
+    /* Pasos y recordatorio */
+    .cf-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: .9rem; }
+    .cf-paso { display: flex; gap: .7rem; align-items: flex-start; background: var(--m-surface); border: 1px solid var(--m-border); border-radius: 14px; padding: .8rem .95rem; }
+    .cf-paso .cp-n { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; background: var(--m-brand-soft); color: var(--m-brand-text); }
+    .cf-paso b { display: block; font-size: .88rem; color: var(--m-text); }
+    .cf-paso span { display: block; font-size: .78rem; color: var(--m-muted); line-height: 1.4; }
+    .cf-paso a { font-weight: 700; }
+    @media (max-width: 767px) { .cf-pasos { grid-template-columns: 1fr; } }
+    .cf-aviso { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; border-radius: 12px; padding: .7rem 1rem; font-size: .85rem; margin-bottom: 1rem; border: 1px solid var(--m-border); background: var(--m-surface); color: var(--m-text-2); }
+    .cf-aviso > i { font-size: 1.1rem; }
+    .cf-aviso > div { flex: 1 1 220px; min-width: 0; }
+    .cf-aviso.al-dia > i { color: var(--m-success-text); }
+    .cf-aviso.toca { background: var(--m-warning-soft); border-color: color-mix(in srgb, var(--m-warning) 35%, transparent); }
+    .cf-aviso.toca > i { color: var(--m-warning-text); }
+    .cf-aviso .ca-per { margin-left: auto; font-weight: 800; }
+
+    /* Revisión de diferencias (después de contar a ciegas) */
+    .cf-revision { display: none; gap: .8rem; align-items: center; border-radius: 12px; padding: .8rem 1rem; margin-bottom: .8rem; font-size: .86rem;
+                   background: var(--m-info-soft); color: var(--m-info-text); border: 1px solid color-mix(in srgb, var(--m-info) 30%, transparent); }
+    .cf-revision.visible { display: flex; }
+    .cf-revision > i { font-size: 1.15rem; }
+    .ciego .cf-dif.mal, .ciego .cf-dif.ok { color: var(--m-muted); }
+    .cf-causa { grid-column: 1 / -1; display: none; gap: .6rem; align-items: center; flex-wrap: wrap; margin-top: -.2rem; }
+    .cf-fila.mal .cf-causa { display: flex; }
+    .ciego .cf-fila.mal .cf-causa { display: none; }
+    .cf-causa label { margin: 0; font-size: .78rem; font-weight: 700; color: var(--m-danger-text); }
+    .cf-causa select { width: auto; min-width: 260px; font-size: .8rem; }
+    .cf-causa select.falta { border-color: var(--m-warning); }
+    .cf-grande { display: block; font-size: .7rem; font-weight: 700; color: var(--m-warning-text); }
+    .ciego .cf-grande { display: none; }
+
     .cf-pie {  z-index: 5; background: var(--m-surface); border-radius: 14px; box-shadow: 0 -6px 22px rgba(0,0,0,.08); padding: .9rem 1.2rem; margin-top: 1rem;
         display: grid; grid-template-columns: auto auto auto minmax(180px, 1fr) auto; gap: 1.2rem; align-items: center; }
     body.dark-mode .cf-pie { background: var(--m-bg); }
@@ -99,8 +130,15 @@
         @if(auth()->user()->hasPermiso('inventario.materia_prima'))
             <a href="{{ route('materia-prima.index') }}" class="btn btn-light"><i class="fas fa-arrow-left mr-1"></i>Materia prima</a>
         @endif
+        <a href="{{ route('conteo-fisico.hoja', ['modo' => $modo]) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary" title="Lista para imprimir y contar a mano en el almacén"><i class="fas fa-print mr-1"></i>Hoja para contar</a>
         <a href="{{ route('conteo-fisico.historial') }}" class="btn btn-outline-secondary"><i class="fas fa-history mr-1"></i>Historial y PER</a>
     </div>
+</div>
+
+<div class="cf-pasos" aria-label="Cómo se hace">
+    <div class="cf-paso"><span class="cp-n">1</span><div><b>Cuenta en el almacén</b><span>Usa la <a href="{{ route('conteo-fisico.hoja', ['modo' => $modo]) }}" target="_blank" rel="noopener">hoja para contar</a> o el celular. Mejor sin mirar lo que dice el sistema.</span></div></div>
+    <div class="cf-paso"><span class="cp-n">2</span><div><b>Anota lo que contaste</b><span>Escribe la cantidad real de cada insumo. Deja vacío lo que no cuentes hoy.</span></div></div>
+    <div class="cf-paso"><span class="cp-n">3</span><div><b>Revisa y guarda</b><span>El sistema muestra lo que no cuadra; di por qué pasó. Corrige el stock y calcula el PER.</span></div></div>
 </div>
 
 <div class="cf-modos">
@@ -114,14 +152,19 @@
     </a>
 </div>
 
-<div class="cf-ayuda">
-    <i class="fas fa-info-circle"></i>
-    <div>
-        Escribe <b>lo que cuentas</b> en el almacén; deja vacío lo que no cuentes hoy. El PER es
-        <b>insumos con diferencia ÷ insumos contados × 100</b> (0 % = todo coincide).
-        @if($ultimo) El último conteo ({{ \Carbon\Carbon::parse($ultimo->fecha)->format('d/m H:i') }}) tuvo un PER de <b>{{ $ultimo->per }} %</b>. @endif
+@php $diasRec = \App\Models\ConteoFisico::DIAS_RECOMENDADOS; @endphp
+@if($ultimo)
+    <div class="cf-aviso {{ $ultimo->dias > $diasRec ? 'toca' : 'al-dia' }}">
+        <i class="fas {{ $ultimo->dias > $diasRec ? 'fa-bell' : 'fa-check-circle' }}"></i>
+        <div>
+            @if($ultimo->dias > $diasRec)<b>Toca hacer el conteo:</b> el último fue hace {{ $ultimo->dias }} días. Se recomienda cada {{ $diasRec }} días para que el PER muestre cómo va.
+            @else Último conteo {{ $ultimo->dias === 0 ? 'hoy' : ($ultimo->dias === 1 ? 'ayer' : 'hace ' . $ultimo->dias . ' días') }} ({{ \Carbon\Carbon::parse($ultimo->fecha)->format('d/m H:i') }}). Se recomienda contar cada {{ $diasRec }} días.@endif
+        </div>
+        <span class="ca-per" title="Insumos con diferencia ÷ insumos contados × 100. 0 % = todo coincide.">PER del último conteo: {{ $ultimo->per }} %</span>
     </div>
-</div>
+@else
+    <div class="cf-aviso toca"><i class="fas fa-bell"></i><div><b>Todavía no hay conteos.</b> El primero sirve de punto de partida para medir el PER.</div></div>
+@endif
 
 @if($materias->isEmpty())
     <div class="empty-state"><i class="fas fa-clipboard-check"></i><p>No hay insumos para contar en este modo.</p></div>
@@ -139,7 +182,7 @@
             <button type="button" id="cfLimpiar" class="cf-limpiar" title="Borrar búsqueda (Esc)" aria-label="Borrar búsqueda"><i class="fas fa-times"></i></button>
         </div>
         <label class="cf-ciego" title="Para contar sin dejarse influir por lo que dice el sistema">
-            <input type="checkbox" id="cfCiego"> Ocultar lo que dice el sistema (conteo a ciegas)
+            <input type="checkbox" id="cfCiego" {{ $modo === 'control' ? 'checked' : '' }}> Contar a ciegas (no mostrar lo que dice el sistema hasta revisar)
         </label>
     </div>
     <div class="cf-filtros">
@@ -152,7 +195,12 @@
         <span class="cf-info" id="cfInfo"></span>
     </div>
 
-    <div class="inv-lista" id="cfLista">
+    <div class="cf-revision" id="cfRevision" role="status">
+        <i class="fas fa-search"></i>
+        <div id="cfRevisionTxt"></div>
+    </div>
+
+    <div class="inv-lista {{ $modo === 'control' ? 'ciego' : '' }}" id="cfLista">
         @foreach($materias as $m)
             @php $u = $m->unidad->abreviatura ?? ''; $sub = \App\Http\Controllers\ProduccionController::subunidad($u); @endphp
             <div class="cf-fila" data-nombre="{{ mb_strtolower($m->nombre) }}" data-id="{{ $m->id }}" data-sistema="{{ $m->stock_actual }}" data-u="{{ $u }}" data-costo="{{ (float) $m->costo_unitario }}">
@@ -169,6 +217,13 @@
                     <button type="button" class="btn btn-sm btn-light btn-igual" title="Lo contado coincide con el sistema">= Coincide</button>
                 </div>
                 <div class="cf-dif vacio">—</div>
+                <div class="cf-causa">
+                    <label for="causa{{ $m->id }}"><i class="fas fa-question-circle mr-1"></i>¿Por qué no cuadra?</label>
+                    <select name="conteo[{{ $m->id }}][causa]" id="causa{{ $m->id }}" class="form-control form-control-sm cf-causa-sel">
+                        <option value="">— Elige la causa —</option>
+                        @foreach(\App\Models\ConteoFisico::CAUSAS as $k => $t)<option value="{{ $k }}" {{ old('conteo.' . $m->id . '.causa') === $k ? 'selected' : '' }}>{{ $t }}</option>@endforeach
+                    </select>
+                </div>
             </div>
         @endforeach
     </div>
@@ -203,6 +258,9 @@
     const $ = id => document.getElementById(id);
     const fmtS = n => 'S/ ' + Math.abs(n).toFixed(2);
 
+    const ciego = () => $('cfCiego').checked;
+    const GRANDE = {{ \App\Models\ConteoFisico::DIFERENCIA_GRANDE }};
+
     function calcular(fila) {
         const inp = fila.querySelector('.cf-input'), sel = fila.querySelector('.cf-unidad'), dif = fila.querySelector('.cf-dif');
         const sistema = parseFloat(fila.dataset.sistema), u = fila.dataset.u, costo = parseFloat(fila.dataset.costo);
@@ -211,27 +269,56 @@
         const f = sel && sel.value === 'sub' ? 1000 : 1;
         const d = +((parseFloat(inp.value) || 0) / f - sistema).toFixed(3);
         fila.classList.add('contado');
+        // A ciegas no se dice si coincide: se revela al revisar
+        if (ciego()) { dif.className = 'cf-dif ok'; dif.innerHTML = '<i class="fas fa-pen mr-1"></i>Anotado'; return d; }
         if (Math.abs(d) < 0.0005) { dif.className = 'cf-dif ok'; dif.innerHTML = '<i class="fas fa-check mr-1"></i>Coincide'; return 0; }
         fila.classList.add('mal');
         dif.className = 'cf-dif mal';
-        dif.innerHTML = (d > 0 ? 'Sobra ' : 'Falta ') + fmtCantU(Math.abs(d), u) + '<small>' + fmtS(d * costo) + '</small>';
+        const grande = sistema > 0 ? Math.abs(d) / sistema >= GRANDE : true;
+        dif.innerHTML = (d > 0 ? 'Sobra ' : 'Falta ') + fmtCantU(Math.abs(d), u) + '<small>' + fmtS(d * costo) + '</small>'
+            + (grande ? '<span class="cf-grande"><i class="fas fa-redo mr-1"></i>Diferencia grande: vuelve a contarlo</span>' : '');
         return d;
     }
 
     function resumen() {
-        let contados = 0, conDif = 0;
-        filas.forEach(fila => { const d = calcular(fila); if (d !== null) { contados++; if (d !== 0) conDif++; } });
+        let contados = 0, conDif = 0, sinCausa = 0;
+        filas.forEach(fila => {
+            const d = calcular(fila);
+            const cs = fila.querySelector('.cf-causa-sel');
+            if (d !== null) { contados++; if (d !== 0 && Math.abs(d) >= 0.0005) { conDif++; if (cs && !cs.value) sinCausa++; } }
+            if (cs) cs.classList.toggle('falta', fila.classList.contains('mal') && !cs.value);
+        });
         const per = contados ? Math.round(conDif / contados * 1000) / 10 : null;
+        const aCiegas = ciego();
         $('pContados').textContent = contados;
         $('pBarra').style.width = (contados / filas.length * 100) + '%';
-        $('pDif').textContent = conDif;
-        $('pDif').className = conDif ? 'mal' : (contados ? 'ok' : '');
-        $('pPer').textContent = per === null ? '—' : per + ' %';
-        $('pPer').className = per === null ? '' : (per === 0 ? 'ok' : 'mal');
+        $('pDif').textContent = aCiegas ? '?' : conDif;
+        $('pDif').className = aCiegas ? '' : (conDif ? 'mal' : (contados ? 'ok' : ''));
+        $('pPer').textContent = aCiegas ? (contados ? 'al revisar' : '—') : (per === null ? '—' : per + ' %');
+        $('pPer').className = aCiegas || per === null ? '' : (per === 0 ? 'ok' : 'mal');
         $('btnGuardar').disabled = contados === 0;
+        $('btnGuardar').innerHTML = aCiegas ? '<i class="fas fa-search mr-1"></i>Revisar diferencias' : '<i class="fas fa-save mr-1"></i>Guardar conteo';
         form.dataset.confirm = contados === 0 ? '' :
-            `Contaste ${contados} insumo(s): ${conDif ? conDif + ' no coinciden y se corregirá su stock' : 'todos coinciden con el sistema'}. PER de este conteo: ${per} %.`;
+            `Contaste ${contados} insumo(s): ${conDif ? conDif + ' no coinciden y se corregirá su stock' : 'todos coinciden con el sistema'}. PER de este conteo: ${per} %.`
+            + (sinCausa ? ` Falta indicar la causa de ${sinCausa} diferencia(s): quedará como "sin causa".` : '');
     }
+
+    // Contar a ciegas: el botón primero revela lo que no cuadra; luego se guarda
+    $('btnGuardar').addEventListener('click', e => {
+        if (!ciego()) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        $('cfCiego').checked = false;
+        $('cfLista').classList.remove('ciego');
+        resumen();
+        const n = filas.filter(f => f.classList.contains('mal')).length;
+        $('cfRevisionTxt').innerHTML = n
+            ? '<b>' + n + ' insumo' + (n === 1 ? '' : 's') + ' no cuadra' + (n === 1 ? '' : 'n') + '.</b> Revísalos: si la diferencia es grande, vuelve a contarlo. Elige la causa de cada uno y pulsa <b>Guardar conteo</b>.'
+            : '<b>Todo lo que contaste coincide con el sistema.</b> Pulsa <b>Guardar conteo</b> para registrarlo.';
+        $('cfRevision').classList.add('visible');
+        const chip = document.querySelector('.cf-filtros [data-f="' + (n ? 'dif' : 'contados') + '"]');
+        if (chip) chip.click();
+        $('cfRevision').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, true);
 
     filas.forEach(fila => {
         fila.querySelector('.cf-input').addEventListener('input', resumen);
@@ -416,7 +503,8 @@
     form.addEventListener('input', e => { if (e.target.classList.contains('cf-input')) filtrar(true); });
     form.addEventListener('click', e => { if (e.target.closest('.btn-igual')) setTimeout(() => filtrar(true), 0); });
 
-    $('cfCiego').addEventListener('change', function () { $('cfLista').classList.toggle('ciego', this.checked); });
+    $('cfCiego').addEventListener('change', function () { $('cfLista').classList.toggle('ciego', this.checked); resumen(); filtrar(true); });
+    form.addEventListener('change', e => { if (e.target.classList.contains('cf-causa-sel')) resumen(); });
 
     resumen();
     filtrar();

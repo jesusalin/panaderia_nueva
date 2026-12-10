@@ -80,7 +80,7 @@ class OrdenesAutomaticasController extends Controller
                 ->sortBy(fn ($g, $id) => $id ? $g->first()->proveedor->nombre : "\u{10FFFF}");
             // Para elegir a quién pedir cada insumo: lo que cobra cada proveedor y la lista de activos
             $precios = MateriaPrima::preciosPorProveedor($pendientes->pluck('id_materia'));
-            $proveedores = Proveedor::where('estado', 'activo')->orderBy('nombre')->get(['id', 'nombre', 'telefono']);
+            $proveedores = Proveedor::where('estado', 'activo')->orderBy('nombre')->get(['id', 'nombre', 'ruc', 'telefono', 'contacto']);
             return view('ordenes-automaticas.index', compact('conteos', 'estado', 'nuevas', 'grupos', 'consumo', 'precios', 'proveedores'));
         }
 

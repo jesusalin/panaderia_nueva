@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\CompraDetalle;
+use App\Models\InsumoProveedor;
 use App\Models\MateriaPrima;
 use App\Models\RecetaDetalle;
 use App\Models\UnidadMedida;
@@ -94,13 +95,12 @@ class MateriaPrimaController extends Controller
         $ultimoConteo = $m->conteosFisicos()->latest('id')->first();
 
         // Cuánto cobra cada proveedor por este insumo (del más barato al más caro)
-        $preciosProv = MateriaPrima::preciosPorProveedor([$m->id])[$m->id] ?? collect();
-        if ($m->id_proveedor && !$preciosProv->contains('id_proveedor', $m->id_proveedor) && $m->proveedor) {
-            $preciosProv->push(['id_proveedor' => $m->id_proveedor, 'nombre' => $m->proveedor->nombre, 'activo' => $m->proveedor->estado === 'activo',
-                'precio' => null, 'fecha' => null, 'veces' => 0, 'promedio' => null]);
-        }
+        // Quién lo vende y a cuánto (del más barato al más caro), y si conviene cambiar de principal
+        $preciosProv = MateriaPrima::preciosPorProveedor([$m->id], true)[$m->id] ?? collect();
+        $sugerencia = $m->sugerenciaProveedor($preciosProv);
+        $proveedoresActivos = Proveedor::where('estado', 'activo')->orderBy('nombre')->get(['id', 'nombre']);
 
-        return view('materia_prima.show', compact('m', 'porDia', 'dias', 'consumoDias', 'recetas', 'compras', 'movimientos', 'ultimoConteo', 'preciosProv'));
+        return view('materia_prima.show', compact('m', 'porDia', 'dias', 'consumoDias', 'recetas', 'compras', 'movimientos', 'ultimoConteo', 'preciosProv', 'sugerencia', 'proveedoresActivos'));
     }
 
     public function create() {
@@ -114,8 +114,12 @@ class MateriaPrimaController extends Controller
         $datos = $request->validate($this->reglas() + ['stock_actual' => 'required|numeric|min:0'], $this->mensajes());
         $datos['es_control'] = $request->boolean('es_control');
 
-        DB::transaction(function () use ($datos) {
+        $vendedores = $this->vendedoresDe($request);
+        unset($datos['vendedores'], $datos['precio_principal']);
+
+        DB::transaction(function () use ($datos, $vendedores) {
             $m = MateriaPrima::create($datos);
+            $this->guardarVendedores($m, $vendedores);
             // El stock con el que nace el insumo queda registrado como movimiento
             if ($m->stock_actual > 0) {
                 MovimientoInventario::create([
@@ -151,8 +155,78 @@ class MateriaPrimaController extends Controller
         if (abs((float) $datos['costo_unitario'] - round((float) $materiaPrima->costo_unitario, 2)) < 0.005) {
             unset($datos['costo_unitario']);
         }
-        $materiaPrima->update($datos);
+        $vendedores = $this->vendedoresDe($request);
+        unset($datos['vendedores'], $datos['precio_principal']);
+        DB::transaction(function () use ($materiaPrima, $datos, $vendedores) {
+            $materiaPrima->update($datos);
+            $this->guardarVendedores($materiaPrima, $vendedores);
+        });
         return redirect()->to(\App\Support\Volver::url(route('materia-prima.index')))->with('success', "Insumo \"{$materiaPrima->nombre}\" actualizado.");
+    }
+
+    /** Proveedores que lo venden según el formulario: id_proveedor => precio ofrecido (o null). Incluye al principal. */
+    private function vendedoresDe(Request $request): array
+    {
+        $lista = [];
+        foreach ((array) $request->input('vendedores', []) as $v) {
+            $id = (int) ($v['id_proveedor'] ?? 0);
+            if ($id) $lista[$id] = ($v['precio_ofrecido'] ?? '') !== '' && $v['precio_ofrecido'] !== null ? round((float) $v['precio_ofrecido'], 2) : null;
+        }
+        if ($request->filled('id_proveedor')) {
+            $lista[(int) $request->id_proveedor] = $request->filled('precio_principal') ? round((float) $request->precio_principal, 2) : null;
+        }
+        return $lista;
+    }
+
+    /**
+     * Deja la lista de "quién lo vende" igual al formulario. Si cambia el precio ofrecido se anota la fecha de hoy.
+     * Los que se quitan de la lista pero ya nos vendieron siguen apareciendo por su historial de compras.
+     */
+    private function guardarVendedores(MateriaPrima $m, array $lista): void
+    {
+        $m->vendedores()->whereNotIn('id_proveedor', array_keys($lista) ?: [0])->delete();
+        foreach ($lista as $idProv => $precio) {
+            $fila = InsumoProveedor::firstOrNew(['id_materia' => $m->id, 'id_proveedor' => $idProv]);
+            $antes = $fila->precio_ofrecido !== null ? round((float) $fila->precio_ofrecido, 2) : null;
+            if ($antes !== $precio) {
+                $fila->precio_ofrecido = $precio;
+                $fila->fecha_precio = $precio !== null ? today() : null;
+            }
+            $fila->save();
+        }
+    }
+
+    /** Hace principal a otro proveedor (por ejemplo, porque lo vende más barato). */
+    public function hacerPrincipal(Request $request, MateriaPrima $materiaPrima)
+    {
+        $request->validate(['id_proveedor' => ['required', \Illuminate\Validation\Rule::exists('proveedores', 'id')->where('estado', 'activo')]],
+            ['id_proveedor.exists' => 'Ese proveedor no está activo.']);
+        $antes = $materiaPrima->proveedor?->nombre;
+        $materiaPrima->update(['id_proveedor' => (int) $request->id_proveedor]);
+        $nuevo = $materiaPrima->fresh('proveedor')->proveedor->nombre;
+        return back()->with('success', "Ahora {$nuevo} es el proveedor principal de {$materiaPrima->nombre}" . ($antes ? " (antes: {$antes})." : '.')
+            . ' Las próximas órdenes automáticas se le pedirán a él.');
+    }
+
+    /** Anota (o corrige) el precio que ofrece un proveedor por este insumo, desde el detalle del insumo. */
+    public function anotarPrecio(Request $request, MateriaPrima $materiaPrima)
+    {
+        $request->validate([
+            'id_proveedor'    => ['required', \Illuminate\Validation\Rule::exists('proveedores', 'id')->where('estado', 'activo')],
+            'precio_ofrecido' => 'required|numeric|min:0.01|max:999999',
+        ], [
+            'id_proveedor.required'    => 'Elige el proveedor.',
+            'id_proveedor.exists'      => 'Ese proveedor no está activo.',
+            'precio_ofrecido.required' => 'Escribe el precio que te ofrece.',
+            'precio_ofrecido.min'      => 'El precio debe ser mayor que 0.',
+        ]);
+        InsumoProveedor::updateOrCreate(
+            ['id_materia' => $materiaPrima->id, 'id_proveedor' => (int) $request->id_proveedor],
+            ['precio_ofrecido' => round((float) $request->precio_ofrecido, 2), 'fecha_precio' => today()]
+        );
+        $prov = Proveedor::find($request->id_proveedor);
+        return redirect()->to(route('materia-prima.show', $materiaPrima) . '#precios')
+            ->with('success', "Anotado: {$prov->nombre} ofrece {$materiaPrima->nombre} a S/ " . number_format((float) $request->precio_ofrecido, 2) . '.');
     }
 
     private function reglas(?int $ignorar = null): array {
@@ -164,6 +238,10 @@ class MateriaPrimaController extends Controller
             'cantidad_reposicion' => 'nullable|numeric|min:0',
             'costo_unitario'      => 'required|numeric|min:0',
             'estado'              => 'required|in:activo,inactivo',
+            'precio_principal'    => 'nullable|numeric|min:0|max:999999',
+            'vendedores'          => 'nullable|array|max:20',
+            'vendedores.*.id_proveedor'    => 'nullable|distinct|exists:proveedores,id',
+            'vendedores.*.precio_ofrecido' => 'nullable|numeric|min:0|max:999999',
         ];
     }
 
@@ -172,6 +250,7 @@ class MateriaPrimaController extends Controller
             'nombre.unique'          => 'Ya existe un insumo con ese nombre.',
             'costo_unitario.required'=> 'Escribe cuánto cuesta.',
             'stock_minimo.required'  => 'Escribe el stock mínimo (puede ser 0).',
+            'vendedores.*.id_proveedor.distinct' => 'Un proveedor está repetido en la lista de los que lo venden.',
         ];
     }
 

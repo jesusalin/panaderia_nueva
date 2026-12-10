@@ -71,7 +71,7 @@
         <small>Vendido (IGV incluido, sin anuladas)</small>
         <h3>S/ {{ number_format($tot['total'], 2) }}</h3>
         @if($anterior && $anterior['variacion'] !== null)
-            <small style="text-transform:none;letter-spacing:0;opacity:.85"><i class="fas fa-arrow-{{ $anterior['variacion'] >= 0 ? 'up' : 'down' }} mr-1"></i>{{ abs($anterior['variacion']) }}% {{ $anterior['variacion'] >= 0 ? 'más' : 'menos' }} que el periodo anterior (S/ {{ number_format($anterior['total'], 2) }})</small>
+            <small style="text-transform:none;letter-spacing:0;opacity:.85"><i class="fas fa-arrow-{{ $anterior['variacion'] >= 0 ? 'up' : 'down' }} mr-1"></i>{{ abs($anterior['variacion']) }}% {{ $anterior['variacion'] >= 0 ? 'más' : 'menos' }} que del {{ $anterior['desde']->format('d/m') }} al {{ $anterior['hasta']->format('d/m') }} (S/ {{ number_format($anterior['total'], 2) }})</small>
         @endif
     </div>
     <div class="ih-datos">

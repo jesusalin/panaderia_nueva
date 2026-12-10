@@ -91,6 +91,8 @@ Route::middleware(['auth'])->group(function () {
     // ── Módulo: Inventario ───────────────────────────────────────
     Route::middleware(['modulo:inventario.materia_prima'])->group(function () {
         Route::resource('materia-prima', MateriaPrimaController::class);
+        Route::post('materia-prima/{materiaPrima}/principal', [MateriaPrimaController::class, 'hacerPrincipal'])->name('materia-prima.principal');
+        Route::post('materia-prima/{materiaPrima}/precio-proveedor', [MateriaPrimaController::class, 'anotarPrecio'])->name('materia-prima.precio-proveedor');
         Route::put('materia-prima/{materiaPrima}/toggle-estado', [MateriaPrimaController::class, 'toggleEstado'])->name('materia-prima.toggle-estado');
         Route::get('materia-prima/{materiaPrima}/ajuste',  [MateriaPrimaController::class, 'ajusteForm'])->name('materia-prima.ajuste');
         Route::post('materia-prima/{materiaPrima}/ajuste', [MateriaPrimaController::class, 'ajusteStore'])->name('materia-prima.ajuste.store');
@@ -103,6 +105,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('conteo-fisico',            [ConteoFisicoController::class, 'index'])->name('conteo-fisico.index');
         Route::post('conteo-fisico',           [ConteoFisicoController::class, 'store'])->name('conteo-fisico.store');
         Route::get('conteo-fisico/historial',  [ConteoFisicoController::class, 'historial'])->name('conteo-fisico.historial');
+        Route::get('conteo-fisico/hoja',       [ConteoFisicoController::class, 'hoja'])->name('conteo-fisico.hoja');
         Route::get('conteo-fisico/{lote}',     [ConteoFisicoController::class, 'detalleLote'])->name('conteo-fisico.detalle');
     });
 

@@ -203,6 +203,8 @@
     let idx = 0;
 
     const prov = () => $('inProveedor').value;
+    // ¿Este proveedor lo vende (aunque no sea el principal)?
+    const lovende = (x, p) => !!p && Array.isArray(x.vende) && x.vende.includes(+p);
     // Precio que se propone: el último que cobró este proveedor; si nunca le compramos, el costo promedio
     const precioDe = x => (x.pp && x.pp[prov()] !== undefined) ? x.pp[prov()] : x.costo;
     const filas = () => [...document.querySelectorAll('.nc-item')];
@@ -327,13 +329,13 @@
         const palabras = norm(buscar.value).split(/\s+/).filter(Boolean), p = prov();
         vis = insumos.filter(x => palabras.every(w => norm(x.n).includes(w)))
             // primero los del proveedor elegido, y entre ellos los de stock bajo
-            .sort((a, b) => (String(b.prov) === p) - (String(a.prov) === p) || b.bajo - a.bajo || a.n.localeCompare(b.n));
+            .sort((a, b) => (String(b.prov) === p) - (String(a.prov) === p) || lovende(b, p) - lovende(a, p) || b.bajo - a.bajo || a.n.localeCompare(b.n));
         activo = -1;
         let h = '<div class="sug-cab"><span>' + (palabras.length ? 'Coincidencias' : (p ? 'Primero los de este proveedor' : 'Todos los insumos')) + '</span><span>' + vis.length + ' de ' + insumos.length + '</span></div>';
         if (!vis.length) h += '<div class="sug-vacio"><i class="fas fa-search mr-1"></i>Nada coincide con "' + esc(buscar.value) + '"</div>';
         else h += '<div class="sug-items">' + vis.slice(0, 80).map((x, i) => '<div class="sug-item" role="option" data-i="' + i + '"><span class="si-ic"><i class="fas fa-wheat-awn"></i></span><span><span class="si-t d-block">'
-            + marcarHtml(x.n, palabras) + (x.bajo ? '<span class="nc-tag bajo">stock bajo</span>' : '') + (p && String(x.prov) === p ? '<span class="nc-tag suyo">de este proveedor</span>' : '') + (enLista(x.id) ? '<span class="nc-tag ya">ya agregado</span>' : '')
-            + '</span><span class="si-s">Hay ' + esc(fmtCantU(x.stock, x.u)) + ' · S/ ' + precioDe(x).toFixed(2) + ' por ' + esc(x.u) + (x.pp && x.pp[p] !== undefined ? ' (lo que cobra este proveedor)' : '') + '</span></span></div>').join('') + '</div>'
+            + marcarHtml(x.n, palabras) + (x.bajo ? '<span class="nc-tag bajo">stock bajo</span>' : '') + (p && String(x.prov) === p ? '<span class="nc-tag suyo">de este proveedor</span>' : (p && lovende(x, p) ? '<span class="nc-tag suyo">también lo vende</span>' : '')) + (enLista(x.id) ? '<span class="nc-tag ya">ya agregado</span>' : '')
+            + '</span><span class="si-s">Hay ' + esc(fmtCantU(x.stock, x.u)) + ' · S/ ' + precioDe(x).toFixed(2) + ' por ' + esc(x.u) + (x.pp && x.pp[p] !== undefined ? ' (precio de este proveedor)' : '') + '</span></span></div>').join('') + '</div>'
             + '<div class="sug-pie">↑ ↓ para moverte · Enter para agregar · Esc para cerrar</div>';
         sug.innerHTML = h; sug.classList.add('abierta'); buscar.setAttribute('aria-expanded', 'true');
     }

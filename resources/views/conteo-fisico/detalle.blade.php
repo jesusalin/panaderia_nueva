@@ -59,6 +59,7 @@
                 <div class="lr-subtitle">
                     @if($it->diferencia == 0) Coincide con el sistema
                     @else {{ $it->diferencia < 0 ? 'Faltó' : 'Sobró' }} · S/ {{ number_format(abs($it->diferencia) * ($it->materia->costo_unitario ?? 0), 2) }} · exactitud {{ $it->exactitud }}%
+                        <span class="d-block"><i class="fas fa-question-circle mr-1"></i>Causa: <b>{{ $it->causa_texto ?? 'sin indicar' }}</b></span>
                     @endif
                 </div>
             </div>

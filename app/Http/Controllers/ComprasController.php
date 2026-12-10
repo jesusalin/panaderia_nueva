@@ -92,7 +92,7 @@ class ComprasController extends Controller
     public function create(Request $request)
     {
         $proveedores = Proveedor::where('estado', 'activo')->withCount('insumos')->orderBy('nombre')->get();
-        $materias    = MateriaPrima::where('estado', 'activo')->with('unidad')->orderBy('nombre')->get();
+        $materias    = MateriaPrima::where('estado', 'activo')->with(['unidad', 'vendedores:id,id_materia,id_proveedor'])->orderBy('nombre')->get();
 
         // Último precio de cada proveedor por insumo: al elegir proveedor se propone su precio
         $precios = MateriaPrima::preciosPorProveedor($materias->pluck('id'));
@@ -108,6 +108,7 @@ class ComprasController extends Controller
             'min'   => (float) $m->stock_minimo,
             'costo' => (float) $m->costo_unitario,
             'prov'  => $m->id_proveedor,
+            'vende' => $m->vendedores->pluck('id_proveedor')->map(fn ($i) => (int) $i)->values(),   // otros proveedores que lo venden
             'repo'  => (float) ($m->cantidad_reposicion ?: max($m->stock_minimo * 2 - $m->stock_actual, 0)),
             'bajo'  => $m->tieneStockBajo(),
         ])->values();

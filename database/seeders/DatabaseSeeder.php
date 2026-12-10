@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
  * Datos de ejemplo de la Panadería Muruwasi (Chorrillos).
  *
  * En vez de escribir stocks y movimientos "a mano" (que nunca cuadraban), este
- * seeder SIMULA las últimas 2 semanas de operación, día por día y en orden:
+ * seeder SIMULA los últimos 30 días de operación, día por día y en orden:
  *
  *   04:30  producción del día (descuenta insumos según la receta, sube productos)
  *   21:20  cierre diario del inventario (lo registra el almacenero)
@@ -19,15 +19,17 @@ use Illuminate\Support\Facades\Hash;
  *   11:00  llega el pedido: la compra se recibe y entra al stock
  *   06:45  pedidos fijos de clientes (bodega, colegio, restaurante) y ventas del mostrador
  *   17:00  mermas ocasionales (huevos rotos, leche vencida…)
- *   19:30  conteo físico de los 10 insumos de control (dos veces) con su ajuste
+ *   19:30  conteo físico semanal de los 10 insumos de control con su ajuste
+ *          (el PER baja semana a semana: 40 % → 30 % → 20 % → 10 %)
  *   21:00  revisión de stock bajo: orden automática para cada insumo en su mínimo
  *
  * Quedan listos para la demostración: órdenes pendientes (con y sin proveedor),
  * una orden descartada, una compra registrada que aún no llega, una que llegó
  * incompleta (con su nota) y otra anulada, compras del mismo insumo a distintos
  * proveedores (precios por proveedor), mermas de insumos y de productos, una
- * venta anulada, insumos y un producto bajo su mínimo, dos conteos físicos con
- * diferencias y el cierre diario de cada noche con su tiempo (indicador TCI).
+ * venta anulada, insumos y un producto bajo su mínimo, cinco conteos físicos con
+ * la causa de cada diferencia, un día con mermas fuertes (corte de luz), más ventas
+ * los fines de semana y el cierre diario de cada noche con su tiempo (indicador TCI).
  *
  * Personal: Elena (admin), Pedro (almacenero, el usuario de la tesis), Carlos
  * (ayudante de almacén), Luis (panadero), María y Karen (ventas) y Jorge (caja,
@@ -46,7 +48,7 @@ use Illuminate\Support\Facades\Hash;
 class DatabaseSeeder extends Seeder
 {
     /** Días simulados (el último es hoy). */
-    private const DIAS = 14;
+    private const DIAS = 30;
 
     /** Los 10 insumos fijos del conteo físico (sección 5 de la ficha / PER). */
     private const INSUMOS_CONTEO = [
@@ -88,6 +90,7 @@ class DatabaseSeeder extends Seeder
         $this->rolesUnidadesUsuarios();
         $this->catalogo();
         $this->simular();
+        $this->proveedoresPorInsumo();
         $this->guardarSaldos();
         $this->cierresDiarios();
         $this->sesionesYAccesos();
@@ -281,8 +284,8 @@ class DatabaseSeeder extends Seeder
         $productos = [
             'frances'   => ['panes',      'Pan francés',          'Pan crocante de masa simple',               0.20,  40, 480, 330],
             'ciabatta'  => ['panes',      'Pan ciabatta',         'Pan rústico con aceite de oliva',           0.40,  10,  90,  65],
-            'yema'      => ['panes',      'Pan de yema',          'Pan dulce y suave con yema de huevo',       0.30,  10, 100,  55],
-            'chancay'   => ['panes',      'Pan chancay',          'Pan dulce con anís, típico de Chancay',     0.40,   4,  20,  10],
+            'yema'      => ['panes',      'Pan de yema',          'Pan dulce y suave con yema de huevo',       0.40,  10, 100,  55],
+            'chancay'   => ['panes',      'Pan chancay',          'Pan dulce con anís, típico de Chancay',     0.50,   4,  20,  10],
             'integral'  => ['panes',      'Pan integral',         'Pan de harina integral con ajonjolí',       0.40,   3,  15,   8],
             'molde'     => ['panes',      'Pan de molde',         'Pan de molde blanco (500 g)',               8.50,   3,   8,   3],
             'torta_choc'=> ['pasteleria', 'Torta de chocolate',   'Torta húmeda con cobertura de chocolate',  55.00,   1,   3,   1],
@@ -298,7 +301,7 @@ class DatabaseSeeder extends Seeder
         $this->recetas = [
             'frances'    => [100, ['harina' => 3.000, 'sal' => 0.060, 'levadura' => 0.030, 'mejorador' => 0.030, 'manteca' => 0.060, 'azucar' => 0.030]],
             'ciabatta'   => [50,  ['harina' => 2.500, 'sal' => 0.050, 'levadura' => 0.025, 'aceite' => 0.100]],
-            'yema'       => [60,  ['harina' => 2.000, 'azucar' => 0.300, 'huevos' => 6, 'mantequilla' => 0.200, 'levadura' => 0.030, 'leche' => 0.300, 'sal' => 0.030]],
+            'yema'       => [60,  ['harina' => 2.000, 'azucar' => 0.300, 'huevos' => 6, 'margarina' => 0.200, 'levadura' => 0.030, 'leche' => 0.300, 'sal' => 0.030]],
             'chancay'    => [50,  ['harina' => 2.000, 'azucar' => 0.400, 'manteca' => 0.250, 'huevos' => 4, 'anis' => 0.020, 'levadura' => 0.030, 'sal' => 0.020]],
             'integral'   => [50,  ['harina_int' => 1.500, 'harina' => 0.500, 'levadura' => 0.025, 'sal' => 0.030, 'ajonjoli' => 0.050, 'azucar_rub' => 0.080, 'aceite' => 0.050]],
             'molde'      => [10,  ['harina' => 5.000, 'azucar' => 0.250, 'sal' => 0.100, 'levadura' => 0.080, 'margarina' => 0.300, 'leche' => 0.500, 'mejorador' => 0.040]],
@@ -405,6 +408,7 @@ class DatabaseSeeder extends Seeder
         for ($d = 0; $d < self::DIAS; $d++) {
             $dia = $this->ahora->copy()->startOfDay()->subDays(self::DIAS - 1 - $d);
             $h = fn (int $hh, int $mm = 0) => $dia->copy()->setTime($hh, $mm);
+            $hace = self::DIAS - 1 - $d;   // 0 = hoy, 1 = ayer…
 
             // Todos los eventos del día se ordenan por hora y se ejecutan en ese orden,
             // así el kardex muestra cada movimiento a la hora en que de verdad ocurrió.
@@ -418,48 +422,70 @@ class DatabaseSeeder extends Seeder
             foreach ($this->planVentas($dia) as $venta) {
                 $eventos[] = [$venta[0], fn () => $this->registrarVenta(...$venta)];
             }
-            if ($d === 3 || $d === self::DIAS - 2) {
+            // Compra semanal de harina y azúcar con factura (la de ayer todavía no llega)
+            if (in_array($hace, [24, 17, 10, 1], true)) {
                 $eventos[] = [$h(15, 0), fn () => $this->compraManual($dia, $d)];
                 $eventos[] = [$h(16, 30), fn () => $this->recibirPendientes($h(16, 30))];
             }
-            if ($d === self::DIAS - 8) {
-                // Conteo físico de los 10 insumos fijos: 2 no coinciden
-                $eventos[] = [$h(19, 30), fn () => $this->conteoFisico($h(19, 30), ['huevos' => -4, 'azucar' => -0.3])];
+            // Conteo físico semanal de los 10 insumos de control, con la causa de cada diferencia.
+            // El PER baja semana a semana (40 % → 30 % → 20 % → 10 % → 10 %): el almacén se ordena con el sistema.
+            $conteos = [
+                26 => [['huevos' => -10, 'azucar' => -0.6, 'leche' => -1.5, 'manteca' => 0.4], ['huevos' => 'merma', 'azucar' => 'produccion', 'leche' => 'merma', 'manteca' => 'conteo']],
+                19 => [['huevos' => -6, 'harina' => -1.2, 'levadura' => -0.05], ['huevos' => 'merma', 'harina' => 'produccion', 'levadura' => 'otro']],
+                12 => [['margarina' => -0.3, 'sal' => 0.2], ['margarina' => 'compra', 'sal' => 'conteo']],
+                5  => [['huevos' => -4], ['huevos' => 'merma']],
+            ];
+            if (isset($conteos[$hace])) {
+                [$dif, $causa] = $conteos[$hace];
+                $eventos[] = [$h(19, 30), fn () => $this->conteoFisico($h(19, 30), $dif, $causa)];
             }
-            if ($d === self::DIAS - 2) {
-                // Segundo conteo (ayer): solo 1 no coincide
-                $eventos[] = [$h(19, 30), fn () => $this->conteoFisico($h(19, 30), ['harina' => -0.8])];
+            if ($hace === 1) {
+                // Último conteo (ayer): solo 1 no coincide
+                $eventos[] = [$h(19, 30), fn () => $this->conteoFisico($h(19, 30), ['harina' => -0.8], ['harina' => 'merma'])];
                 // Ayer se malogró mantequilla y se rompió un frasco de esencia: ambos quedan en
                 // su mínimo y sus órdenes quedan pendientes (con proveedor / sin proveedor)
                 $eventos[] = [$h(20, 40), fn () => $this->mermaEspecial($h(20, 40), 'mantequilla', 'En mal estado (humedad, plagas, frío) — se cortó la cadena de frío')];
                 $eventos[] = [$h(20, 45), fn () => $this->mermaEspecial($h(20, 45), 'esencia', 'Se rompió o derramó — frasco de esencia de vainilla roto')];
             }
 
-            // Compras a otros proveedores (para comparar precios por proveedor en la ficha del insumo)
-            if ($d === 5) {
-                $this->compraYLlegada($eventos, $h(15, 30), 'mercado', [['huevos', 180, round($this->precioMp['huevos'] * 1.12, 2)]],
-                    'La granja no tenía huevos: se compró en el mercado', $h(16, 40));
-            }
-            if ($d === 9) {
-                $this->compraYLlegada($eventos, $h(10, 0), 'insumos', [['harina', 50, round($this->precioMp['harina'] * 1.05, 2)]],
-                    'Saco de harina de otro proveedor (prueba de precio)', $h(12, 15));
+            // Compras a otros proveedores (historial real para comparar precios en la ficha del insumo)
+            $otras = [
+                22 => ['mercado', [['margarina', 5, 8.40]], 'Margarina en el mercado: más barata que la de siempre', [10, 0], [11, 30]],
+                20 => ['mercado', [['leche', 20, 3.95]], 'Leche fresca del mercado (Lácteos Andinos no repartió)', [9, 30], [10, 40]],
+                17 => ['insumos', [['azucar', 25, 3.80]], 'Azúcar de Insumos Lima: el molino no tenía stock', [10, 0], [12, 0]],
+                15 => ['molino', [['levadura', 0.5, 23.80]], 'Levadura del molino (más cara, era urgente)', [8, 45], [10, 15]],
+                8  => ['mercado', [['huevos', 180, round($this->precioMp['huevos'] * 1.12, 2)]], 'La granja no tenía huevos: se compró en el mercado', [15, 30], [16, 40]],
+                4  => ['insumos', [['harina', 50, round($this->precioMp['harina'] * 1.05, 2)]], 'Saco de harina de otro proveedor (prueba de precio)', [10, 0], [12, 15]],
+            ];
+            if (isset($otras[$hace])) {
+                [$prov, $items, $obs, $hc, $hl] = $otras[$hace];
+                $this->compraYLlegada($eventos, $h(...$hc), $prov, $items, $obs, $h(...$hl));
             }
             // Recepción parcial: llegó menos de lo pedido, con su nota
-            if ($d === 7) {
+            if ($hace === 6) {
                 $this->compraYLlegada($eventos, $h(8, 30), 'lacteos', [['leche', 30, $this->precioMp['leche']], ['crema', 2, $this->precioMp['crema']]],
                     'Pedido semanal de lácteos', $h(11, 30), [24, 2], 'Llegaron 24 L de leche de 30: el proveedor trae el resto la próxima semana');
             }
             // Compra que nunca llegó y se anuló
-            if ($d === 10) {
+            if ($hace === 3) {
                 $eventos[] = [$h(9, 0), function () use ($h) { $this->compraAnular = $this->compraA($h(9, 0), 'granja', [['pollo', 6, $this->precioMp['pollo']]], 'Pollo para empanadas', null); }];
             }
-            if ($d === 11 && $this->compraAnular) {
+            if ($hace === 2 && $this->compraAnular) {
                 $eventos[] = [$h(9, 10), fn () => $this->anularCompra($this->compraAnular, $h(9, 10), 'La granja no tenía pollo: se compró en el mercado')];
             }
             // Mermas de productos terminados
-            if ($d === 4)  $eventos[] = [$h(20, 10), fn () => $this->mermaProducto($h(20, 10), 'frances', 15, 'pan del día anterior que ya no se vende (se venció)', 'mquispe')];
-            if ($d === 8)  $eventos[] = [$h(18, 20), fn () => $this->mermaProducto($h(18, 20), 'torta_choc', 1, 'se cayó al sacarla de la vitrina', 'mquispe')];
-            if ($d === 12) $eventos[] = [$h(5, 10),  fn () => $this->mermaProducto($h(5, 10), 'emp_pollo', 2, 'se quemaron en el horno', 'lhuaman')];
+            if ($hace === 23) $eventos[] = [$h(20, 15), fn () => $this->mermaProducto($h(20, 15), 'frances', 20, 'pan del día anterior que ya no se vende (se venció)', 'mquispe')];
+            if ($hace === 16) $eventos[] = [$h(19, 0),  fn () => $this->mermaProducto($h(19, 0), 'keke', 1, 'se aplastó al acomodarlo en la vitrina', 'kflores')];
+            if ($hace === 9)  $eventos[] = [$h(20, 10), fn () => $this->mermaProducto($h(20, 10), 'frances', 15, 'pan del día anterior que ya no se vende (se venció)', 'mquispe')];
+            if ($hace === 5)  $eventos[] = [$h(18, 20), fn () => $this->mermaProducto($h(18, 20), 'torta_choc', 1, 'se cayó al sacarla de la vitrina', 'mquispe')];
+            if ($hace === 1)  $eventos[] = [$h(5, 10),  fn () => $this->mermaProducto($h(5, 10), 'emp_pollo', 2, 'se quemaron en el horno', 'lhuaman')];
+            // Un día malo: se fue la luz toda la noche y se malograron varios insumos de frío
+            if ($hace === 14) {
+                $eventos[] = [$h(7, 40), fn () => $this->mermaEspecial($h(7, 40), 'leche', 'En mal estado (humedad, plagas, frío) — corte de luz en la noche, se cortó la cadena de frío', 6)];
+                $eventos[] = [$h(7, 45), fn () => $this->mermaEspecial($h(7, 45), 'crema', 'En mal estado (humedad, plagas, frío) — corte de luz en la noche', 1)];
+                $eventos[] = [$h(7, 50), fn () => $this->mermaEspecial($h(7, 50), 'mantequilla', 'En mal estado (humedad, plagas, frío) — corte de luz en la noche', 0.5)];
+                $eventos[] = [$h(8, 0),  fn () => $this->mermaProducto($h(8, 0), 'tres_leches', 1, 'se malogró por el corte de luz (sin refrigeración)', 'mquispe')];
+            }
             // Una venta cobrada dos veces: la administradora la anula
             if ($d === self::DIAS - 4) {
                 $eventos[] = [$h(13, 20), fn () => $this->anularUltimaVenta($h(13, 20), 'Se registró dos veces la misma venta')];
@@ -530,7 +556,9 @@ class DatabaseSeeder extends Seeder
                 'estado' => 'pendiente', 'created_at' => $t, 'updated_at' => $t,
             ]);
 
-            if (!$m['id_prov'] || $d >= self::DIAS - 2) {
+            // Sin proveedor: el almacenero lo compra en el mercado a la mañana siguiente,
+            // salvo las de los últimos 2 días, que quedan pendientes como ejemplo.
+            if ($d >= self::DIAS - 2) {
                 $this->ordenPendiente[$c] = $idOrden;
             } else {
                 $this->porConvertir[$c] = $idOrden;
@@ -562,14 +590,15 @@ class DatabaseSeeder extends Seeder
 
             $usuario = 'almacenero';
             $precio  = $this->precioMp[$c];
-            $cant    = $m['repo'];
+            $cant    = $m['prov'] ? $m['repo'] : $m['minimo'] * 2;   // igual que la cantidad sugerida
+            $idProvCompra = $m['id_prov'] ?: $this->idProveedor['mercado'];
             $sub     = round($cant * $precio, 2);
             $igv     = round($sub * 0.18, 2);
             $idCompra = DB::table('compras')->insertGetId([
-                'id_proveedor' => $m['id_prov'], 'id_usuario' => $this->u[$usuario], 'numero_doc' => null,
+                'id_proveedor' => $idProvCompra, 'id_usuario' => $this->u[$usuario], 'numero_doc' => null,
                 'fecha_compra' => $dia->toDateString(), 'subtotal' => $sub, 'igv' => $igv, 'total' => $sub + $igv,
                 'estado' => 'pendiente',
-                'observaciones' => "Generada automáticamente por stock bajo (Orden Automática #{$idOrden})",
+                'observaciones' => "Generada automáticamente por stock bajo (Orden Automática #{$idOrden})" . ($m['id_prov'] ? '' : ' — sin proveedor fijo, se compró en el mercado'),
                 'created_at' => $tCompra, 'updated_at' => $tCompra,
             ]);
             DB::table('compra_detalles')->insert([
@@ -623,7 +652,7 @@ class DatabaseSeeder extends Seeder
         }
         $proveedor = DB::table('proveedores')->where('id', $this->mp['harina']['id_prov'])->value('nombre');
         $this->act('almacenero', 'crear', 'Compras', "Registró una compra a \"{$proveedor}\" (compra #{$idCompra})", $t);
-        if ($d === 3) {
+        if ($d < self::DIAS - 2) {   // la de ayer aún no llega
             $this->porRecibir[] = [$idCompra, $items, 'cmamani'];   // llega a las 16:30
         }
     }
@@ -646,7 +675,8 @@ class DatabaseSeeder extends Seeder
             $u = $this->mp[$c]['unidad'];
             if ($llego > 0) {
                 $this->costoMp[$c] = \App\Models\MateriaPrima::costoPromedio($this->stockMp[$c], $this->costoMp[$c], $llego, $precio);
-                $this->precioMp[$c] = $precio;
+                // El "último precio" que se usa para las próximas compras es el del proveedor principal
+                if ((int) $compra->id_proveedor === (int) $this->mp[$c]['id_prov']) $this->precioMp[$c] = $precio;
                 $this->movimientoMp($c, 'entrada', 'compra', $llego, $idCompra, "Compra {$codigo} — {$proveedor}"
                     . (abs($llego - $cant) > 0.0005 ? ' (llegó ' . \App\Support\Cantidad::conUnidad($llego, $u) . ' de ' . \App\Support\Cantidad::conUnidad($cant, $u) . ')' : ''), $usuario, $t);
             }
@@ -735,7 +765,13 @@ class DatabaseSeeder extends Seeder
             'alfajor' => [10, 2, 6], 'galleta' => [6, 3, 8], 'keke' => [5, 1, 1], 'torta_choc' => [3, 1, 1], 'tres_leches' => [3, 1, 1],
         ];
         $pagos = ['efectivo', 'efectivo', 'efectivo', 'yape', 'yape', 'plin', 'tarjeta'];
-        $nMostrador = 16 + mt_rand(0, 6) + ($dow >= 6 ? 6 : 0);
+        // Clientes del mostrador según el día: el lunes es flojo, viernes y fin de semana se llena
+        // y la clientela crece un poco en el mes (hay menos productos agotados: ~ +15 % al final)
+        $avance = 1 - $this->ahora->copy()->startOfDay()->diffInDays($dia->copy()->startOfDay(), true) / self::DIAS;
+        $nMostrador = (int) round(([1 => 12, 2 => 15, 3 => 16, 4 => 16, 5 => 20, 6 => 28, 7 => 24][$dow] + mt_rand(0, 5)) * (0.92 + 0.18 * $avance));
+        if ($dow >= 6) {   // fin de semana: más tortas, kekes y alfajores
+            foreach (['torta_choc' => 9, 'tres_leches' => 8, 'keke' => 10, 'alfajor' => 16] as $p => $prob) $carta[$p][0] = $prob;
+        }
         for ($i = 0; $i < $nMostrador; $i++) {
             $items = [];
             foreach ($carta as $p => [$prob, $min, $max]) {
@@ -805,15 +841,22 @@ class DatabaseSeeder extends Seeder
     private function mermas(Carbon $dia, int $d): void
     {
         // Mismo texto que deja el ajuste de merma: "Merma: <motivo> — <detalle>"
+        // clave: hace cuántos días (0 = hoy)
         $plan = [
-            2  => ['huevos', 12, 'roto', 'Huevos rotos al descargar el pedido'],
-            5  => ['leche', 2, 'vencido', 'Leche fresca vencida'],
-            8  => ['naranjas', 1, 'malestado', 'Naranjas golpeadas y blandas'],
-            10 => ['cebolla', 0.5, 'malestado', 'Cebolla malograda por humedad'],
-            11 => ['huevos', 6, 'roto', 'Se cayó una bandeja en el almacén'],
+            27 => ['huevos', 18, 'roto', 'Se cayó una jaba al bajarla del triciclo'],
+            25 => ['naranjas', 1.5, 'malestado', 'Naranjas golpeadas y blandas'],
+            21 => ['harina', 2, 'malestado', 'Saco de harina mojado por una gotera'],
+            18 => ['leche', 1.5, 'vencido', 'Leche fresca vencida'],
+            13 => ['cebolla', 0.8, 'malestado', 'Cebolla malograda por humedad'],
+            11 => ['huevos', 12, 'roto', 'Huevos rotos al descargar el pedido'],
+            8  => ['leche', 2, 'vencido', 'Leche fresca vencida'],
+            5  => ['naranjas', 1, 'malestado', 'Naranjas golpeadas y blandas'],
+            3  => ['cebolla', 0.5, 'malestado', 'Cebolla malograda por humedad'],
+            2  => ['huevos', 6, 'roto', 'Se cayó una bandeja en el almacén'],
         ];
-        if (!isset($plan[$d])) return;
-        [$c, $cant, $tipoMerma, $detalle] = $plan[$d];
+        $hace = self::DIAS - 1 - $d;
+        if (!isset($plan[$hace])) return;
+        [$c, $cant, $tipoMerma, $detalle] = $plan[$hace];
         $motivo = 'Merma: ' . \App\Http\Controllers\MateriaPrimaController::MOTIVOS_MERMA[$tipoMerma] . ' — ' . $detalle;
         if ($this->stockMp[$c] < $cant) return;
 
@@ -853,9 +896,10 @@ class DatabaseSeeder extends Seeder
     }
 
     /** Merma que deja el insumo exactamente en su mínimo (si estaba por encima). */
-    private function mermaEspecial(Carbon $hora, string $c, string $motivo): void
+    /** Merma de un insumo: lo que pasa de su mínimo (queda justo en el mínimo) o, si se indica, esa cantidad. */
+    private function mermaEspecial(Carbon $hora, string $c, string $motivo, ?float $cantidad = null): void
     {
-        $exceso = round($this->stockMp[$c] - $this->mp[$c]['minimo'], 3);
+        $exceso = $cantidad !== null ? round(min($cantidad, $this->stockMp[$c]), 3) : round($this->stockMp[$c] - $this->mp[$c]['minimo'], 3);
         if ($exceso <= 0) return;
         $t = $this->tick($hora);
         if (!$t) return;
@@ -864,7 +908,7 @@ class DatabaseSeeder extends Seeder
     }
 
     /** Igual que ConteoFisicoController@store, sobre los 10 insumos fijos. */
-    private function conteoFisico(Carbon $hora, array $diferencias): void
+    private function conteoFisico(Carbon $hora, array $diferencias, array $causas = []): void
     {
         $t = $this->tick($hora);
         if (!$t) return;
@@ -878,6 +922,7 @@ class DatabaseSeeder extends Seeder
             DB::table('conteos_fisicos')->insert([
                 'lote' => $lote, 'id_materia' => $this->mp[$c]['id'], 'id_usuario' => $this->u['almacenero'],
                 'stock_sistema' => $sistema, 'stock_fisico' => $fisico, 'diferencia' => $dif,
+                'causa' => $dif != 0 ? ($causas[$c] ?? null) : null,
                 'observacion' => 'Conteo de los 10 insumos de control', 'created_at' => $t, 'updated_at' => $t,
             ]);
 
@@ -930,6 +975,26 @@ class DatabaseSeeder extends Seeder
      * al sistema: de unos 9 minutos a unos 2. Hoy todavía no se cierra, y un día quedó sin cerrar
      * (ejemplo de "falta cerrar" en el historial).
      */
+    /**
+     * Quién vende cada insumo: el proveedor principal y a quién se le compró (los inserts directos
+     * no pasan por los eventos del modelo), y los precios que ofrece cada proveedor (PreciosDemoSeeder).
+     */
+    private function proveedoresPorInsumo(): void
+    {
+        $t = $this->ahora;
+        $pares = DB::table('materia_prima')->whereNotNull('id_proveedor')->get(['id', 'id_proveedor'])
+            ->map(fn ($r) => [(int) $r->id, (int) $r->id_proveedor])
+            ->concat(DB::table('compra_detalles')->join('compras', 'compras.id', '=', 'compra_detalles.id_compra')
+                ->distinct()->get(['compra_detalles.id_materia', 'compras.id_proveedor'])
+                ->map(fn ($r) => [(int) $r->id_materia, (int) $r->id_proveedor]))
+            ->unique(fn ($p) => $p[0] . '-' . $p[1]);
+        foreach ($pares as [$m, $pv]) {
+            DB::table('insumo_proveedor')->insert(['id_materia' => $m, 'id_proveedor' => $pv, 'created_at' => $t, 'updated_at' => $t]);
+        }
+        // Precios que ofrece cada proveedor (otros más baratos, más caros y un principal que subió)
+        (new PreciosDemoSeeder())->run();
+    }
+
     private function cierresDiarios(): void
     {
         for ($d = 0; $d < self::DIAS - 1; $d++) {
@@ -947,7 +1012,7 @@ class DatabaseSeeder extends Seeder
                 'insumos' => $t['insumos'], 'con_movimiento' => $t['con_movimiento'],
                 'valor_entradas' => $t['valor_entradas'], 'valor_salidas' => $t['valor_salidas'], 'valor_final' => $t['valor_final'],
                 'valor_productos' => $tp['valor_final'], 'bajo_minimo' => $t['bajo_minimo'], 'segundos' => $segundos,
-                'observacion' => $d === 7 ? 'Faltaron 6 L de leche en el pedido de lácteos' : null,
+                'observacion' => match (self::DIAS - 1 - $d) { 6 => 'Faltaron 6 L de leche en el pedido de lácteos', 14 => 'Corte de luz en la noche: mermas de leche, crema y mantequilla', default => null },
                 'detalle' => json_encode($filas->map($solo)->all()), 'detalle_productos' => json_encode($prod->map($solo)->all()),
                 'created_at' => $hora, 'updated_at' => $hora,
             ]);

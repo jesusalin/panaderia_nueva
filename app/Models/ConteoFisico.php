@@ -10,10 +10,31 @@ class ConteoFisico extends Model
 
     protected $fillable = [
         'lote', 'id_materia', 'id_usuario',
-        'stock_sistema', 'stock_fisico', 'diferencia', 'observacion',
+        'stock_sistema', 'stock_fisico', 'diferencia', 'causa', 'observacion',
     ];
     // Cantidades como número (sin ceros de sobra al mostrarlas: 25.000 → 25)
     protected $casts = ['stock_sistema' => 'float', 'stock_fisico' => 'float', 'diferencia' => 'float'];
+
+    /** Por qué no coincidió (se elige al guardar el conteo). */
+    public const CAUSAS = [
+        'merma'      => 'Merma o desperdicio no registrado',
+        'produccion' => 'Se usó distinto en producción',
+        'compra'     => 'Error al registrar una compra',
+        'conteo'     => 'Se contó mal la vez anterior',
+        'perdida'    => 'Pérdida o robo',
+        'otro'       => 'No se sabe',
+    ];
+
+    /** Cada cuántos días se recomienda hacer el conteo de control. */
+    public const DIAS_RECOMENDADOS = 7;
+
+    /** Diferencia "grande": vale la pena volver a contar (proporción del stock del sistema). */
+    public const DIFERENCIA_GRANDE = 0.10;
+
+    public function getCausaTextoAttribute(): ?string
+    {
+        return $this->causa ? (self::CAUSAS[$this->causa] ?? $this->causa) : null;
+    }
 
     public function materia()
     {

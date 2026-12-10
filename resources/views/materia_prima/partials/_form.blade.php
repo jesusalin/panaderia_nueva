@@ -10,6 +10,13 @@
     $C = \App\Support\Cantidad::class;
     $porDia = $porDia ?? null;
     $usos = $usos ?? ['recetas' => 0, 'compras' => 0, 'movimientos' => 0];
+    // Proveedores que lo venden (además del principal), con el precio que ofrecen
+    $vendedores = old('vendedores', $editar
+        ? $m->vendedores()->where('id_proveedor', '!=', $m->id_proveedor ?? 0)->get()
+            ->map(fn ($v) => ['id_proveedor' => $v->id_proveedor, 'precio_ofrecido' => $v->precio_ofrecido !== null ? number_format((float) $v->precio_ofrecido, 2, '.', '') : ''])->values()->all()
+        : []);
+    $precioPrincipal = old('precio_principal', $editar && $m->id_proveedor
+        ? optional($m->vendedores()->where('id_proveedor', $m->id_proveedor)->first())->precio_ofrecido : null);
     $idUnidad = old('id_unidad', $m->id_unidad ?? ($unidades->firstWhere('abreviatura', 'kg')->id ?? ''));
     // Unidades agrupadas para elegirlas con un clic
     $grupos = [
@@ -199,7 +206,7 @@
                                 <option value="{{ $prov->id }}" {{ old('id_proveedor', $m->id_proveedor ?? '') == $prov->id ? 'selected' : '' }}>{{ $prov->nombre }}</option>
                             @endforeach
                         </select>
-                        <small class="text-muted">Necesario para que la orden automática se convierta en compra.</small>
+                        <small class="text-muted">A quién le compras normalmente. La orden automática se le pide a él.</small>
                     </div>
                     <div>
                         <label>Cantidad que se compra (en <span class="lbl-unidad">unidad</span>)</label>
@@ -208,6 +215,60 @@
                         <span class="mp-conv" id="convRepo"></span>
                         <small class="text-muted">Si lo dejas vacío, se pide el doble del mínimo.</small>
                     </div>
+                </div>
+
+                {{-- Proveedores que lo venden, con su precio ofrecido --}}
+                <div class="mp-vend" id="proveedores">
+                    <div class="mp-vend-cab">
+                        <div>
+                            <b>Quién lo vende y a cuánto</b>
+                            <small>Anota el precio que te ofrece cada proveedor (sin IGV, por <span class="lbl-unidad">unidad</span>). Así el sistema compara precios aunque todavía no le hayas comprado.</small>
+                        </div>
+                    </div>
+                    <div class="mp-vend-fila mp-vend-principal">
+                        <span class="mp-vend-tag"><i class="fas fa-star mr-1"></i>Principal</span>
+                        <span class="mp-vend-nombre" id="vendPrincipal">{{ $m->proveedor->nombre ?? 'Elige el proveedor principal arriba' }}</span>
+                        <div class="input-group input-group-sm mp-vend-precio">
+                            <div class="input-group-prepend"><span class="input-group-text">S/</span></div>
+                            <input type="number" step="0.01" min="0" name="precio_principal" class="form-control" value="{{ $precioPrincipal !== null ? number_format((float) $precioPrincipal, 2, '.', '') : '' }}" placeholder="precio que ofrece" aria-label="Precio que ofrece el proveedor principal">
+                        </div>
+                        <span></span>
+                    </div>
+                    <div id="vendLista">
+                        @foreach($vendedores as $i => $v)
+                            <div class="mp-vend-fila">
+                                <span class="mp-vend-tag otro">Otro</span>
+                                <select name="vendedores[{{ $i }}][id_proveedor]" class="form-control form-control-sm" aria-label="Proveedor">
+                                    <option value="">— Elige —</option>
+                                    @foreach($proveedores as $prov)
+                                        <option value="{{ $prov->id }}" {{ (string) ($v['id_proveedor'] ?? '') === (string) $prov->id ? 'selected' : '' }}>{{ $prov->nombre }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="input-group input-group-sm mp-vend-precio">
+                                    <div class="input-group-prepend"><span class="input-group-text">S/</span></div>
+                                    <input type="number" step="0.01" min="0" name="vendedores[{{ $i }}][precio_ofrecido]" class="form-control" value="{{ $v['precio_ofrecido'] ?? '' }}" placeholder="precio que ofrece" aria-label="Precio que ofrece">
+                                </div>
+                                <button type="button" class="btn btn-sm btn-light text-muted mp-vend-quitar" title="Quitar" aria-label="Quitar este proveedor"><i class="fas fa-times"></i></button>
+                            </div>
+                        @endforeach
+                    </div>
+                    @error('vendedores')<div class="text-danger small">{{ $message }}</div>@enderror
+                    @error('vendedores.*.id_proveedor')<div class="text-danger small">{{ $message }}</div>@enderror
+                    <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="vendAgregar"><i class="fas fa-plus mr-1"></i>Agregar otro proveedor</button>
+                    <template id="vendPlantilla">
+                        <div class="mp-vend-fila">
+                            <span class="mp-vend-tag otro">Otro</span>
+                            <select name="vendedores[__i__][id_proveedor]" class="form-control form-control-sm" aria-label="Proveedor">
+                                <option value="">— Elige —</option>
+                                @foreach($proveedores as $prov)<option value="{{ $prov->id }}">{{ $prov->nombre }}</option>@endforeach
+                            </select>
+                            <div class="input-group input-group-sm mp-vend-precio">
+                                <div class="input-group-prepend"><span class="input-group-text">S/</span></div>
+                                <input type="number" step="0.01" min="0" name="vendedores[__i__][precio_ofrecido]" class="form-control" placeholder="precio que ofrece" aria-label="Precio que ofrece">
+                            </div>
+                            <button type="button" class="btn btn-sm btn-light text-muted mp-vend-quitar" title="Quitar" aria-label="Quitar este proveedor"><i class="fas fa-times"></i></button>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>
@@ -279,6 +340,22 @@
 
 @push('scripts')
 <script>
+// Otros proveedores que lo venden: agregar / quitar filas y mostrar el nombre del principal
+(function () {
+    const lista = document.getElementById('vendLista'), tpl = document.getElementById('vendPlantilla');
+    if (!lista || !tpl) return;
+    let n = lista.children.length + 100;
+    document.getElementById('vendAgregar').addEventListener('click', () => {
+        const div = document.createElement('div');
+        div.innerHTML = tpl.innerHTML.replace(/__i__/g, n++);
+        const fila = div.firstElementChild; lista.appendChild(fila); fila.querySelector('select').focus();
+    });
+    lista.addEventListener('click', e => { const b = e.target.closest('.mp-vend-quitar'); if (b) b.closest('.mp-vend-fila').remove(); });
+    const prin = document.getElementById('inProveedor'), nom = document.getElementById('vendPrincipal');
+    if (prin && nom) prin.addEventListener('change', () => {
+        nom.textContent = prin.value ? prin.selectedOptions[0].text.trim() : 'Elige el proveedor principal arriba';
+    });
+})();
 (function () {
     const $ = id => document.getElementById(id);
     const raiz = $('pfmRaiz');
