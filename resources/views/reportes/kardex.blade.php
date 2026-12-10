@@ -76,12 +76,11 @@
             </a>
             @endif
         @endif
-        <a href="{{ route('reportes.kardex.pdf', request()->query()) }}" target="_blank" class="btn btn-outline-secondary js-exp-kardex">
-            <i class="fas fa-file-pdf mr-1"></i>PDF
-        </a>
-        <a href="{{ route('reportes.kardex.excel', request()->query()) }}" class="btn btn-outline-success js-exp-kardex">
-            <i class="fas fa-file-excel mr-1"></i>Excel
-        </a>
+        @include('partials.exportar-columnas', [
+            'id' => 'kardex', 'fija' => 'Fecha', 'clase' => 'js-exp-kardex',
+            'columnas' => \App\Http\Controllers\ReportesController::COLUMNAS_KARDEX,
+            'pdf' => route('reportes.kardex.pdf'), 'excel' => route('reportes.kardex.excel'),
+        ])
     </div>
     @endif
 </div>

@@ -52,7 +52,8 @@
         position: relative; overflow: hidden;
     }
     body.dark-mode .rec-card-media { background: var(--m-surface-2); }
-    .rec-card-media img { width: 100%; height: 100%; object-fit: cover; }
+    .rec-card-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 58%; }
+    .rec-card-media:has(> img) { height: 130px; }
     .rec-card-media > i { font-size: 1.8rem; color: var(--m-brand-text); }
     body.dark-mode .rec-card-media > i { color: var(--m-brand-text); }
     .rec-card-media .ic-badge { position: absolute; top: .5rem; right: .5rem; }
@@ -134,7 +135,7 @@
     <div class="item-card" style="--cat-color: {{ $producto->categoria->color_final ?? 'var(--m-brand)' }}">
         <div class="rec-card-media">
             @if($producto->imagen)
-                <img src="{{ asset('storage/'.$producto->imagen) }}" alt="{{ $producto->nombre }}">
+                <img src="{{ $producto->foto_url }}" alt="{{ $producto->nombre }}">
             @else
                 <i class="fas {{ $iconoP }}"></i>
             @endif

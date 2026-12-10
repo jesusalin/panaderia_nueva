@@ -1,64 +1,29 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Reporte de Stock</title>
-<style>
-    @page { margin: 26px 30px; }
-    body { font-family: Helvetica, Arial, sans-serif; color: #1a1a2e; font-size: 12px; }
-
-    .encabezado { border-bottom: 2px solid #1a1a2e; padding-bottom: 10px; margin-bottom: 6px; }
-    .encabezado h1 { font-size: 17px; margin: 0 0 3px; }
-    .encabezado p { font-size: 10px; color: #666; margin: 0; }
-
-    .resumen { margin: 14px 0 18px; }
-    .resumen td { padding: 6px 10px; }
-    .resumen .caja { background: #f7f5f3; border-radius: 6px; padding: 8px 12px; }
-    .resumen .caja .lbl { font-size: 9px; color: #888; text-transform: uppercase; }
-    .resumen .caja .val { font-size: 14px; font-weight: bold; color: #1a1a2e; }
-
-    .seccion { font-size: 13px; font-weight: bold; margin: 16px 0 6px; color: #1a1a2e; }
-
-    table.reporte { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-    table.reporte thead th {
-        background: #1a1a2e; color: #fff; text-align: left; padding: 7px 8px; font-size: 9px;
-        text-transform: uppercase; letter-spacing: .03em;
-    }
-    table.reporte thead th.num { text-align: right; }
-    table.reporte tbody td { padding: 6px 8px; border-bottom: 1px solid #eee; font-size: 10px; }
-    table.reporte tbody td.num { text-align: right; }
-    table.reporte tbody tr:nth-child(even) { background: #faf9f7; }
-
-    .badge { display: inline-block; padding: 2px 7px; border-radius: 8px; font-size: 8px; font-weight: bold; }
-    .badge-ok  { background: #e5f6ec; color: #1e8e5a; border: 1px solid #b6e3c8; }
-    .badge-bad { background: #fbe9e7; color: #c0392b; border: 1px solid #f1c2bb; }
-    .badge-warn { background: #fff4e0; color: #a5680d; border: 1px solid #f5deb3; }
-
-    .pie { margin-top: 20px; text-align: center; font-size: 9px; color: #999; border-top: 1px solid #eee; padding-top: 10px; }
-</style>
-</head>
-<body>
-@php $cols = $cols ?? array_keys(\App\Http\Controllers\ReportesController::COLUMNAS_STOCK); $ver = fn ($c) => in_array($c, $cols, true); @endphp
-
-    <div class="encabezado">
-        <h1>Reporte de Stock</h1>
-        <p>Valorización de inventario: materia prima y productos terminados</p>
-        <p style="margin-top:4px;"><strong>{{ $vista }}</strong></p>
-    </div>
-
+@extends('reportes.pdf-base')
+@section('titulo', 'Reporte de stock')
+@section('subtitulo', 'Valor del inventario: insumos y productos terminados · ' . $vista)
+@section('contenido')
+@php
+    $cols = $cols ?? \App\Support\Columnas::claves(\App\Http\Controllers\ReportesController::COLUMNAS_STOCK);
+    $ver = fn ($c) => in_array($c, $cols, true);
+    $antesValorM = 1 + count(array_filter(['referencia', 'stock', 'minimo', 'alcanza', 'costo'], $ver));
+    $antesValorP = 1 + count(array_filter(['referencia', 'stock', 'minimo', 'costo'], $ver));
+    $despuesValor = count(array_filter(['estado', 'reponer'], $ver));
+@endphp
     @if($ver('resumen'))
-    <table class="resumen" width="100%">
-        <tr>
-            <td width="25%"><div class="caja"><div class="lbl">Ítems</div><div class="val">{{ $materias->count() + $productos->count() }}</div></div></td>
-            <td width="25%"><div class="caja"><div class="lbl">Valor Materia Prima</div><div class="val">S/ {{ number_format($valorMateria, 2) }}</div></div></td>
-            <td width="25%"><div class="caja"><div class="lbl">Valor Productos</div><div class="val">S/ {{ number_format($valorProducto, 2) }}</div></div></td>
-            <td width="25%"><div class="caja"><div class="lbl">Valor Total</div><div class="val">S/ {{ number_format($valorMateria + $valorProducto, 2) }}</div></div></td>
-        </tr>
-    </table>
+    @php
+        $bajos = $materias->where('nivel', '!=', 'ok')->count() + $productos->where('nivel', '!=', 'ok')->count();
+    @endphp
+    <table class="resumen"><tr>
+        <td width="20%"><div class="lbl">Ítems</div><div class="val">{{ $materias->count() + $productos->count() }}</div></td>
+        <td width="20%"><div class="lbl">Necesitan reposición</div><div class="val">{{ $bajos }}</div></td>
+        <td width="20%"><div class="lbl">Valor de insumos</div><div class="val">S/ {{ number_format($valorMateria, 2) }}</div></td>
+        <td width="20%"><div class="lbl">Valor de productos</div><div class="val">S/ {{ number_format($valorProducto, 2) }}</div></td>
+        <td width="20%"><div class="lbl">Valor total</div><div class="val">S/ {{ number_format($valorMateria + $valorProducto, 2) }}</div></td>
+    </tr></table>
     @endif
 
     @if($materias->count() > 0)
-    <div class="seccion">Materia Prima</div>
+    <div class="seccion">Insumos (materia prima)</div>
     <table class="reporte">
         <thead>
             <tr>
@@ -97,11 +62,14 @@
             </tr>
             @endforeach
         </tbody>
+        @if($ver('valor'))
+        <tfoot><tr><td colspan="{{ $antesValorM }}">Total ({{ $materias->count() }} insumos)</td><td class="num">S/ {{ number_format($valorMateria, 2) }}</td>@if($despuesValor)<td colspan="{{ $despuesValor }}"></td>@endif</tr></tfoot>
+        @endif
     </table>
     @endif
 
     @if($productos->count() > 0)
-    <div class="seccion">Productos Terminados</div>
+    <div class="seccion">Productos terminados</div>
     <table class="reporte">
         <thead>
             <tr>
@@ -138,12 +106,10 @@
             </tr>
             @endforeach
         </tbody>
+        @if($ver('valor'))
+        <tfoot><tr><td colspan="{{ $antesValorP }}">Total ({{ $productos->count() }} productos)</td><td class="num">S/ {{ number_format($valorProducto, 2) }}</td>@if($despuesValor)<td colspan="{{ $despuesValor }}"></td>@endif</tr></tfoot>
+        @endif
     </table>
     @endif
 
-    <div class="pie">
-        Documento generado el {{ now()->format('d/m/Y H:i') }} · Reporte interno del sistema de gestión de panadería
-    </div>
-
-</body>
-</html>
+@endsection

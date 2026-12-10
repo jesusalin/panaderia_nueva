@@ -16,6 +16,30 @@ class Producto extends Model {
     public function tieneStockBajo() { return $this->stock_actual <= $this->stock_minimo; }
     public function estaAgotado()    { return $this->stock_actual <= 0; }
 
+    /**
+     * Dirección de la foto para <img>. La foto puede ser:
+     *  - un enlace de internet (se pegó el enlace y el hosting no dejó descargarla),
+     *  - una foto de ejemplo que viene con el sistema (public/img/productos),
+     *  - o una foto subida (disco "public").
+     */
+    public function getFotoUrlAttribute(): ?string
+    {
+        $img = $this->imagen;
+        if (! $img) return null;
+        if (\App\Support\FotoDesdeEnlace::esEnlace($img)) return $img;
+        if (str_starts_with($img, 'img/')) return asset($img);
+        return asset('storage/' . $img);
+    }
+
+    /** Borra el archivo de la foto si se subió (los enlaces y las fotos de ejemplo no se tocan). */
+    public function borrarArchivoFoto(): void
+    {
+        $img = $this->imagen;
+        if ($img && ! \App\Support\FotoDesdeEnlace::esEnlace($img) && ! str_starts_with($img, 'img/')) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($img);
+        }
+    }
+
     /** Ganancia por unidad (precio - costo); null si no tiene costo registrado. */
     public function getGananciaAttribute(): ?float
     {

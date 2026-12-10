@@ -100,12 +100,19 @@ class ReportesController extends Controller
         'resumen'    => 'Resumen de valores (arriba)',
     ];
 
+    /** Qué se puede quitar al exportar el kardex (la fecha siempre sale). */
+    public const COLUMNAS_KARDEX = [
+        'Secciones del PDF' => ['resumen' => 'Resumen (saldos, entradas y salidas)'],
+        'Columnas' => [
+            'tipo' => 'Tipo', 'motivo' => 'Motivo', 'entrada' => 'Entrada', 'salida' => 'Salida',
+            'saldo' => 'Saldo', 'usuario' => 'Usuario', 'detalle' => 'Detalle / observación',
+        ],
+    ];
+
     /** Columnas elegidas al exportar. Si no se eligió nada (enlace directo), salen todas. */
     private function columnasStock(Request $request): array
     {
-        $pedidas = $request->input('cols');
-        if (! is_array($pedidas)) return array_keys(self::COLUMNAS_STOCK);
-        return array_values(array_intersect(array_keys(self::COLUMNAS_STOCK), $pedidas));
+        return \App\Support\Columnas::elegidas($request, self::COLUMNAS_STOCK);
     }
 
     private function datosStock(Request $request)
@@ -402,6 +409,7 @@ class ReportesController extends Controller
         $datos = $this->datosKardex($request);
         if (!$datos['item']) return back()->with('error', 'Selecciona un ítem para generar el reporte.');
 
+        $datos['cols'] = \App\Support\Columnas::elegidas($request, self::COLUMNAS_KARDEX);
         $pdf = Pdf::loadView('reportes.kardex-pdf', $datos)->setPaper('a4');
         return $pdf->stream('kardex-' . str($datos['item']->nombre)->slug() . '.pdf');
     }
@@ -412,7 +420,8 @@ class ReportesController extends Controller
         if (!$datos['item']) return back()->with('error', 'Selecciona un ítem para generar el reporte.');
 
         return Excel::download(
-            new KardexExport($datos['item'], $datos['movimientosVista'], $datos['unidad'], $datos['saldoInicial'], $datos['filtroTabla']),
+            new KardexExport($datos['item'], $datos['movimientosVista'], $datos['unidad'], $datos['saldoInicial'], $datos['filtroTabla'],
+                \App\Support\Columnas::elegidas($request, self::COLUMNAS_KARDEX)),
             'kardex-' . str($datos['item']->nombre)->slug() . '.xlsx'
         );
     }

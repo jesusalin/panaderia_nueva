@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers;
+use App\Support\FotoDesdeEnlace;
 use App\Models\Producto;
 use App\Models\Categoria;
 use App\Models\Cliente;
@@ -11,6 +12,12 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductosController extends Controller
 {
+    private const MENSAJES_FOTO = [
+        'imagen.image'   => 'La foto tiene que ser una imagen (JPG, PNG o WEBP).',
+        'imagen.max'     => 'La foto no puede pesar más de 2 MB.',
+        'imagen_url.url' => 'Pega un enlace completo, que empiece con http:// o https://',
+    ];
+
     public function index(Request $request) {
         $request->validate([
             'buscar'    => 'nullable|string|max:100',
@@ -68,7 +75,7 @@ class ProductosController extends Controller
                     'id' => $p->id, 'n' => $p->nombre, 'precio' => (float) $p->precio_venta, 'stock' => (int) $p->stock_actual,
                     'cat' => $p->categoria->nombre ?? '', 'ic' => $p->categoria->icono_final ?? 'fa-bread-slice',
                     'col' => $p->categoria->color_final ?? '#b5451b', 'v30' => (int) $p->vendidos_30,
-                    'img' => $p->imagen ? asset('storage/' . $p->imagen) : null,
+                    'img' => $p->imagen ? $p->foto_url : null,
                 ])->values()
             : collect();
         $ultimaVenta = $puedeVender && session('ultima_venta') ? \App\Models\Venta::find(session('ultima_venta')) : null;
@@ -169,11 +176,15 @@ class ProductosController extends Controller
             'stock_minimo'=>'required|integer|min:0',
             'estado'=>'required|in:activo,inactivo',
             'imagen'=>'nullable|image|max:2048',
-        ]);
+            'imagen_url'=>'nullable|url|max:1000',
+        ], self::MENSAJES_FOTO);
 
         if ($request->hasFile('imagen')) {
             $data['imagen'] = $request->file('imagen')->store('productos', 'public');
+        } elseif ($request->filled('imagen_url')) {
+            $data['imagen'] = FotoDesdeEnlace::guardar($request->input('imagen_url'), 'productos', 'imagen_url', 0, true);
         }
+        unset($data['imagen_url']);
 
         DB::transaction(function () use ($data) {
             $producto = Producto::create($data);
@@ -212,17 +223,21 @@ class ProductosController extends Controller
             'stock_minimo'=>'required|integer|min:0',
             'estado'=>'required|in:activo,inactivo',
             'imagen'=>'nullable|image|max:2048',
-        ]);
+            'imagen_url'=>'nullable|url|max:1000',
+        ], self::MENSAJES_FOTO);
 
         if ($request->hasFile('imagen')) {
-            if ($producto->imagen) Storage::disk('public')->delete($producto->imagen);
+            $producto->borrarArchivoFoto();
             $data['imagen'] = $request->file('imagen')->store('productos', 'public');
-        }
-
-        if ($request->boolean('quitar_imagen') && $producto->imagen) {
-            Storage::disk('public')->delete($producto->imagen);
+        } elseif ($request->filled('imagen_url')) {
+            $nueva = FotoDesdeEnlace::guardar($request->input('imagen_url'), 'productos', 'imagen_url', 0, true);
+            $producto->borrarArchivoFoto();
+            $data['imagen'] = $nueva;
+        } elseif ($request->boolean('quitar_imagen') && $producto->imagen) {
+            $producto->borrarArchivoFoto();
             $data['imagen'] = null;
         }
+        unset($data['imagen_url']);
 
         // El stock NO se cambia aquí (rompería el kardex): se usa "Ajustar stock"
         $producto->update($data);
@@ -252,9 +267,7 @@ class ProductosController extends Controller
             ]);
         }
 
-        if ($producto->imagen) {
-            Storage::disk('public')->delete($producto->imagen);
-        }
+        $producto->borrarArchivoFoto();
         $nombre = $producto->nombre;
         $producto->delete();
         return redirect()->route('productos.index')->with('success', "Producto \"{$nombre}\" eliminado correctamente.");

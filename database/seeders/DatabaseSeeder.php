@@ -356,6 +356,7 @@ class DatabaseSeeder extends Seeder
                 'id_categoria' => $idCat[$cat], 'nombre' => $nombre, 'descripcion' => $desc,
                 'precio_venta' => $precio, 'costo_produccion' => round($costo / $rend, 2),
                 'stock_actual' => $inicial, 'stock_minimo' => $minimo, 'estado' => 'activo',
+                'imagen' => \App\Support\FotosEjemplo::porProducto()[$nombre] ?? null,   // foto real (config/fotos_ejemplo.php)
             ] + $ts);
             $this->pr[$c] = ['id' => $id, 'nombre' => $nombre, 'precio' => $precio, 'objetivo' => $objetivo];
             $this->stockPr[$c] = $inicial;

@@ -40,8 +40,10 @@ class PerfilController extends Controller
             'usuario'=> ['required', 'string', 'min:3', 'max:100', 'alpha_dash', Rule::unique('usuarios', 'usuario')->ignore($u->id)],
             'email'  => ['required', 'email', 'max:150', Rule::unique('usuarios', 'email')->ignore($u->id)],
             'foto'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'foto_url' => 'nullable|url|max:1000',
             'quitar_foto' => 'nullable|boolean',
         ], [
+            'foto_url.url' => 'Pega un enlace completo, que empiece con http:// o https://',
             'foto.image' => 'La foto debe ser una imagen (JPG, PNG o WEBP).',
             'foto.max'   => 'La foto no puede pesar más de 2 MB.',
             'email.unique' => 'Ese correo ya lo usa otra persona.',
@@ -55,6 +57,10 @@ class PerfilController extends Controller
         if ($request->hasFile('foto')) {
             $this->borrarFoto($u);
             $cambios['foto_perfil'] = $request->file('foto')->store('perfiles', 'public');
+        } elseif ($request->filled('foto_url')) {
+            $nueva = \App\Support\FotoDesdeEnlace::guardar($request->input('foto_url'), 'perfiles', 'foto_url');
+            $this->borrarFoto($u);
+            $cambios['foto_perfil'] = $nueva;
         } elseif ($request->boolean('quitar_foto')) {
             $this->borrarFoto($u);
             $cambios['foto_perfil'] = null;

@@ -9,6 +9,7 @@
     .perfil-foto { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
     .perfil-foto .avatar-usuario { box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e9ecef; }
     .perfil-foto .pf-botones { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+    .perfil-foto .pf-url { width: 270px; max-width: 100%; }
     .perfil-foto .pf-ayuda { font-size: .78rem; color: var(--m-muted); }
     .perfil-dato { font-size: .85rem; color: var(--m-muted); }
     .perfil-dato b { color: var(--m-text); }
@@ -49,6 +50,13 @@
                             <label class="custom-control-label" for="pfQuitar">Quitar foto</label>
                         </div>
                     @endif
+                    <div class="input-group input-group-sm pf-url">
+                        <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-link"></i></span></div>
+                        <input type="url" name="foto_url" id="pfUrl" class="form-control @error('foto_url') is-invalid @enderror"
+                               value="{{ old('foto_url') }}" placeholder="o pega el enlace de una foto" inputmode="url" autocomplete="off">
+                    </div>
+                    @error('foto_url')<div class="text-danger small">{{ $message }}</div>@enderror
+                    @error('foto')<div class="text-danger small">{{ $message }}</div>@enderror
                     <span class="pf-ayuda">JPG, PNG o WEBP, hasta 2 MB.</span>
                 </div>
             </div>
@@ -155,6 +163,29 @@ function togglePass(id, icon) {
         var url = URL.createObjectURL(f);
         document.querySelector('#pfVista .avatar-usuario').innerHTML = '<img src="' + url + '" alt="Vista previa">';
         var quitar = document.getElementById('pfQuitar'); if (quitar) quitar.checked = false;
+        document.getElementById('pfUrl').value = '';
+    });
+
+    // Foto por enlace
+    var urlIn = document.getElementById('pfUrl'), t;
+    urlIn.addEventListener('input', function () {
+        clearTimeout(t);
+        var url = urlIn.value.trim(), ayuda = document.querySelector('.pf-ayuda');
+        t = setTimeout(function () {
+            if (!/^https?:\/\//i.test(url)) return;
+            var img = new Image();
+            img.onload = function () {
+                document.querySelector('#pfVista .avatar-usuario').innerHTML = '<img src="' + url + '" alt="Vista previa">';
+                archivo.value = '';
+                ayuda.textContent = 'Foto lista: pulsa "Guardar mis datos".'; ayuda.style.color = 'var(--m-success)';
+                var quitar = document.getElementById('pfQuitar'); if (quitar) quitar.checked = false;
+            };
+            img.onerror = function () {
+                ayuda.textContent = 'Ese enlace no muestra una imagen. Copia la dirección de la imagen, no la de la página.';
+                ayuda.style.color = 'var(--m-danger)';
+            };
+            img.src = url;
+        }, 350);
     });
 })();
 </script>

@@ -9,13 +9,15 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
  * Exporta el reporte de stock (materia prima + productos) a Excel, con
  * su valorización, para anexos de tesis o control interno.
  */
-class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths, WithTitle
+class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyles, WithColumnWidths, WithTitle, WithEvents
 {
     public function __construct(
         protected Collection $materias,
@@ -101,14 +103,16 @@ class StockExport implements FromCollection, WithHeadings, WithMapping, WithStyl
 
     public function styles(Worksheet $sheet)
     {
-        return [
-            1 => ['font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                  'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '1A1A2E']]],
-        ];
+        return [];
+    }
+
+    public function registerEvents(): array
+    {
+        return [AfterSheet::class => fn (AfterSheet $e) => FormatoExcel::aplicar($e->sheet->getDelegate(), 'Reporte de stock', 'Insumos y productos terminados', 1)];
     }
 
     public function title(): string
     {
-        return 'Reporte de Stock';
+        return 'Stock';
     }
 }

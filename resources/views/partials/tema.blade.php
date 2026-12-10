@@ -86,6 +86,8 @@
     }
 :root body{ color: var(--m-text); background: var(--m-bg); -webkit-font-smoothing: antialiased; font-size: .935rem; }
 :root .content-wrapper, :root body.dark-mode .content-wrapper{ background: var(--m-bg); }
+/* si queda algún espacio entre el contenido y el pie, que tenga el mismo fondo (no el gris de AdminLTE) */
+:root body, :root body.dark-mode, :root .wrapper{ background-color: var(--m-bg); }
 :root .content-wrapper > .content > .container-fluid{ max-width: 1480px; padding-left: 1.5rem; padding-right: 1.5rem; }
     @media (max-width: 576px) { .content-wrapper > .content > .container-fluid { padding-left: .9rem; padding-right: .9rem; } }
 :root h1, :root h2, :root h3, :root h4, :root h5, :root h6{ letter-spacing: -.01em; }
@@ -372,6 +374,8 @@
     /* ═════════════ Pie de página: mismo color que la barra de arriba ═════════════ */
     :root .main-footer, :root body.dark-mode .main-footer {
         background: var(--m-surface) !important; border-top: 1px solid var(--m-border) !important; color: var(--m-text-2) !important;
+        /* en pantallas con barra fija abajo, el pie crece por debajo (mismo color) en vez de dejar un hueco gris */
+        padding-bottom: calc(1rem + var(--barra, 0px)) !important;
     }
 
     /* ═════════════ Ordenar menú (modo edición) ═════════════ */
@@ -551,6 +555,9 @@
     /* Tarjetas de catálogo: cabecera más baja, para ver más insumos sin bajar */
     :root .item-card-media { height: 64px !important; font-size: 1.55rem; }
     :root .item-card-media > .fas, :root .item-card-media > .far { font-size: 1.55rem; }
+    /* con foto la cabecera crece, para que se vea el producto entero y no solo una franja */
+    :root .item-card-media:has(> img) { height: 150px !important; }
+    :root .item-card-media > img { object-position: center 58%; }
     /* los letreros de la tarjeta (Stock bajo, Agotado, Inactivo, Control) mantienen su ícono pequeño */
     :root .item-card-media .ic-badge .fas, :root .item-card-media .ic-badge .far,
     :root .item-card-media .badge-soft .fas, :root .item-card-media .badge-soft .far { font-size: .7rem !important; vertical-align: 0; }
@@ -583,18 +590,23 @@
     }
     :root :is(.inv-hero, .pfm-hero, .stat-hero, .pdx-hero, .re-hero, .cs-head, .np-res-head, .cart-drawer-head, .dash-greeting,
               .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::before {
-        content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+        content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
         background: var(--m-papel) 0 0 / 440px 440px repeat;
         -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.5) 35%, #000 70%);
                 mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.5) 35%, #000 70%);
     }
+    /* El papel y las espigas se mueven (animación dentro del dibujo). Chrome no repinta una animación
+       que está en una capa con z-index negativo, por eso van en la capa 0 y el contenido encima. */
+    :root :is(.inv-hero, .pfm-hero, .stat-hero, .pdx-hero, .re-hero, .cs-head, .np-res-head, .cart-drawer-head, .dash-greeting,
+              .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header) > :not(.bg-icon) { position: relative; z-index: 1; }
+
     /* Cabeceras con espigas: el papel se aparta alrededor de ellas */
     :root :is(.dash-greeting, .pfm-hero, .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::before {
         -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.55) 30%, #000 52%, #000 62%, rgba(0,0,0,.1) 85%);
                 mask-image: linear-gradient(90deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.55) 30%, #000 52%, #000 62%, rgba(0,0,0,.1) 85%);
     }
     :root :is(.dash-greeting, .pfm-hero, .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::after {
-        content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 420px; max-width: 60%; z-index: -1; pointer-events: none;
+        content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 420px; max-width: 60%; z-index: 0; pointer-events: none;
         background:
             var(--m-espigas) right bottom / auto 100% no-repeat,
             radial-gradient(ellipse 55% 85% at 78% 100%, rgba(224,165,38,.28) 0%, rgba(224,165,38,.08) 45%, transparent 75%);

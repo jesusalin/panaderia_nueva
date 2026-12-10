@@ -28,7 +28,7 @@ class ExportarColumnasTest extends TestCase
     public function test_la_pantalla_ofrece_elegir_las_columnas(): void
     {
         $this->actingAs($this->admin)->get(route('reportes.stock'))->assertOk()
-            ->assertSee('¿Qué columnas quieres en el', false)
+            ->assertSee('¿Qué quieres en el', false)
             ->assertSee('value="estado"', false)->assertSee('value="alcanza"', false);
     }
 

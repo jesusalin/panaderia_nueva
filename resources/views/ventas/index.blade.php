@@ -64,7 +64,11 @@
         <p>Ventas registradas desde la venta rápida de Productos</p>
     </div>
     <div class="toolbar-actions">
-        <a href="{{ route('ventas.exportar-excel', request()->only(['periodo', 'desde', 'hasta'])) }}" class="btn btn-light"><i class="fas fa-file-excel mr-1 text-success"></i>Excel</a>
+        @include('partials.exportar-columnas', [
+            'id' => 'lista-ventas', 'fija' => 'N.° de venta', 'boton' => 'btn-light',
+            'columnas' => \App\Http\Controllers\VentasController::COLUMNAS_EXCEL,
+            'pdf' => null, 'excel' => route('ventas.exportar-excel'),
+        ])
         @if(auth()->user()->hasPermiso('reportes.ventas'))
             <a href="{{ route('reportes.ventas') }}" class="btn btn-outline-secondary"><i class="fas fa-chart-line mr-1"></i>Reporte</a>
         @endif

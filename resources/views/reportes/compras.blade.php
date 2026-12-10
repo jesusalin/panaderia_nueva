@@ -31,8 +31,11 @@
         <p>Cuánto se gastó, a quién y cómo cambiaron los precios · {{ $textoPeriodo }}</p>
     </div>
     <div class="toolbar-actions rp-acciones-exp">
-        <a href="{{ route('reportes.compras.pdf', $q) }}" target="_blank" class="btn btn-light"><i class="fas fa-file-pdf mr-1 text-danger"></i>PDF</a>
-        <a href="{{ route('reportes.compras.excel', $q) }}" class="btn btn-light"><i class="fas fa-file-excel mr-1 text-success"></i>Excel</a>
+        @include('partials.exportar-columnas', [
+            'id' => 'compras', 'fija' => 'Insumo', 'boton' => 'btn-light',
+            'columnas' => \App\Http\Controllers\ReportesGestionController::COLUMNAS_COMPRAS,
+            'pdf' => route('reportes.compras.pdf'), 'excel' => route('reportes.compras.excel'),
+        ])
     </div>
 </div>
 

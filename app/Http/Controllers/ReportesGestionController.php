@@ -10,6 +10,7 @@ use App\Models\Proveedor;
 use App\Models\Usuario;
 use App\Models\Venta;
 use App\Support\Cantidad;
+use App\Support\Columnas;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -22,6 +23,43 @@ class ReportesGestionController extends Controller
     public const PERIODOS = ['mes' => 'Este mes', 'anterior' => 'Mes anterior', '30' => 'Últimos 30 días', '90' => 'Últimos 3 meses', 'anio' => 'Este año', 'todo' => 'Todo'];
 
     /** Motivos de merma, para agrupar (se reconocen por el texto que se escribió) */
+    /** Qué se puede quitar al exportar el reporte de mermas. */
+    public const COLUMNAS_MERMAS = [
+        'Secciones del PDF' => [
+            'resumen' => 'Resumen (pérdida total e índice)', 'sec_motivo' => 'Pérdida por motivo',
+            'sec_item' => 'Pérdida por insumo o producto', 'sec_detalle' => 'Detalle de cada merma',
+        ],
+        'Columnas del detalle (y del Excel)' => [
+            'fecha' => 'Fecha', 'tipo' => 'Tipo (Excel)', 'cantidad' => 'Cantidad', 'valor' => 'Valor (S/)',
+            'motivo' => 'Motivo', 'detalle' => 'Detalle', 'usuario' => 'Registró',
+        ],
+    ];
+
+    /** Qué se puede quitar al exportar el reporte de compras. */
+    public const COLUMNAS_COMPRAS = [
+        'Secciones del PDF' => [
+            'resumen' => 'Resumen (gasto total y promedio)', 'sec_proveedor' => 'Gasto por proveedor',
+            'sec_insumo' => 'Compras por insumo', 'sec_lista' => 'Lista de compras',
+        ],
+        'Columnas por insumo (y del Excel)' => [
+            'cantidad' => 'Cantidad comprada', 'veces' => 'N.° de compras (Excel)', 'gasto' => 'Gasto sin IGV',
+            'promedio' => 'Precio promedio', 'minmax' => 'Precio mínimo y máximo', 'primero' => 'Primer y último precio',
+            'variacion' => 'Variación del precio', 'proveedores' => 'Proveedores (Excel)',
+        ],
+    ];
+
+    /** Qué se puede quitar al exportar el reporte de ventas. */
+    public const COLUMNAS_VENTAS = [
+        'Secciones del PDF' => [
+            'resumen' => 'Resumen y comparación', 'sec_producto' => 'Ventas por producto',
+            'sec_tiempo' => 'Ventas por día, semana o mes', 'sec_detalles' => 'Por medio de pago, vendedor, hora y cliente',
+        ],
+        'Columnas por producto (y del Excel)' => [
+            'categoria' => 'Categoría (Excel)', 'unidades' => 'Unidades', 'ingreso' => 'Ingreso con IGV', 'neto' => 'Ingreso sin IGV (Excel)',
+            'porcentaje' => '% de las ventas', 'costo' => 'Costo', 'ganancia' => 'Ganancia', 'margen' => 'Margen',
+        ],
+    ];
+
     public const MOTIVOS = ['vencido' => 'Se venció', 'roto' => 'Se rompió o derramó', 'malestado' => 'En mal estado', 'otro' => 'Otro motivo'];
 
     /** @return array{0: ?Carbon, 1: Carbon, 2: string, 3: string} desde, hasta, clave, texto */
@@ -128,7 +166,8 @@ class ReportesGestionController extends Controller
 
     public function mermasPdf(Request $request)
     {
-        return Pdf::loadView('reportes.mermas-pdf', $this->datosMermas($request))->setPaper('a4')->stream('reporte-mermas-' . now()->format('Y-m-d') . '.pdf');
+        $d = $this->datosMermas($request) + ['cols' => Columnas::elegidas($request, self::COLUMNAS_MERMAS)];
+        return Pdf::loadView('reportes.mermas-pdf', $d)->setPaper('a4')->stream('reporte-mermas-' . now()->format('Y-m-d') . '.pdf');
     }
 
     public function mermasExcel(Request $request)
@@ -141,7 +180,9 @@ class ReportesGestionController extends Controller
         $filas[] = [];
         $filas[] = ['TOTAL', '', '', '', '', $d['total'], '', '', ''];
         return Excel::download(new TablaExport('Mermas', ['Fecha', 'Tipo', 'Insumo / producto', 'Cantidad', 'Unidad', 'Valor (S/)', 'Motivo', 'Detalle', 'Registró'],
-            $filas, 'Reporte de mermas — ' . $d['textoPeriodo']), 'reporte-mermas-' . now()->format('Y-m-d') . '.xlsx');
+            $filas, 'Reporte de mermas — ' . $d['textoPeriodo'],
+            ['fecha', 'tipo', null, 'cantidad', 'cantidad', 'valor', 'motivo', 'detalle', 'usuario'], Columnas::elegidas($request, self::COLUMNAS_MERMAS)),
+            'reporte-mermas-' . now()->format('Y-m-d') . '.xlsx');
     }
 
     // ═══════════════════════════════ COMPRAS ═══════════════════════════════
@@ -218,7 +259,8 @@ class ReportesGestionController extends Controller
 
     public function comprasPdf(Request $request)
     {
-        return Pdf::loadView('reportes.compras-pdf', $this->datosCompras($request))->setPaper('a4')->stream('reporte-compras-' . now()->format('Y-m-d') . '.pdf');
+        $d = $this->datosCompras($request) + ['cols' => Columnas::elegidas($request, self::COLUMNAS_COMPRAS)];
+        return Pdf::loadView('reportes.compras-pdf', $d)->setPaper('a4')->stream('reporte-compras-' . now()->format('Y-m-d') . '.pdf');
     }
 
     public function comprasExcel(Request $request)
@@ -233,7 +275,9 @@ class ReportesGestionController extends Controller
         $filas[] = ['TOTAL con IGV', '', '', $d['tot']['n'] . ' compras', $d['tot']['total'], '', '', '', '', '', '', ''];
         return Excel::download(new TablaExport('Compras por insumo',
             ['Insumo', 'Cantidad', 'Unidad', 'Compras', 'Gasto sin IGV (S/)', 'Precio prom.', 'Precio mín.', 'Precio máx.', 'Primer precio', 'Último precio', 'Variación', 'Proveedores'],
-            $filas, 'Reporte de compras — ' . $d['textoPeriodo']), 'reporte-compras-' . now()->format('Y-m-d') . '.xlsx');
+            $filas, 'Reporte de compras — ' . $d['textoPeriodo'],
+            [null, 'cantidad', 'cantidad', 'veces', 'gasto', 'promedio', 'minmax', 'minmax', 'primero', 'primero', 'variacion', 'proveedores'],
+            Columnas::elegidas($request, self::COLUMNAS_COMPRAS)), 'reporte-compras-' . now()->format('Y-m-d') . '.xlsx');
     }
 
     // ═══════════════════════════════ VENTAS ═══════════════════════════════
@@ -348,7 +392,8 @@ class ReportesGestionController extends Controller
 
     public function ventasPdf(Request $request)
     {
-        return Pdf::loadView('reportes.ventas-pdf', $this->datosVentas($request))->setPaper('a4')->stream('reporte-ventas-' . now()->format('Y-m-d') . '.pdf');
+        $d = $this->datosVentas($request) + ['cols' => Columnas::elegidas($request, self::COLUMNAS_VENTAS)];
+        return Pdf::loadView('reportes.ventas-pdf', $d)->setPaper('a4')->stream('reporte-ventas-' . now()->format('Y-m-d') . '.pdf');
     }
 
     public function ventasExcel(Request $request)
@@ -364,6 +409,8 @@ class ReportesGestionController extends Controller
             $d['tot']['margen'] !== null ? $d['tot']['margen'] . '%' : '', $d['tot']['n'] . ' ventas'];
         return Excel::download(new TablaExport('Ventas por producto',
             ['Producto', 'Categoría', 'Unidades', 'Ingreso con IGV (S/)', 'Ingreso sin IGV (S/)', 'Costo (S/)', 'Ganancia (S/)', 'Margen', '% de las ventas'],
-            $filas, 'Reporte de ventas — ' . $d['textoPeriodo']), 'reporte-ventas-' . now()->format('Y-m-d') . '.xlsx');
+            $filas, 'Reporte de ventas — ' . $d['textoPeriodo'],
+            [null, 'categoria', 'unidades', 'ingreso', 'neto', 'costo', 'ganancia', 'margen', 'porcentaje'],
+            Columnas::elegidas($request, self::COLUMNAS_VENTAS)), 'reporte-ventas-' . now()->format('Y-m-d') . '.xlsx');
     }
 }

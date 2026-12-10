@@ -11,6 +11,7 @@ use App\Models\Venta;
 use App\Support\TablaFiltro;
 use App\Models\MovimientoInventario;
 use App\Support\CierreDiario;
+use App\Support\Columnas;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -24,6 +25,16 @@ use Maatwebsite\Excel\Facades\Excel;
  */
 class CierreInventarioController extends Controller
 {
+    /** Qué se puede quitar al exportar el cierre (el nombre del insumo o producto siempre sale). */
+    public const COLUMNAS = [
+        'Secciones del PDF' => ['resumen' => 'Resumen del día', 'firmas' => 'Espacio para firmas'],
+        'Columnas' => [
+            'inicial' => 'Saldo inicial', 'entradas' => 'Entradas', 'salidas' => 'Salidas', 'ajustes' => 'Ajustes',
+            'final' => 'Saldo final', 'costo' => 'Costo unitario', 'valor' => 'Valor', 'estado' => 'Estado / observación',
+            'movimientos' => 'N.° de movimientos (Excel)',
+        ],
+    ];
+
     public const FILTROS = ['todos' => 'Todos los insumos', 'movimiento' => 'Solo con movimiento', 'bajo' => 'Bajo el mínimo', 'descuadre' => 'No cuadran'];
 
     private function dia(Request $request): Carbon
@@ -176,6 +187,7 @@ class CierreInventarioController extends Controller
     public function pdf(Request $request)
     {
         $datos = $this->datos($request);
+        $datos['cols'] = Columnas::elegidas($request, self::COLUMNAS);
         $nombre = 'cierre-inventario-' . $datos['dia']->format('Y-m-d') . '.pdf';
         return Pdf::loadView('reportes.cierre-pdf', $datos)->setPaper('a4', 'landscape')->stream($nombre);
     }
@@ -197,6 +209,7 @@ class CierreInventarioController extends Controller
 
         return Excel::download(new TablaExport('Cierre ' . $d['dia']->format('d-m-Y'),
             [$esProd ? 'Producto' : 'Insumo', 'Unidad', 'Saldo inicial', 'Entradas', 'Salidas', 'Ajustes', 'Saldo final', 'Costo unit. (S/)', 'Valor final (S/)', 'Movimientos', 'Estado'],
-            $filas, $titulo), ($esProd ? 'cierre-productos-' : 'cierre-inventario-') . $d['dia']->format('Y-m-d') . '.xlsx');
+            $filas, $titulo, [null, null, 'inicial', 'entradas', 'salidas', 'ajustes', 'final', 'costo', 'valor', 'movimientos', 'estado'],
+            Columnas::elegidas($request, self::COLUMNAS)), ($esProd ? 'cierre-productos-' : 'cierre-inventario-') . $d['dia']->format('Y-m-d') . '.xlsx');
     }
 }

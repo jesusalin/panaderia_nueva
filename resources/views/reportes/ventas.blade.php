@@ -44,8 +44,11 @@
         <p>Cuánto se vendió, qué se vende más, a qué hora y cuánto se gana · {{ $textoPeriodo }}</p>
     </div>
     <div class="toolbar-actions rp-acciones-exp">
-        <a href="{{ route('reportes.ventas.pdf', $q) }}" target="_blank" class="btn btn-light"><i class="fas fa-file-pdf mr-1 text-danger"></i>PDF</a>
-        <a href="{{ route('reportes.ventas.excel', $q) }}" class="btn btn-light"><i class="fas fa-file-excel mr-1 text-success"></i>Excel</a>
+        @include('partials.exportar-columnas', [
+            'id' => 'rep-ventas', 'fija' => 'Producto', 'boton' => 'btn-light',
+            'columnas' => \App\Http\Controllers\ReportesGestionController::COLUMNAS_VENTAS,
+            'pdf' => route('reportes.ventas.pdf'), 'excel' => route('reportes.ventas.excel'),
+        ])
     </div>
 </div>
 

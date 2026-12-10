@@ -19,6 +19,13 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class VentasController extends Controller
 {
+    /** Columnas que se pueden quitar al exportar la lista de ventas a Excel (el N.° de venta siempre sale). */
+    public const COLUMNAS_EXCEL = [
+        'fecha' => 'Fecha', 'cliente' => 'Cliente', 'vendedor' => 'Vendedor', 'pago' => 'Medio de pago',
+        'operacion' => 'N.° de operación', 'gravada' => 'Op. gravada (sin IGV)', 'igv' => 'IGV', 'total' => 'Total',
+        'recibido' => 'Recibido', 'vuelto' => 'Vuelto', 'estado' => 'Estado', 'motivo' => 'Motivo de anulación',
+    ];
+
     public const PERIODOS = ['hoy' => 'Hoy', 'ayer' => 'Ayer', '7' => '7 días', 'mes' => 'Este mes', 'todo' => 'Todo'];
 
     /** Rango de fechas del filtro (null = sin límite) */
@@ -213,7 +220,7 @@ class VentasController extends Controller
         $fd = $desde?->toDateString() ?? $request->get('fecha_desde');
         $fh = $hasta?->toDateString() ?? $request->get('fecha_hasta');
         $nombre = 'ventas' . ($fd || $fh ? "_{$fd}_a_{$fh}" : '') . '.xlsx';
-        return Excel::download(new VentasExport($fd, $fh), $nombre);
+        return Excel::download(new VentasExport($fd, $fh, \App\Support\Columnas::elegidas($request, self::COLUMNAS_EXCEL)), $nombre);
     }
 
     // ─────────────────────────────── ANULAR ───────────────────────────────

@@ -46,6 +46,17 @@ class Marca
         return self::personalizado() ? self::logoUrl() : asset(self::FAVICON_ORIGINAL);
     }
 
+    /** Ruta del logo en el disco del servidor, para meterlo en los PDF y en los Excel. */
+    public static function logoRuta(): string
+    {
+        $logo = self::logoSubido();
+        if ($logo) {
+            $ruta = Storage::disk('public')->path($logo['ruta']);
+            if (is_file($ruta)) return $ruta;
+        }
+        return public_path(self::LOGO_ORIGINAL);
+    }
+
     /** Se llama al cambiar el logo, para que la misma petición ya vea el nuevo. */
     public static function olvidar(): void
     {

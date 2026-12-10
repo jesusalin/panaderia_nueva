@@ -67,7 +67,7 @@
 <div class="pdx">
     <div class="pdx-hero">
         <div class="pdx-foto">
-            @if($p->imagen)<img src="{{ asset('storage/' . $p->imagen) }}" alt="{{ $p->nombre }}">@else<i class="fas {{ $icono }}"></i>@endif
+            @if($p->imagen)<img src="{{ $p->foto_url }}" alt="{{ $p->nombre }}">@else<i class="fas {{ $icono }}"></i>@endif
         </div>
         <div>
             <div class="ph-num">Producción #{{ $produccion->id }} · {{ $p->categoria->nombre ?? 'Sin categoría' }}</div>

@@ -102,7 +102,7 @@
             <span class="clic-ver">Ver ficha <i class="fas fa-chevron-right ml-1"></i></span>
             <a href="{{ route('productos.show', $p) }}" class="item-card-media prod-media" title="Ver ficha del producto">
                 @if($p->imagen)
-                    <img src="{{ asset('storage/'.$p->imagen) }}" alt="{{ $p->nombre }}">
+                    <img src="{{ $p->foto_url }}" alt="{{ $p->nombre }}">
                 @else
                     <i class="fas {{ $icono }}"></i>
                 @endif

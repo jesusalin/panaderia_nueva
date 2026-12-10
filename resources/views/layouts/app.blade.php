@@ -3,6 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- Si una foto real de ejemplo (Wikimedia Commons) no carga, se muestra su dibujo de respaldo --}}
+    <script>
+    (function () {
+        var respaldo = @json(\App\Support\FotosEjemplo::respaldos());
+        document.addEventListener('error', function (e) {
+            var img = e.target;
+            if (!img || img.tagName !== 'IMG' || img.dataset.respaldo) return;
+            var r = respaldo[img.getAttribute('src')];
+            if (r) {
+                img.dataset.respaldo = '1'; img.src = r;
+                var c = img.parentNode && img.parentNode.querySelector('.pf-credito'); if (c) c.remove();  // ya no es la foto de Commons
+            }
+        }, true);
+    })();
+    </script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Panel') — Muruwasi</title>
     <link rel="icon" type="image/png" href="{{ \App\Support\Marca::faviconUrl() }}">
@@ -1348,7 +1363,8 @@
                 b.style.right = (document.documentElement.clientWidth - r.right + margen) + 'px';
                 alto = Math.max(alto, b.offsetHeight);
             });
-            if (pie) pie.style.marginBottom = alto + 'px'; else cont.style.paddingBottom = alto + 'px';
+            // el pie crece por debajo (mismo color) en vez de dejar un hueco gris detrás de la barra
+            if (pie) pie.style.setProperty('--barra', alto + 'px'); else cont.style.paddingBottom = alto + 'px';
         }
         ajustar();
         window.addEventListener('resize', ajustar);

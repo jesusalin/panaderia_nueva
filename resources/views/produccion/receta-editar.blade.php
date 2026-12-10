@@ -76,7 +76,7 @@
 <div class="re">
     <div class="re-hero">
         <div class="rh-foto">
-            @if($producto->imagen)<img src="{{ asset('storage/' . $producto->imagen) }}" alt="">@else<i class="fas {{ $producto->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
+            @if($producto->imagen)<img src="{{ $producto->foto_url }}" alt="">@else<i class="fas {{ $producto->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
         </div>
         <div>
             <small>{{ $producto->receta ? 'Editar receta' : 'Nueva receta' }} · {{ $producto->categoria->nombre ?? 'Sin categoría' }}</small>

@@ -147,7 +147,7 @@
                     <div class="d-flex align-items-center gap-2">
                         <div class="row-icon prod-icon">
                             @if($p->producto->imagen)
-                                <img src="{{ asset('storage/'.$p->producto->imagen) }}" alt="{{ $p->producto->nombre }}">
+                                <img src="{{ $p->producto->foto_url }}" alt="{{ $p->producto->nombre }}">
                             @else
                                 <i class="fas {{ $iconoProd }}"></i>
                             @endif

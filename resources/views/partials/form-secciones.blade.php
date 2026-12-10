@@ -41,6 +41,10 @@
     .pfm-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
     .pfm-drop i { font-size: 1.4rem; color: var(--m-brand-text); display: block; margin-bottom: .3rem; }
     body.dark-mode .pfm-drop { border-color: var(--m-border); }
+    .pfm-enlace { margin: .1rem 0 .6rem; }
+    .pfm-enlace-o { display: flex; align-items: center; gap: .5rem; font-size: .74rem; color: var(--m-muted); margin-bottom: .35rem; }
+    .pfm-enlace-o::before, .pfm-enlace-o::after { content: ""; flex: 1; height: 1px; background: var(--m-border); }
+    .pfm-enlace small { font-size: .72rem; line-height: 1.35; }
 
     .pfm-precios { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     @media (max-width: 576px) { .pfm-precios { grid-template-columns: 1fr; } }

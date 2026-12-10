@@ -11,7 +11,7 @@
 @section('content')
 <div class="pfm-hero" style="--cat: {{ $producto->categoria->color_final ?? 'var(--m-brand)' }}">
     <div class="ph-foto">
-        @if($producto->imagen)<img src="{{ asset('storage/' . $producto->imagen) }}" alt="">@else<i class="fas {{ $producto->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
+        @if($producto->imagen)<img src="{{ $producto->foto_url }}" alt="">@else<i class="fas {{ $producto->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
     </div>
     <div>
         <small>Editar producto · {{ $producto->categoria->nombre ?? 'Sin categoría' }}</small>

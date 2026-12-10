@@ -70,6 +70,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('apariencia', [AparienciaController::class, 'index'])->name('apariencia.index');
         Route::post('apariencia/logo', [AparienciaController::class, 'guardarLogo'])->name('apariencia.logo.guardar');
         Route::delete('apariencia/logo', [AparienciaController::class, 'quitarLogo'])->name('apariencia.logo.quitar');
+        Route::post('apariencia/animaciones', [AparienciaController::class, 'animaciones'])->name('apariencia.animaciones');
     });
 
     // Cada pantalla tiene su propio permiso ("modulo.pantalla"), así el admin elige

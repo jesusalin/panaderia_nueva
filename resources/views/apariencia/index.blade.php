@@ -20,6 +20,9 @@
     .ap-subir i { font-size: 1.3rem; color: var(--m-brand-text); display: block; margin-bottom: .3rem; }
     .ap-subir b { display: block; font-size: .9rem; }
     .ap-subir small { color: var(--m-muted); }
+    .ap-enlace { margin: .8rem 0 .2rem; }
+    .ap-enlace-o { display: flex; align-items: center; gap: .5rem; font-size: .78rem; color: var(--m-muted); margin-bottom: .4rem; }
+    .ap-enlace-o::before, .ap-enlace-o::after { content: ""; flex: 1; height: 1px; background: var(--m-border); }
     .ap-subir input { position: absolute; width: 1px; height: 1px; opacity: 0; }
     .ap-consejos { font-size: .8rem; color: var(--m-muted); margin: .8rem 0 0; padding-left: 1.1rem; }
     .ap-acciones { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--m-border); }
@@ -37,6 +40,11 @@
     .pv-login b { display: block; font-size: 1.25rem; font-weight: 800; margin-top: .5rem; font-variation-settings: 'wdth' 115; }
     .pv-tab { display: inline-flex; align-items: center; gap: .5rem; background: var(--m-surface-2); border: 1px solid var(--m-border); border-bottom: 0; border-radius: 9px 9px 0 0; padding: .45rem .9rem; font-size: .8rem; color: var(--m-text-2); }
     .pv-tab img { width: 16px; height: 16px; border-radius: 3px; object-fit: cover; }
+    .ap-mov { margin-top: 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .ap-mov > div > p { margin: 0; font-size: .84rem; color: var(--m-muted); }
+    .ap-mov-form { display: flex; align-items: center; gap: .8rem; }
+    .ap-mov-estado { font-size: .8rem; font-weight: 700; color: var(--m-muted); }
+    .ap-mov-estado.on { color: var(--m-success-text, var(--m-success)); }
     .ap-nota { font-size: .8rem; color: var(--m-muted); margin-top: .9rem; }
 </style>
 @endpush
@@ -45,7 +53,7 @@
 <div class="page-toolbar">
     <div>
         <h2><i class="fas fa-palette mr-2 text-primary"></i>Apariencia</h2>
-        <p>El logo de la panadería: sale en el menú, en el inicio de sesión y en la pestaña del navegador</p>
+        <p>El logo de la panadería y el movimiento de los adornos</p>
     </div>
 </div>
 
@@ -68,9 +76,18 @@
                 <i class="fas fa-cloud-upload-alt"></i>
                 <b id="apNombre">Elegir imagen del logo</b>
                 <small>JPG, PNG o WEBP · hasta 2 MB</small>
-                <input type="file" name="logo" id="apArchivo" accept="image/png,image/jpeg,image/webp" required>
+                <input type="file" name="logo" id="apArchivo" accept="image/png,image/jpeg,image/webp">
             </label>
             @error('logo')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+            <div class="ap-enlace">
+                <span class="ap-enlace-o">o pega el enlace de una imagen</span>
+                <div class="input-group">
+                    <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-link"></i></span></div>
+                    <input type="url" name="logo_url" id="apUrl" class="form-control @error('logo_url') is-invalid @enderror"
+                           value="{{ old('logo_url') }}" placeholder="https://…/logo.png" inputmode="url" autocomplete="off">
+                </div>
+                @error('logo_url')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+            </div>
             <ul class="ap-consejos">
                 <li>Mejor si es <b>cuadrada</b> (por ejemplo 300 × 300 px): se muestra dentro de un círculo.</li>
                 <li>Deja un poco de margen alrededor del dibujo para que no se corten los bordes.</li>
@@ -112,6 +129,20 @@
         <p class="ap-nota">Si después de guardar ves el logo anterior en la pestaña, recarga la página (Ctrl + F5): el navegador guarda ese ícono un rato.</p>
     </div>
 </div>
+<div class="ap-card ap-mov">
+    <div>
+        <h5>Movimiento de los adornos</h5>
+        <p>Los postres del fondo y las espigas de trigo se mueven suavemente. Si distrae o la computadora es lenta, apágalo.</p>
+    </div>
+    <form action="{{ route('apariencia.animaciones') }}" method="POST" class="ap-mov-form">
+        @csrf
+        <input type="hidden" name="animados" value="{{ $animados ? 0 : 1 }}">
+        <button type="submit" class="btn {{ $animados ? 'btn-outline-secondary' : 'btn-primary' }}">
+            <i class="fas {{ $animados ? 'fa-pause' : 'fa-play' }} mr-1"></i>{{ $animados ? 'Detener el movimiento' : 'Activar el movimiento' }}
+        </button>
+        <span class="ap-mov-estado {{ $animados ? 'on' : '' }}">{{ $animados ? 'En movimiento' : 'Quieto' }}</span>
+    </form>
+</div>
 @endsection
 
 @push('scripts')
@@ -138,7 +169,32 @@
         nombre.textContent = f.name;
         estado.textContent = 'Así se verá el logo nuevo. Pulsa "Guardar logo" para dejarlo.'; estado.style.color = '';
         guardar.disabled = false;
+        urlIn.value = '';
     });
+
+    // Logo por enlace: vista previa al momento; el servidor la descarga al guardar
+    var urlIn = document.getElementById('apUrl'), t;
+    urlIn.addEventListener('input', function () {
+        clearTimeout(t);
+        var url = urlIn.value.trim();
+        t = setTimeout(function () {
+            guardar.disabled = true;
+            if (!/^https?:\/\//i.test(url)) { estado.textContent = url ? 'Pega un enlace que empiece con http:// o https://' : ''; return; }
+            var img = new Image();
+            img.onload = function () {
+                document.querySelectorAll('.js-previa').forEach(function (el) { el.src = url; });
+                archivo.value = ''; nombre.textContent = 'Elegir imagen del logo';
+                estado.textContent = 'Así se verá el logo nuevo. Pulsa "Guardar logo" para dejarlo.'; estado.style.color = '';
+                guardar.disabled = false;
+            };
+            img.onerror = function () {
+                estado.textContent = 'Ese enlace no muestra una imagen. Copia la dirección de la imagen, no la de la página.';
+                estado.style.color = 'var(--m-danger-text)';
+            };
+            img.src = url;
+        }, 350);
+    });
+    if (urlIn.value) urlIn.dispatchEvent(new Event('input'));
 })();
 </script>
 @endpush

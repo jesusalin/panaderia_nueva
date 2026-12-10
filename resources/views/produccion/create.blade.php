@@ -267,9 +267,9 @@
                         <input type="radio" name="id_producto" value="{{ $p->id }}" {{ $elegido ? 'checked' : '' }} {{ $tieneReceta ? '' : 'disabled' }}
                                data-nombre="{{ $p->nombre }}" data-categoria="{{ $p->categoria->nombre ?? 'Sin categoría' }}"
                                data-icono="{{ $p->categoria->icono_final ?? 'fa-bread-slice' }}" data-color="{{ $p->categoria->color_final ?? 'var(--m-brand)' }}"
-                               data-imagen="{{ $p->imagen ? asset('storage/'.$p->imagen) : '' }}" data-rend="{{ $p->receta->rendimiento ?? 1 }}">
+                               data-imagen="{{ $p->imagen ? $p->foto_url : '' }}" data-rend="{{ $p->receta->rendimiento ?? 1 }}">
                         <span class="t">
-                            <span class="ti">@if($p->imagen)<img src="{{ asset('storage/'.$p->imagen) }}" alt="">@else<i class="fas {{ $p->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif</span>
+                            <span class="ti">@if($p->imagen)<img src="{{ $p->foto_url }}" alt="">@else<i class="fas {{ $p->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif</span>
                             <span>
                                 <span class="tn d-block">{{ $p->nombre }}</span>
                                 <span class="ts {{ $p->tieneStockBajo() ? 'bajo' : '' }}">stock {{ $p->stock_actual }} / mín. {{ $p->stock_minimo }}</span>

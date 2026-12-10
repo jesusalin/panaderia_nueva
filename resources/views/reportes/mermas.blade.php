@@ -21,8 +21,11 @@
         <p>Lo que se perdió (vencido, roto o en mal estado) y cuánto costó · {{ $textoPeriodo }}</p>
     </div>
     <div class="toolbar-actions rp-acciones-exp">
-        <a href="{{ route('reportes.mermas.pdf', $q) }}" target="_blank" class="btn btn-light"><i class="fas fa-file-pdf mr-1 text-danger"></i>PDF</a>
-        <a href="{{ route('reportes.mermas.excel', $q) }}" class="btn btn-light"><i class="fas fa-file-excel mr-1 text-success"></i>Excel</a>
+        @include('partials.exportar-columnas', [
+            'id' => 'mermas', 'fija' => 'Insumo / producto', 'boton' => 'btn-light',
+            'columnas' => \App\Http\Controllers\ReportesGestionController::COLUMNAS_MERMAS,
+            'pdf' => route('reportes.mermas.pdf'), 'excel' => route('reportes.mermas.excel'),
+        ])
     </div>
 </div>
 

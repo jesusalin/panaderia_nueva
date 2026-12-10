@@ -10,6 +10,9 @@
     .pf-head { background: var(--m-surface); border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.05); overflow: hidden; display: flex; flex-wrap: wrap; margin-bottom: 1.2rem; }
     .pf-img { width: 220px; min-height: 180px; background: linear-gradient(135deg, var(--m-ink-deep), var(--cat-color)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 3.2rem; flex-shrink: 0; }
     .pf-img img { width: 100%; height: 100%; object-fit: cover; }
+    .pf-img { position: relative; }
+    .pf-credito { position: absolute; left: 0; right: 0; bottom: 0; padding: .15rem .35rem; font-size: .6rem; line-height: 1.2; text-align: center; color: #fff !important; background: rgba(20, 24, 50, .55); text-decoration: none; }
+    .pf-credito:hover { color: #fff !important; text-decoration: underline; }
     .pf-info { flex: 1; padding: 1.3rem 1.5rem; min-width: 260px; }
     .pf-cat { font-size: .78rem; font-weight: 800; color: color-mix(in srgb, var(--cat-color) 60%, var(--m-text)); }
     body.dark-mode .pf-cat { color: color-mix(in srgb, var(--cat-color) 60%, #fff); }
@@ -63,7 +66,10 @@
 <div class="pf-head" style="--cat-color: {{ $color }}">
     <div class="pf-img">
         @if($producto->imagen)
-            <img src="{{ asset('storage/' . $producto->imagen) }}" alt="{{ $producto->nombre }}">
+            <img src="{{ $producto->foto_url }}" alt="{{ $producto->nombre }}">
+            @if($credito = \App\Support\FotosEjemplo::creditoDe($producto->imagen))
+                <a href="{{ $credito }}" target="_blank" rel="noopener" class="pf-credito" title="Autor y licencia de la foto">Foto: Wikimedia Commons</a>
+            @endif
         @else
             <i class="fas {{ $producto->categoria->icono_final ?? 'fa-bread-slice' }}"></i>
         @endif

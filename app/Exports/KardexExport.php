@@ -7,6 +7,8 @@ use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
@@ -19,7 +21,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  *   fila 3: saldo inicial del periodo
  *   fila 4+: movimientos (entradas, salidas y ajustes ya normalizados)
  */
-class KardexExport implements FromArray, WithStyles, WithColumnWidths, WithTitle
+class KardexExport implements FromArray, WithStyles, WithColumnWidths, WithTitle, WithEvents
 {
     public function __construct(
         protected $item,
@@ -27,14 +29,34 @@ class KardexExport implements FromArray, WithStyles, WithColumnWidths, WithTitle
         protected string $unidad,
         protected float $saldoInicial = 0,
         protected ?string $filtro = null,
+        protected ?array $cols = null,   // columnas elegidas al exportar (null = todas)
     ) {}
+
+    /** Columnas de la hoja: [clave de la elección (null = siempre), título, ancho]. */
+    private const COLUMNAS = [
+        [null, 'Fecha', 16], ['tipo', 'Tipo', 14], ['motivo', 'Motivo', 18], ['entrada', 'Entrada', 11],
+        ['salida', 'Salida', 11], ['saldo', 'Saldo', 16], ['usuario', 'Usuario', 18], ['detalle', 'Observación', 40],
+    ];
+
+    /** Índices de las columnas que salen. */
+    private function quedan(): array
+    {
+        return array_keys(array_filter(self::COLUMNAS, fn ($c) => $c[0] === null || $this->cols === null || in_array($c[0], $this->cols, true)));
+    }
+
+    private function recortar(array $fila): array
+    {
+        return array_map(fn ($i) => $fila[$i] ?? '', $this->quedan());
+    }
 
     public function array(): array
     {
+        $saldo = round($this->saldoInicial, 3) . ' ' . $this->unidad;
+        $conSaldo = in_array(5, $this->quedan(), true);
         $filas = [
-            ["Kardex: {$this->item->nombre}" . ($this->filtro ? "  —  {$this->filtro}" : ''), '', '', '', '', '', '', ''],
-            ['Fecha', 'Tipo', 'Motivo', 'Entrada', 'Salida', 'Saldo', 'Usuario', 'Observación'],
-            ['', 'Saldo inicial', '', '', '', round($this->saldoInicial, 3) . ' ' . $this->unidad, '', ''],
+            ["Kardex: {$this->item->nombre}" . ($this->filtro ? "  —  {$this->filtro}" : '')],
+            array_column(self::COLUMNAS, 1),
+            [$conSaldo ? 'Saldo inicial' : "Saldo inicial: {$saldo}", '', '', '', '', $conSaldo ? $saldo : '', '', ''],
         ];
 
         foreach ($this->movimientos as $mov) {
@@ -50,23 +72,27 @@ class KardexExport implements FromArray, WithStyles, WithColumnWidths, WithTitle
             ];
         }
 
-        return $filas;
+        $filas[0] = array_pad($filas[0], 8, '');
+        return array_map(fn ($f) => $this->recortar($f), $filas);
     }
 
     public function columnWidths(): array
     {
-        return ['A' => 16, 'B' => 14, 'C' => 18, 'D' => 11, 'E' => 11, 'F' => 16, 'G' => 18, 'H' => 40];
+        $anchos = [];
+        foreach ($this->quedan() as $n => $i) {
+            $anchos[\PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($n + 1)] = self::COLUMNAS[$i][2];
+        }
+        return $anchos;
     }
 
     public function styles(Worksheet $sheet)
     {
-        return [
-            1 => ['font' => ['bold' => true, 'size' => 13]],
-            2 => ['font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                  'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => '1A1A2E']]],
-            3 => ['font' => ['bold' => true, 'italic' => true],
-                  'fill' => ['fillType' => 'solid', 'startColor' => ['rgb' => 'F4F1EE']]],
-        ];
+        return [];
+    }
+
+    public function registerEvents(): array
+    {
+        return [AfterSheet::class => fn (AfterSheet $e) => FormatoExcel::aplicar($e->sheet->getDelegate(), 'Kardex: ' . $this->item->nombre, 'Entradas, salidas y saldo en ' . $this->unidad . ($this->filtro ? '  ·  ' . $this->filtro : ''), 2)];
     }
 
     public function title(): string

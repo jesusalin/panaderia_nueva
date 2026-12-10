@@ -76,8 +76,11 @@
         <p>Saldo inicial, entradas, salidas, ajustes y saldo final del día — de insumos y de productos terminados</p>
     </div>
     <div class="toolbar-actions rp-acciones-exp">
-        <a href="{{ route('reportes.cierre.pdf', $q) }}" target="_blank" class="btn btn-light js-exp-cierre"><i class="fas fa-file-pdf mr-1 text-danger"></i>PDF</a>
-        <a href="{{ route('reportes.cierre.excel', $q) }}" class="btn btn-light js-exp-cierre"><i class="fas fa-file-excel mr-1 text-success"></i>Excel</a>
+        @include('partials.exportar-columnas', [
+            'id' => 'cierre', 'fija' => $esProd ? 'Producto' : 'Insumo', 'boton' => 'btn-light', 'clase' => 'js-exp-cierre',
+            'columnas' => \App\Http\Controllers\CierreInventarioController::COLUMNAS,
+            'pdf' => route('reportes.cierre.pdf'), 'excel' => route('reportes.cierre.excel'),
+        ])
     </div>
 </div>
 

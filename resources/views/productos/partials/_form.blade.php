@@ -51,7 +51,7 @@
             <div class="pfm-card-body">
                 <div class="pfm-foto">
                     <div class="pfm-foto-vista" id="fotoVista">
-                        @if($p && $p->imagen)<img src="{{ asset('storage/' . $p->imagen) }}" alt="">@else<i class="fas {{ $p->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
+                        @if($p && $p->imagen)<img src="{{ $p->foto_url }}" alt="">@else<i class="fas {{ $p->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
                     </div>
                     <div>
                         <label class="pfm-drop mb-2" id="fotoDrop">
@@ -60,6 +60,16 @@
                             <span id="fotoTexto">{{ $p && $p->imagen ? 'Haz clic o arrastra otra foto para cambiarla' : 'Haz clic o arrastra una foto del producto' }}</span>
                         </label>
                         @error('imagen')<div class="text-danger small">{{ $message }}</div>@enderror
+                        <div class="pfm-enlace">
+                            <span class="pfm-enlace-o">o pega el enlace de una foto</span>
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-link"></i></span></div>
+                                <input type="url" name="imagen_url" id="inImagenUrl" class="form-control @error('imagen_url') is-invalid @enderror"
+                                       value="{{ old('imagen_url') }}" placeholder="https://…/foto.jpg" inputmode="url" autocomplete="off">
+                            </div>
+                            <small class="text-muted d-block mt-1" id="fotoUrlAyuda">En Google Imágenes: clic derecho en la foto › «Copiar dirección de la imagen».</small>
+                            @error('imagen_url')<div class="text-danger small">{{ $message }}</div>@enderror
+                        </div>
                         @if($p && $p->imagen)
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox" class="custom-control-input" id="quitarImagen" name="quitar_imagen" value="1">
@@ -162,7 +172,7 @@
         <span class="preview-label"><i class="fas fa-eye mr-1"></i>Así se verá en el catálogo</span>
         <div class="item-card">
             <div class="item-card-media" id="prevMedia">
-                @if($p && $p->imagen)<img src="{{ asset('storage/' . $p->imagen) }}" alt="">@else<i class="fas {{ $p->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
+                @if($p && $p->imagen)<img src="{{ $p->foto_url }}" alt="">@else<i class="fas {{ $p->categoria->icono_final ?? 'fa-bread-slice' }}"></i>@endif
             </div>
             <div class="item-card-body">
                 <div class="item-card-cat" id="prevCat">{{ $p->categoria->nombre ?? 'Categoría' }}</div>
@@ -279,8 +289,35 @@
             $('prevMedia').innerHTML = `<img src="${e.target.result}" alt="">`;
             $('fotoTexto').textContent = f.name + ' — se guardará al pulsar Guardar';
             const q = $('quitarImagen'); if (q) q.checked = false;
+            $('inImagenUrl').value = '';
         };
         r.readAsDataURL(f);
+    });
+
+    // Foto por enlace: se ve al momento; el servidor la descarga al guardar
+    const fotoOriginal = $('fotoVista').innerHTML, prevOriginal = $('prevMedia').innerHTML;
+    const ayudaUrl = $('fotoUrlAyuda'), ayudaTxt = ayudaUrl.textContent;
+    let tUrl;
+    $('inImagenUrl').addEventListener('input', function () {
+        clearTimeout(tUrl);
+        const url = this.value.trim();
+        tUrl = setTimeout(() => {
+            ayudaUrl.classList.remove('text-danger'); ayudaUrl.classList.add('text-muted'); ayudaUrl.textContent = ayudaTxt;
+            if (!/^https?:\/\//i.test(url)) { $('fotoVista').innerHTML = fotoOriginal; $('prevMedia').innerHTML = prevOriginal; return; }
+            const img = new Image();
+            img.onload = () => {
+                $('fotoVista').innerHTML = `<img src="${img.src}" alt="">`;
+                $('prevMedia').innerHTML = `<img src="${img.src}" alt="">`;
+                ayudaUrl.textContent = 'Foto encontrada: se guardará al pulsar Guardar.';
+                $('inImagen').value = ''; $('fotoTexto').textContent = 'Haz clic o arrastra una foto del producto';
+                const q = $('quitarImagen'); if (q) q.checked = false;
+            };
+            img.onerror = () => {
+                ayudaUrl.classList.remove('text-muted'); ayudaUrl.classList.add('text-danger');
+                ayudaUrl.textContent = 'Ese enlace no muestra una imagen. Copia la dirección de la imagen, no la de la página.';
+            };
+            img.src = url;
+        }, 350);
     });
 
     pintar();
