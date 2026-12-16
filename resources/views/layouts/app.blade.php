@@ -1172,6 +1172,26 @@
                                 if (cuerpo) cuerpo.style.display = '';
                             });
                         } catch (e) {}
+                        // El menú queda en la misma posición al cambiar de página (antes volvía
+                        // arriba: cada página nueva dibuja el menú desde cero con scroll 0).
+                        // Se guarda al elegir un ítem y se aplica aquí, antes de pintar.
+                        var lateral = raiz.closest('.main-sidebar');
+                        if (lateral) {
+                            var CLAVE_SCROLL = 'panaderia_menu_scroll';
+                            var guardarScroll = function () {
+                                try { sessionStorage.setItem(CLAVE_SCROLL, String(lateral.scrollTop)); } catch (e) {}
+                            };
+                            var y = null;
+                            try { y = sessionStorage.getItem(CLAVE_SCROLL); } catch (e) {}
+                            if (y !== null) {
+                                lateral.scrollTop = parseInt(y, 10) || 0;
+                            } else {
+                                var activo = raiz.querySelector('.nav-link.active');
+                                if (activo) activo.scrollIntoView({ block: 'nearest' });
+                            }
+                            raiz.addEventListener('click', function (e) { if (e.target.closest('a[href]')) guardarScroll(); });
+                            window.addEventListener('pagehide', guardarScroll);
+                        }
                         return { aplicar: aplicar, leer: leer, listas: listas };
                     })();
                 </script>
