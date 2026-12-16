@@ -76,10 +76,11 @@
     @if(request('buscar') || request('categoria') || request('estado') || request('stock') || request('orden'))
         <a href="{{ route('productos.index') }}" class="btn btn-light text-muted"><i class="fas fa-times mr-1"></i>Limpiar</a>
     @endif
+    @include('partials.vista-cambio', ['clave' => 'productos'])
 </form>
 
 @if($productos->count() > 0)
-<div class="card-grid">
+<div class="card-grid vista-tarjetas">
     @foreach($productos as $p)
         @php
             $icono = $p->categoria->icono_final ?? 'fa-bread-slice';
@@ -89,14 +90,6 @@
             $tope = max(1, $p->stock_minimo * 3);
             $pct = min(100, round($p->stock_actual / $tope * 100));
             $nivel = $p->estaAgotado() ? 'agotado' : ($p->tieneStockBajo() ? 'bajo' : 'ok');
-        @endphp
-        @php
-            $usosProducto = [];
-            if ($p->venta_detalles_count > 0) $usosProducto[] = $p->venta_detalles_count . ' venta(s)';
-            if ($p->producciones_count > 0)   $usosProducto[] = $p->producciones_count . ' producción(es)';
-            if ($p->receta_count > 0)         $usosProducto[] = 'una receta';
-            if ($p->kardex_count > 0)         $usosProducto[] = 'movimientos de kardex';
-            $bloqueadoProducto = count($usosProducto) > 0;
         @endphp
         <div class="item-card clic-tarjeta {{ $p->estado !== 'activo' ? 'is-inactive' : '' }}" style="--cat-color: {{ $color }}" data-href="{{ route('productos.show', $p) }}" role="link" tabindex="0" aria-label="Ver ficha de {{ $p->nombre }}">
             <span class="clic-ver">Ver ficha <i class="fas fa-chevron-right ml-1"></i></span>
@@ -160,38 +153,73 @@
             </div>
 
             <div class="item-card-footer">
-                <form action="{{ route('productos.toggle-estado', $p) }}" method="POST">
-                    @csrf @method('PUT')
-                    <button type="submit" class="estado-switch {{ $p->estado === 'activo' ? 'activa' : '' }}">
-                        <span class="track"></span>
-                        <span class="txt">{{ $p->estado === 'activo' ? 'Activo' : 'Inactivo' }}</span>
-                    </button>
-                </form>
-                <div class="btn-icon-group">
-                    <a href="{{ route('productos.ajuste', ['producto' => $p, 'volver' => request()->fullUrl()]) }}" class="btn btn-icon btn-info" title="Ajustar stock (merma o conteo)">
-                        <i class="fas fa-balance-scale"></i>
-                    </a>
-                    <a href="{{ route('productos.edit', ['producto' => $p, 'volver' => request()->fullUrl()]) }}" class="btn btn-icon btn-warning" title="Editar">
-                        <i class="fas fa-edit"></i>
-                    </a>
-                    @if($bloqueadoProducto)
-                        <button type="button" class="btn btn-icon btn-secondary is-locked js-blocked" data-accion="catalogo.productos.editar"
-                            data-blocked-title="No se puede eliminar este producto"
-                            data-blocked-message="&quot;{{ $p->nombre }}&quot; tiene {{ implode(' y ', $usosProducto) }}. Usa el interruptor para desactivarlo sin perder su historial.">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    @else
-                        <form action="{{ route('productos.destroy', $p) }}" method="POST" class="js-confirm"
-                            data-confirm-title="¿Eliminar este producto?"
-                            data-confirm="&quot;{{ $p->nombre }}&quot; se borrará por completo del sistema. Esta acción NO se puede deshacer.">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-icon btn-danger" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
-                        </form>
-                    @endif
-                </div>
+                @include('productos.partials._acciones', ['p' => $p])
             </div>
         </div>
     @endforeach
+</div>
+
+<div class="table-card vista-tabla">
+    <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Producto</th><th>Categoría</th><th>Stock</th><th class="vt-num">Mínimo</th>
+                    <th class="vt-num">Precio</th><th class="vt-num">Ganancia</th><th class="vt-num">Vendidos (30 d)</th><th>Estado</th><th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach($productos as $p)
+                @php
+                    $icono = $p->categoria->icono_final ?? 'fa-bread-slice';
+                    $color = $p->categoria->color_final ?? 'var(--m-brand)';
+                    $pct = min(100, round($p->stock_actual / max(1, $p->stock_minimo * 3) * 100));
+                    $nivel = $p->estaAgotado() ? 'agotado' : ($p->tieneStockBajo() ? 'bajo' : 'ok');
+                @endphp
+                <tr class="{{ $p->estado !== 'activo' ? 'is-inactive' : '' }}" data-href="{{ route('productos.show', $p) }}" tabindex="0" aria-label="Ver ficha de {{ $p->nombre }}">
+                    <td>
+                        <div class="vt-ficha">
+                            <span class="vt-ic" style="--vt-color: {{ $color }}">
+                                @if($p->imagen)<img src="{{ $p->foto_url }}" alt="">@else<i class="fas {{ $icono }}"></i>@endif
+                            </span>
+                            <div>
+                                <div class="vt-nombre"><a href="{{ route('productos.show', $p) }}">{{ $p->nombre }}</a></div>
+                                @if($p->estado === 'activo' && $nivel === 'agotado')<span class="badge-soft badge-soft-danger">Agotado</span>
+                                @elseif($p->estado === 'activo' && $nivel === 'bajo')<span class="badge-soft badge-soft-danger">Stock bajo</span>@endif
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ $p->categoria->nombre ?? 'Sin categoría' }}</td>
+                    <td>
+                        <div class="vt-barra {{ $nivel }}">
+                            <div class="vt-pista"><span style="width: {{ $pct }}%"></span></div>
+                            <b>{{ $p->stock_actual }} uds</b>
+                        </div>
+                    </td>
+                    <td class="vt-num">{{ $p->stock_minimo }} uds</td>
+                    <td class="vt-num">S/ {{ number_format($p->precio_venta, 2) }}</td>
+                    <td class="vt-num">
+                        @if($p->margen !== null)
+                            <span class="{{ $p->margen < 0 ? 'vt-alerta' : '' }}" title="Costo S/ {{ number_format($p->costo_produccion, 2) }} · ganas S/ {{ number_format($p->ganancia, 2) }} por unidad">{{ $p->margen }}%</span>
+                        @else
+                            <span class="text-muted">—</span>
+                        @endif
+                    </td>
+                    <td class="vt-num">{{ (int) $p->vendidos_30 }}</td>
+                    <td class="vt-estado">@include('productos.partials._acciones', ['p' => $p, 'solo' => 'estado'])</td>
+                    <td class="vt-acciones">
+                        <div class="d-flex align-items-center justify-content-end" style="gap:.35rem">
+                            @if($puedeVender && $p->estado === 'activo' && $p->stock_actual > 0)
+                                <button type="button" class="btn btn-icon btn-success" data-id="{{ $p->id }}" onclick="carritoAgregar(this)" title="Agregar a la venta"><i class="fas fa-cart-plus"></i></button>
+                            @endif
+                            @include('productos.partials._acciones', ['p' => $p, 'solo' => 'botones'])
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 @include('partials.paginacion', ['p' => $productos, 'defecto' => 12, 'nombre' => 'productos'])
 @else
@@ -446,7 +474,7 @@
     .cart-error { background: var(--m-danger-soft); color: var(--m-danger); border-radius: 10px; padding: .5rem .7rem; font-size: .82rem; margin-bottom: .6rem; }
     .cart-label { display: block; font-size: .66rem; font-weight: 800; color: var(--m-muted); margin: .55rem 0 .3rem; }
     .cart-fila2 .cart-label { margin-top: 0; }
-    .cart-medios { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; }
+    .cart-medios { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }
     .cart-medios input { position: absolute; opacity: 0; pointer-events: none; }
     .cart-medios label { margin: 0; border: 1.5px solid var(--m-border); border-radius: 10px; padding: .4rem .1rem .3rem; text-align: center; cursor: pointer; font-size: .68rem; font-weight: 700; color: var(--m-text-2); background: var(--m-surface); }
     .cart-medios label i { display: block; font-size: .95rem; margin-bottom: .1rem; color: var(--c); }

@@ -28,7 +28,8 @@
 @once
 <style>
     .pp-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
-    .pp-ver { display: inline-flex; align-items: center; gap: .2rem; background: var(--m-surface-3); border-radius: 22px; padding: .2rem; }
+    .pp-ver { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .2rem; max-width: 100%; background: var(--m-surface-3); border-radius: 22px; padding: .2rem; }
+    @media (max-width: 575px) { .pp-ver { border-radius: 14px; } .pp-ver span.pp-de { flex-basis: 100%; padding: .1rem .6rem .2rem; } }
     .pp-ver span { font-size: .78rem; font-weight: 700; color: var(--m-muted); padding: 0 .5rem 0 .6rem; }
     .pp-ver span.pp-de { font-weight: 600; padding: 0 .7rem 0 .4rem; }
     .pp-ver a { font-size: .82rem; font-weight: 700; color: var(--m-text-2); padding: .25rem .7rem; border-radius: 18px; text-decoration: none !important; }

@@ -87,25 +87,40 @@
     @if($stats['vacias'])<span><b>{{ $stats['vacias'] }}</b> sin productos</span>@endif
 </div>
 
+@php $hayFiltros = request('buscar') || request('estado') || request('contenido') || request('orden'); @endphp
 <form method="GET" action="{{ route('categorias.index') }}" class="filter-bar flex-wrap" style="gap:.6rem">
     <div class="search-box flex-grow-1" style="min-width:220px;">
         <i class="fas fa-search"></i>
         <input type="text" name="buscar" data-sugerencias="categorias" autocomplete="off" class="form-control" placeholder="Buscar categoría…" value="{{ request('buscar') }}">
     </div>
+    <label class="fb-label mb-0">Productos</label>
+    <select name="contenido" class="form-control" style="width:auto;" onchange="this.form.submit()">
+        <option value="">Todas</option>
+        @foreach(\App\Http\Controllers\CategoriasController::CONTENIDO as $clave => $texto)
+            <option value="{{ $clave }}" {{ request('contenido') === $clave ? 'selected' : '' }}>{{ $texto }}</option>
+        @endforeach
+    </select>
     <label class="fb-label mb-0">Estado</label>
     <select name="estado" class="form-control" style="width:auto;" onchange="this.form.submit()">
         <option value="">Todas</option>
         <option value="activo"   {{ request('estado') === 'activo'   ? 'selected' : '' }}>Activas</option>
         <option value="inactivo" {{ request('estado') === 'inactivo' ? 'selected' : '' }}>Inactivas</option>
     </select>
+    <label class="fb-label mb-0">Ordenar</label>
+    <select name="orden" class="form-control" style="width:auto;" onchange="this.form.submit()">
+        @foreach(\App\Http\Controllers\CategoriasController::ORDENES as $clave => $texto)
+            <option value="{{ $clave === 'nombre' ? '' : $clave }}" {{ (request('orden') ?: 'nombre') === $clave ? 'selected' : '' }}>{{ $texto }}</option>
+        @endforeach
+    </select>
     <button type="submit" class="btn btn-light"><i class="fas fa-filter mr-1"></i>Filtrar</button>
-    @if(request('buscar') || request('estado'))
+    @if($hayFiltros)
         <a href="{{ route('categorias.index') }}" class="btn btn-light text-muted"><i class="fas fa-times mr-1"></i>Limpiar</a>
     @endif
+    @include('partials.vista-cambio', ['clave' => 'categorias'])
 </form>
 
 @if($categorias->count() > 0)
-<div class="cat-grid">
+<div class="cat-grid vista-tarjetas">
     @foreach($categorias as $c)
         <div class="cat-card clic-tarjeta {{ $c->estado !== 'activo' ? 'inactiva' : '' }}" style="--cat-color: {{ $c->color_final }}" data-href="{{ route('categorias.show', $c) }}" role="link" tabindex="0" aria-label="Ver categoría {{ $c->nombre }}">
             <div class="cat-head">
@@ -132,47 +147,62 @@
             <div class="cat-meta">
                 <span class="cat-count"><strong>{{ $c->productos_count }}</strong> producto{{ $c->productos_count === 1 ? '' : 's' }}</span>
 
-                <form action="{{ route('categorias.toggle-estado', $c) }}" method="POST">
-                    @csrf @method('PUT')
-                    <button type="submit" class="estado-switch {{ $c->estado === 'activo' ? 'activa' : '' }}">
-                        <span class="track"></span>
-                        <span class="txt">{{ $c->estado === 'activo' ? 'Activa' : 'Inactiva' }}</span>
-                    </button>
-                </form>
+                @include('categorias.partials._acciones', ['c' => $c, 'solo' => 'estado'])
             </div>
 
             <div class="cat-meta" style="border-top:none;padding-top:.6rem;">
                 <a href="{{ route('categorias.show', $c) }}" class="btn btn-sm btn-light"><i class="fas fa-eye mr-1"></i>Ver productos</a>
-                <div class="cat-actions ml-auto">
-                    <a href="{{ route('categorias.edit', ['categoria' => $c, 'volver' => request()->fullUrl()]) }}" class="btn btn-sm btn-warning" title="Editar">
-                        <i class="fas fa-edit"></i>
-                    </a>
-                    @if($c->productos_count > 0)
-                        <button type="button" class="btn btn-sm btn-secondary is-locked js-blocked" data-accion="catalogo.categorias.editar"
-                            data-blocked-title="No se puede eliminar esta categoría"
-                            data-blocked-message="&quot;{{ $c->nombre }}&quot; tiene {{ $c->productos_count }} producto(s). Cámbiales la categoría desde Editar de cada producto, o desactívala si ya no la usas.">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    @else
-                        <form action="{{ route('categorias.destroy', $c) }}" method="POST" class="js-confirm"
-                            data-confirm-title="¿Eliminar esta categoría?"
-                            data-confirm="&quot;{{ $c->nombre }}&quot; se borrará por completo del sistema. Esta acción no se puede deshacer.">
-                            @csrf @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </form>
-                    @endif
-                </div>
+                @include('categorias.partials._acciones', ['c' => $c, 'solo' => 'botones-tarjeta'])
             </div>
         </div>
     @endforeach
+</div>
+
+<div class="table-card vista-tabla">
+    <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Categoría</th><th>Descripción</th><th class="vt-num">Productos</th><th class="vt-num">Activos</th>
+                    <th>Stock</th><th>Estado</th><th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach($categorias as $c)
+                <tr class="{{ $c->estado !== 'activo' ? 'is-inactive' : '' }}" data-href="{{ route('categorias.show', $c) }}" tabindex="0" aria-label="Ver categoría {{ $c->nombre }}">
+                    <td>
+                        <div class="vt-ficha">
+                            <span class="vt-ic" style="--vt-color: {{ $c->color_final }}"><i class="fas {{ $c->icono_final }}"></i></span>
+                            <div class="vt-nombre"><a href="{{ route('categorias.show', $c) }}">{{ $c->nombre }}</a></div>
+                        </div>
+                    </td>
+                    <td class="text-muted">{{ \Illuminate\Support\Str::limit($c->descripcion ?? 'Sin descripción', 70) }}</td>
+                    <td class="vt-num"><b>{{ $c->productos_count }}</b></td>
+                    <td class="vt-num">{{ $c->productos_activos_count }}</td>
+                    <td>
+                        @if($c->productos_count === 0)
+                            <span class="cat-chip vacia">Sin productos</span>
+                        @elseif($c->productos_stock_bajo_count > 0)
+                            <span class="cat-chip bajo"><i class="fas fa-exclamation-triangle mr-1"></i>{{ $c->productos_stock_bajo_count }} con stock bajo</span>
+                        @elseif($c->productos_activos_count > 0)
+                            <span class="cat-chip ok"><i class="fas fa-check mr-1"></i>Stock OK</span>
+                        @else
+                            <span class="text-muted">—</span>
+                        @endif
+                    </td>
+                    <td class="vt-estado">@include('categorias.partials._acciones', ['c' => $c, 'solo' => 'estado'])</td>
+                    <td class="vt-acciones">@include('categorias.partials._acciones', ['c' => $c, 'solo' => 'botones'])</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 @include('partials.paginacion', ['p' => $categorias, 'defecto' => 12, 'nombre' => 'categorías'])
 @else
 <div class="empty-state">
     <i class="fas fa-tags"></i>
-    @if(request('buscar') || request('estado'))
+    @if($hayFiltros)
         <p class="mb-3">Ninguna categoría coincide con ese filtro</p>
     @else
         <p class="mb-3">Todavía no tienes categorías registradas</p>

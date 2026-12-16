@@ -6,7 +6,7 @@
 
 @push('styles')
 <style>
-    .prod-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+    .prod-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
     .prod-stat {
         background: var(--m-surface); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 2px 12px rgba(0,0,0,.05);
         border-left: 4px solid var(--m-border-strong); display: flex; align-items: center; gap: .8rem;
@@ -51,7 +51,13 @@
     body.dark-mode .prod-obs { color: var(--m-muted); }
     .prod-obs-empty { color: #ced4da; font-style: italic; }
 
-    @media (max-width: 768px) { .prod-stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+        .prod-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+        .prod-stat { padding: .75rem .7rem; gap: .55rem; min-width: 0; }
+        .prod-stat > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+        .prod-stat .ps-icon { width: 34px; height: 34px; font-size: .9rem; }
+        .prod-stat .ps-value { font-size: 1.1rem; }
+    }
 </style>
 @endpush
 

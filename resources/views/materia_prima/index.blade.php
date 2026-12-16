@@ -81,10 +81,11 @@
     @if(request('buscar') || request('proveedor') || request('estado') || request('stock') || request('orden'))
         <a href="{{ route('materia-prima.index') }}" class="btn btn-light text-muted"><i class="fas fa-times mr-1"></i>Limpiar</a>
     @endif
+    @include('partials.vista-cambio', ['clave' => 'materia_prima'])
 </form>
 
 @if($materias->count() > 0)
-<div class="card-grid">
+<div class="card-grid vista-tarjetas">
     @foreach($materias as $m)
         @php
             $u = $m->unidad->abreviatura ?? '';
@@ -93,13 +94,6 @@
             $porcentaje = min(100, round(($m->stock_actual / $referencia) * 100));
             $porDia = $consumo[$m->id] ?? null;
             $dias = $m->diasCobertura($porDia);
-
-            $usosMateria = [];
-            if ($m->receta_detalles_count > 0)      $usosMateria[] = 'está en ' . $m->receta_detalles_count . ' receta(s)';
-            if ($m->compra_detalles_count > 0)      $usosMateria[] = $m->compra_detalles_count . ' compra(s)';
-            if ($m->movimientos_count > 0)          $usosMateria[] = 'movimientos de inventario';
-            if ($m->ordenes_automaticas_count > 0)  $usosMateria[] = 'órdenes automáticas';
-            $bloqueadoMateria = count($usosMateria) > 0;
         @endphp
         <div class="item-card mp-card clic-tarjeta {{ $m->estado !== 'activo' ? 'is-inactive' : '' }}" data-href="{{ route('materia-prima.show', $m) }}" role="link" tabindex="0" aria-label="Ver ficha de {{ $m->nombre }}">
             <span class="clic-ver">Ver ficha <i class="fas fa-chevron-right ml-1"></i></span>
@@ -148,38 +142,62 @@
             </div>
 
             <div class="item-card-footer">
-                <form action="{{ route('materia-prima.toggle-estado', $m) }}" method="POST">
-                    @csrf @method('PUT')
-                    <button type="submit" class="estado-switch {{ $m->estado === 'activo' ? 'activa' : '' }}">
-                        <span class="track"></span>
-                        <span class="txt">{{ $m->estado === 'activo' ? 'Activo' : 'Inactivo' }}</span>
-                    </button>
-                </form>
-                <div class="btn-icon-group">
-                    <a href="{{ route('materia-prima.ajuste', ['materiaPrima' => $m, 'volver' => request()->fullUrl()]) }}" class="btn btn-icon btn-info" title="Ajustar stock (merma o conteo)">
-                        <i class="fas fa-balance-scale"></i>
-                    </a>
-                    <a href="{{ route('materia-prima.edit', ['materia_prima' => $m, 'volver' => request()->fullUrl()]) }}" class="btn btn-icon btn-warning" title="Editar">
-                        <i class="fas fa-edit"></i>
-                    </a>
-                    @if($bloqueadoMateria)
-                        <button type="button" class="btn btn-icon btn-secondary is-locked js-blocked" data-accion="inventario.materia_prima.editar"
-                            data-blocked-title="No se puede eliminar este insumo"
-                            data-blocked-message="&quot;{{ $m->nombre }}&quot; {{ implode(' y ', $usosMateria) }}. Usa el interruptor para desactivarlo sin perder su historial.">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    @else
-                        <form action="{{ route('materia-prima.destroy', $m) }}" method="POST" class="js-confirm"
-                            data-confirm-title="¿Eliminar este insumo?"
-                            data-confirm="&quot;{{ $m->nombre }}&quot; se borrará por completo del sistema. Esta acción NO se puede deshacer.">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-icon btn-danger" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
-                        </form>
-                    @endif
-                </div>
+                @include('materia_prima.partials._acciones', ['m' => $m])
             </div>
         </div>
     @endforeach
+</div>
+
+<div class="table-card vista-tabla">
+    <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Insumo</th><th>Proveedor</th><th>Stock</th><th class="vt-num">Mínimo</th>
+                    <th class="vt-num">Precio</th><th class="vt-num">En almacén</th><th>Alcanza para</th><th>Estado</th><th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach($materias as $m)
+                @php
+                    $u = $m->unidad->abreviatura ?? '';
+                    $porcentaje = min(100, round(($m->stock_actual / max($m->stock_minimo * 2, 0.001)) * 100));
+                    $porDia = $consumo[$m->id] ?? null;
+                    $dias = $m->diasCobertura($porDia);
+                    $nivel = $m->estaAgotado() ? 'agotado' : ($m->tieneStockBajo() ? 'bajo' : 'ok');
+                @endphp
+                <tr class="{{ $m->estado !== 'activo' ? 'is-inactive' : '' }}" data-href="{{ route('materia-prima.show', $m) }}" tabindex="0" aria-label="Ver ficha de {{ $m->nombre }}">
+                    <td>
+                        <div class="vt-ficha">
+                            <span class="vt-ic"><i class="fas fa-wheat-awn"></i></span>
+                            <div>
+                                <div class="vt-nombre"><a href="{{ route('materia-prima.show', $m) }}">{{ $m->nombre }}</a></div>
+                                @if($m->es_control)<span class="badge-soft badge-soft-secondary" title="Se cuenta en el conteo rápido del PER">Control</span>@endif
+                                @if($m->estado === 'activo' && $nivel === 'agotado')<span class="badge-soft badge-soft-danger">Agotado</span>
+                                @elseif($m->estado === 'activo' && $nivel === 'bajo')<span class="badge-soft badge-soft-danger">Stock bajo</span>@endif
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ $m->proveedor->nombre ?? 'Sin proveedor' }}</td>
+                    <td>
+                        <div class="vt-barra {{ $nivel }}">
+                            <div class="vt-pista"><span style="width: {{ $porcentaje }}%"></span></div>
+                            <b>{{ \App\Support\Cantidad::conUnidad($m->stock_actual, $u) }}</b>
+                        </div>
+                    </td>
+                    <td class="vt-num">{{ \App\Support\Cantidad::conUnidad($m->stock_minimo, $u) }}</td>
+                    <td class="vt-num">S/ {{ number_format($m->costo_unitario, 2) }} / {{ $u }}</td>
+                    <td class="vt-num">S/ {{ number_format($m->valor, 2) }}</td>
+                    <td class="{{ $dias !== null && $dias < 3 ? 'vt-alerta' : '' }}">
+                        @if($dias !== null){{ $dias < 1 ? 'Menos de 1 día' : $dias . ' día' . ($dias == 1 ? '' : 's') }}@else<span class="text-muted">Sin consumo</span>@endif
+                    </td>
+                    <td class="vt-estado">@include('materia_prima.partials._acciones', ['m' => $m, 'solo' => 'estado'])</td>
+                    <td class="vt-acciones">@include('materia_prima.partials._acciones', ['m' => $m, 'solo' => 'botones'])</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 @include('partials.paginacion', ['p' => $materias, 'defecto' => 12, 'nombre' => 'insumos'])
 @else

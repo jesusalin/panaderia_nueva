@@ -129,7 +129,7 @@
         @else
             @foreach(\App\Models\Usuario::PERMISOS as $seccion => $def)
                 @php
-                    $pantallas = collect(\App\Models\Usuario::pantallasPlanas())->filter(fn ($p) => $p['seccion'] === $seccion);
+                    $pantallas = collect(\App\Models\Usuario::pantallasPlanas())->filter(fn ($p, $c) => $p['seccion'] === $seccion && !\App\Models\Usuario::moduloApagado($c));
                     $tiene = $pantallas->keys()->intersect($mios);
                 @endphp
                 <div class="us-perm">

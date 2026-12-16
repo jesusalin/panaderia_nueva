@@ -126,7 +126,7 @@
     /* ══════════ Dashboard del almacén ══════════ */
     /* Accesos rápidos: botones grandes a las tareas del día */
     .acciones-rapidas { display: grid; grid-template-columns: repeat(var(--columnas, 4), 1fr); gap: .8rem; margin-bottom: 1.4rem; }
-    @media (max-width: 991px) { .acciones-rapidas { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 991px) { .acciones-rapidas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 575px) { .acciones-rapidas { grid-template-columns: 1fr; } }
     .accion {
         display: flex; align-items: center; gap: .85rem; padding: 1rem 1.1rem; border-radius: 14px;
@@ -152,7 +152,7 @@
     .alm-card .ac-foot a { color: var(--m-brand-text); font-weight: 700; text-decoration: none; }
     .alm-card .ac-foot a:hover { text-decoration: underline; }
 
-    .hoy-cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+    .hoy-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
     .hoy-cifra { background: var(--m-surface-2); border-radius: 10px; padding: .6rem .5rem; text-align: center; }
     .hoy-cifra b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
     .hoy-cifra small { font-size: .72rem; color: var(--m-muted); font-weight: 700; }
@@ -184,6 +184,15 @@
     .ai-dias.pronto  { background: var(--m-warning-soft); color: var(--m-warning-text); }
     .ai-tipo { font-size: .66rem; font-weight: 700; color: var(--m-muted); margin-left: .3rem; }
     .almacen-item { grid-template-columns: minmax(160px, 1.4fr) 1.1fr auto auto auto; }
+    /* Celular: nombre y barra en su propia fila; abajo cantidad, días y accesos.
+       (Va después de la regla de 5 columnas: antes la media query quedaba arriba y
+       esta la pisaba, por eso la barra se salía de la tarjeta.) */
+    @media (max-width: 700px) {
+        .almacen-item { grid-template-columns: minmax(0, 1fr) auto auto; gap: .35rem .6rem; }
+        .almacen-item .ai-nombre, .almacen-item .ai-barra { grid-column: 1 / -1; }
+        .almacen-item .ai-links { white-space: nowrap; }
+        .almacen-item .ai-links a { margin-left: .5rem; }
+    }
 
     body.dark-mode .accion, body.dark-mode .alm-card { background: var(--m-surface); box-shadow: 0 2px 12px rgba(0,0,0,.3); }
     body.dark-mode .accion .ac-txt strong { color: var(--m-text); }
@@ -236,7 +245,7 @@
         $u->hasPermiso('reportes.kardex')          ? ['reportes.kardex', 'fa-file-invoice', 'Kardex', 'Entradas, salidas y saldo'] : null,
         $u->hasPermiso('produccion.recetas')       ? ['produccion.recetas', 'fa-book', 'Recetas', 'Ingredientes de cada producto'] : null,
         $u->hasPermiso('reportes.stock')           ? ['reportes.stock', 'fa-warehouse', 'Reporte de stock', 'Semáforo y exportar'] : null,
-        $u->hasPermiso('reportes.resumen')         ? ['reportes.index', 'fa-chart-pie', 'Resumen de reportes', 'Cifras clave'] : null,
+        $u->hasPermiso('reportes.resumen')         ? ['reportes.index', 'fa-chart-pie', 'Resumen general', 'Cifras clave'] : null,
     ]));
     $acciones = array_slice($acciones, 0, 6);
 @endphp

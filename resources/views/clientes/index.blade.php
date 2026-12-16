@@ -20,7 +20,7 @@
     .cl-tipo { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 800; border-radius: 20px; padding: .12rem .55rem;
         background: color-mix(in srgb, var(--tc) 12%, transparent); color: var(--tc); }
     body.dark-mode .cl-tipo { color: color-mix(in srgb, var(--tc) 55%, #fff); }
-    .cl-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-top: .7rem; }
+    .cl-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .7rem; }
     .cl-numeros div { background: var(--m-surface-2); border-radius: 9px; padding: .4rem .3rem; text-align: center; }
     .cl-numeros b { display: block; font-size: .92rem; color: var(--m-text); line-height: 1.15; }
     .cl-numeros span { font-size: .64rem; color: var(--m-muted); font-weight: 700; letter-spacing: .02em; }
@@ -49,7 +49,7 @@
 @php
     $T = \App\Models\Cliente::TIPOS;
     $filtros = request()->except(['page', 'vista']);
-    $hayFiltros = request()->hasAny(['buscar', 'tipo']) || $vista !== 'todos';
+    $hayFiltros = request()->filled('buscar') || request()->filled('tipo') || request()->filled('estado') || $vista !== 'todos';
 @endphp
 
 <div class="page-toolbar">
@@ -91,22 +91,40 @@
 </div>
 
 <form method="GET" action="{{ route('clientes.index') }}" class="filter-bar flex-wrap" style="gap:.6rem">
-    <input type="hidden" name="vista" value="{{ $vista }}">
-    @if(request('tipo'))<input type="hidden" name="tipo" value="{{ request('tipo') }}">@endif
     <div class="search-box flex-grow-1" style="min-width:220px;">
         <i class="fas fa-search"></i>
         <input type="text" name="buscar" data-sugerencias="clientes" autocomplete="off" class="form-control" placeholder="Nombre, RUC, DNI o teléfono…" value="{{ request('buscar') }}">
     </div>
+    <label class="fb-label mb-0">Tipo</label>
+    <select name="tipo" class="form-control" style="width:auto" onchange="this.form.submit()">
+        <option value="">Todos</option>
+        @foreach($T as $clave => $t)
+            <option value="{{ $clave }}" {{ request('tipo') === $clave ? 'selected' : '' }}>{{ $t['label'] }}</option>
+        @endforeach
+    </select>
+    <label class="fb-label mb-0">Mostrar</label>
+    <select name="vista" class="form-control" style="width:auto" onchange="this.form.submit()">
+        @foreach(\App\Http\Controllers\ClientesController::VISTAS as $clave => $texto)
+            <option value="{{ $clave }}" {{ $vista === $clave ? 'selected' : '' }}>{{ $texto }}</option>
+        @endforeach
+    </select>
+    <label class="fb-label mb-0">Estado</label>
+    <select name="estado" class="form-control" style="width:auto" onchange="this.form.submit()">
+        <option value="">Todos</option>
+        <option value="activo"   {{ request('estado') === 'activo'   ? 'selected' : '' }}>Activo</option>
+        <option value="inactivo" {{ request('estado') === 'inactivo' ? 'selected' : '' }}>Inactivo</option>
+    </select>
     <label class="fb-label mb-0">Ordenar</label>
     <select name="orden" class="form-control" style="width:auto" onchange="this.form.submit()">
         @foreach(\App\Http\Controllers\ClientesController::ORDENES as $clave => $texto)
             <option value="{{ $clave }}" {{ $orden === $clave ? 'selected' : '' }}>{{ $texto }}</option>
         @endforeach
     </select>
-    <button type="submit" class="btn btn-light"><i class="fas fa-search mr-1"></i>Buscar</button>
+    <button type="submit" class="btn btn-light"><i class="fas fa-filter mr-1"></i>Filtrar</button>
     @if($hayFiltros || request('orden'))
         <a href="{{ route('clientes.index') }}" class="btn btn-light text-muted"><i class="fas fa-times mr-1"></i>Limpiar</a>
     @endif
+    @include('partials.vista-cambio', ['clave' => 'clientes'])
 </form>
 
 <div class="cl-tipos">
@@ -121,7 +139,7 @@
 </div>
 
 @if($clientes->count())
-<div class="cl-grid">
+<div class="cl-grid vista-tarjetas">
     @foreach($clientes as $c)
         @php
             $activo = ($c->estado ?? 'activo') !== 'inactivo';
@@ -172,38 +190,65 @@
             </div>
 
             <div class="item-card-footer">
-                @if($general)
-                    <span class="badge-soft badge-soft-info">Siempre activo</span>
-                @else
-                    <form action="{{ route('clientes.toggle-estado', $c) }}" method="POST">
-                        @csrf @method('PUT')
-                        <button type="submit" class="estado-switch {{ $activo ? 'activa' : '' }}" title="{{ $activo ? 'Desactivar' : 'Activar' }}">
-                            <span class="track"></span><span class="txt">{{ $activo ? 'Activo' : 'Inactivo' }}</span>
-                        </button>
-                    </form>
-                @endif
-                <div class="btn-icon-group">
-                    <a href="{{ route('clientes.show', $c) }}" class="btn btn-icon btn-info js-ver-detalle" data-titulo-detalle="{{ $c->nombre }}" title="Vista rápida"><i class="fas fa-eye"></i></a>
-                    <a href="{{ route('clientes.edit', ['cliente' => $c, 'volver' => request()->fullUrl()]) }}" class="btn btn-icon btn-warning" title="Editar"><i class="fas fa-edit"></i></a>
-                    @if(!$general)
-                        @if($c->compras_count || $activo)
-                            <button type="button" class="btn btn-icon btn-secondary is-locked js-blocked" data-accion="clientes.editar"
-                                data-blocked-title="{{ $c->compras_count ? 'No se puede eliminar' : 'Desactívalo primero' }}"
-                                data-blocked-message="{{ $c->compras_count ? '“' . $c->nombre . '” tiene ' . $c->compras_count . ' compra(s). Para conservar su historial, solo se puede desactivar con el interruptor.' : 'Por seguridad, un cliente activo no se elimina directamente. Usa el interruptor para desactivar a “' . $c->nombre . '” y luego elimínalo.' }}">
-                                <i class="fas fa-trash-alt"></i>
-                            </button>
-                        @else
-                            <form action="{{ route('clientes.destroy', $c) }}" method="POST" class="js-confirm"
-                                  data-confirm-title="¿Eliminar cliente?" data-confirm="“{{ $c->nombre }}” no tiene compras. Se elimina para siempre.">
-                                @csrf @method('DELETE')
-                                <button class="btn btn-icon btn-danger" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
-                            </form>
-                        @endif
-                    @endif
-                </div>
+                @include('clientes.partials._acciones', ['c' => $c])
             </div>
         </div>
     @endforeach
+</div>
+
+<div class="table-card vista-tabla">
+    <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Cliente</th><th>Documento</th><th>Contacto</th><th class="vt-num">Compras</th>
+                    <th class="vt-num">Total</th><th class="vt-num">Este mes</th><th>Última compra</th><th>Estado</th><th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach($clientes as $c)
+                @php
+                    $activo = ($c->estado ?? 'activo') !== 'inactivo';
+                    $general = $c->esGeneral();
+                    $dias = $c->ultima_compra ? (int) \Carbon\Carbon::parse($c->ultima_compra)->startOfDay()->diffInDays(today()) : null;
+                    $recuperar = $activo && !$general && $dias !== null && $dias >= \App\Models\Cliente::DIAS_SIN_COMPRAR;
+                @endphp
+                <tr class="{{ $activo ? '' : 'is-inactive' }}" data-href="{{ route('clientes.show', $c) }}" tabindex="0" aria-label="Ver cliente {{ $c->nombre }}">
+                    <td>
+                        <div class="vt-ficha">
+                            <span class="vt-ic" style="--vt-color: {{ $c->color_tipo }}">@if($general)<i class="fas fa-store-alt"></i>@else{{ $c->getIniciales() }}@endif</span>
+                            <div>
+                                <div class="vt-nombre"><a href="{{ route('clientes.show', $c) }}">{{ $c->nombre }}</a></div>
+                                <div class="vt-sub"><i class="fas {{ $c->icono }} mr-1"></i>{{ $c->tipo_label }}{{ $c->distrito ? ' · ' . $c->distrito : '' }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ $general ? '—' : ($c->documento ?? 'Sin RUC ni DNI') }}</td>
+                    <td>
+                        @if($general)<span class="text-muted">Mostrador</span>
+                        @else
+                            <div>{{ $c->contacto ?: '—' }}</div>
+                            <div class="vt-sub">
+                                @if($c->telefono)<a href="tel:{{ preg_replace('/[^\d+]/', '', $c->telefono) }}">{{ $c->telefono }}</a>@endif
+                                @if($c->whatsapp) · <a href="https://wa.me/{{ $c->whatsapp }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>@endif
+                            </div>
+                        @endif
+                    </td>
+                    <td class="vt-num">{{ $c->compras_count }}</td>
+                    <td class="vt-num">S/ {{ number_format($c->total_comprado ?? 0, 2) }}</td>
+                    <td class="vt-num">S/ {{ number_format($c->total_mes ?? 0, 2) }}</td>
+                    <td class="{{ $recuperar ? 'vt-alerta' : '' }}">
+                        @if(!$c->ultima_compra)<span class="text-muted">Todavía no compra</span>
+                        @else{{ $dias === 0 ? 'Hoy' : ($dias === 1 ? 'Ayer' : 'Hace ' . $dias . ' días') }}@if($recuperar)<div class="vt-sub">por recuperar</div>@endif
+                        @endif
+                    </td>
+                    <td class="vt-estado">@include('clientes.partials._acciones', ['c' => $c, 'solo' => 'estado'])</td>
+                    <td class="vt-acciones">@include('clientes.partials._acciones', ['c' => $c, 'solo' => 'botones'])</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 @include('partials.paginacion', ['p' => $clientes, 'defecto' => 18, 'nombre' => 'clientes'])
 @else

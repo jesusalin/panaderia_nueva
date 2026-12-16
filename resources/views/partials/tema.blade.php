@@ -545,7 +545,7 @@
     :root .usr-stat, :root .stat-card, :root .rp-stat { border-left: 1px solid var(--m-border) !important; }
     :root .cp-pr { border-left: 3px solid var(--m-maiz) !important; }
 
-    /* Resumen de reportes: el color de cada cifra pasa a un punto junto a su nombre */
+    /* Resumen general: el color de cada cifra pasa a un punto junto a su nombre */
     :root .rh-kpi { border-left: 1px solid var(--m-border) !important; }
     :root .rh-kpi small::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--m-brand)); margin-right: .4rem; vertical-align: 1px; }
     :root .rep-card .rc-icon { background: var(--m-brand-soft) !important; color: var(--m-brand-text) !important; }
@@ -632,7 +632,21 @@
     :root .dash-greeting .dg-hoy a b { font-weight: 750; }
     :root .dash-greeting .dg-hoy a i { color: var(--m-maiz); }
     :root .dash-greeting .dg-hoy a.aviso { background: rgba(224, 165, 38, .2); box-shadow: inset 0 0 0 1px rgba(224,165,38,.45); }
-    @media (max-width: 767px) { :root :is(.dash-greeting, .pfm-hero, .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::after { opacity: .45; } :root .dash-greeting h2 { font-size: 1.55rem; } }
+    /* Celular: las mismas espigas (con su movimiento) que en PC, solo que más chicas.
+       Antes se escalaban al alto de la cabecera (más alta en celular) y el ancho máximo
+       (60%) las recortaba: solo se veía un pedazo, y además casi transparente. */
+    @media (max-width: 767px) {
+        :root :is(.dash-greeting, .pfm-hero, .usuario-form-header, .prod-form-header, .mp-form-header, .cat-form-header)::after {
+            top: auto; height: 104px; width: 218px; max-width: 70%; opacity: .5;
+            background:
+                var(--m-espigas) right bottom / auto 100% no-repeat,
+                radial-gradient(ellipse 55% 85% at 78% 100%, rgba(224,165,38,.28) 0%, rgba(224,165,38,.08) 45%, transparent 75%);
+        }
+        /* en los formularios el texto llega hasta la derecha: ahí siguen suaves */
+        :root .dash-greeting::after { opacity: .9; }
+        :root .dash-greeting h2 { font-size: 1.55rem; }
+        :root .dash-greeting .dg-hoy a { font-size: .78rem; padding: .32rem .62rem; }
+    }
 
     /* Pantallas vacías: saco de harina con panes, a color (misma ilustración que el kardex) */
     :root .empty-state { text-align: center; padding: 2rem 1rem 2.5rem; color: var(--m-muted); }
@@ -673,6 +687,11 @@
         :root .content-wrapper .filter-bar > select.form-control { flex: 1 1 0; width: auto !important; }
         :root .content-wrapper .fb-par { max-width: 100%; min-width: 0; display: flex; align-items: center; gap: .4rem; }
         :root .content-wrapper .fb-par select.form-control { flex: 1 1 0; width: auto !important; }
+        /* Cada filtro (etiqueta + lista) ocupa toda la fila y las etiquetas tienen el mismo
+           ancho: así todas las listas quedan alineadas y del mismo tamaño */
+        :root .content-wrapper .filter-bar .fb-par { flex: 1 1 100%; }
+        :root .content-wrapper .filter-bar .fb-par > label.fb-label { flex: 0 0 4.6rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        :root .content-wrapper .filter-bar .fb-par > .form-control { flex: 1 1 0; width: auto !important; }
         /* cajas de rejilla: pueden encogerse */
         :root .content-wrapper [class*="grid"] > *, :root .content-wrapper .inv-box, :root .content-wrapper .pf-box { min-width: 0; max-width: 100%; }
         /* paginación: pasa a la siguiente línea */

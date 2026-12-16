@@ -54,7 +54,7 @@ class Usuario extends Authenticatable {
      */
     const PERMISOS = [
         'inventario' => [
-            'etiqueta' => 'Inventario', 'icono' => 'fa-boxes', 'menu' => 'sec-inventario',
+            'etiqueta' => 'Inventario', 'icono' => 'fa-boxes', 'menu' => 'sec-principales',
             'items' => [
                 'inventario.materia_prima' => ['nombre' => 'Materia prima', 'desc' => 'Insumos: crear, editar y ajustar stock'],
                 'inventario.movimientos'   => ['nombre' => 'Movimientos de materia prima', 'desc' => 'Historial de entradas y salidas de insumos'],
@@ -63,7 +63,7 @@ class Usuario extends Authenticatable {
             ],
         ],
         'compras' => [
-            'etiqueta' => 'Compras', 'icono' => 'fa-truck', 'menu' => 'sec-compras',
+            'etiqueta' => 'Compras', 'icono' => 'fa-truck', 'menu' => 'sec-ventas-compras',
             'items' => [
                 'compras.proveedores' => ['nombre' => 'Proveedores', 'desc' => 'Registrar y editar proveedores'],
                 'compras.compras'     => ['nombre' => 'Compras', 'desc' => 'Registrar, recibir y anular compras'],
@@ -71,7 +71,7 @@ class Usuario extends Authenticatable {
             ],
         ],
         'productos' => [
-            'etiqueta' => 'Productos y producción', 'icono' => 'fa-bread-slice', 'menu' => 'sec-productos',
+            'etiqueta' => 'Productos y producción', 'icono' => 'fa-bread-slice', 'menu' => 'sec-principales',
             'items' => [
                 // Ítem "Productos" del menú: una pantalla con 3 pestañas
                 'productos' => [
@@ -88,7 +88,7 @@ class Usuario extends Authenticatable {
         'reportes' => [
             'etiqueta' => 'Reportes', 'icono' => 'fa-chart-pie', 'menu' => 'sec-reportes',
             'items' => [
-                'reportes.resumen' => ['nombre' => 'Resumen de reportes', 'desc' => 'Cifras clave de todos los reportes'],
+                'reportes.resumen' => ['nombre' => 'Resumen general', 'desc' => 'Cifras clave de todos los reportes'],
                 'reportes.stock'   => ['nombre' => 'Reporte de stock', 'desc' => 'Semáforo de stock y exportar PDF/Excel'],
                 'reportes.cierre'  => ['nombre' => 'Cierre diario', 'desc' => 'Saldo inicial, entradas, salidas y saldo final del día; registrar el cierre'],
                 'reportes.kardex'  => ['nombre' => 'Reporte de kardex', 'desc' => 'Kardex por insumo o producto, PDF/Excel'],
@@ -98,7 +98,7 @@ class Usuario extends Authenticatable {
             ],
         ],
         'ventas_clientes' => [
-            'etiqueta' => 'Ventas y clientes', 'icono' => 'fa-cash-register', 'menu' => 'sec-ventas',
+            'etiqueta' => 'Ventas y clientes', 'icono' => 'fa-cash-register', 'menu' => 'sec-ventas-compras',
             'items' => [
                 'ventas'   => ['nombre' => 'Ventas', 'desc' => 'Registrar, ver, anular y exportar ventas'],
                 'clientes' => ['nombre' => 'Clientes', 'desc' => 'Registrar clientes y ver su historial'],
@@ -293,8 +293,24 @@ class Usuario extends Authenticatable {
         return $this->hasPermiso($pantalla) && !in_array($accion, $this->accionesQuitadas(), true);
     }
 
+    /**
+     * ¿Está apagado este módulo/pantalla (config inventario.modulos_apagados)?
+     * "ventas" apaga ventas y todo lo que empiece con "ventas."; "reportes.ventas"
+     * apaga solo esa pantalla.
+     */
+    public static function moduloApagado(string $clave): bool
+    {
+        $apagados = (array) config('inventario.modulos_apagados', []);
+        if ($apagados === []) return false;
+
+        $modulo = explode('.', $clave, 2)[0];
+        return in_array($clave, $apagados, true) || in_array($modulo, $apagados, true);
+    }
+
     public function hasPermiso(string $clave): bool
     {
+        // Un módulo apagado no lo ve nadie, ni el admin
+        if (self::moduloApagado($clave)) return false;
         if ($this->isAdmin()) return true;
 
         $mios = $this->permisos->pluck('modulo')->reject(fn ($m) => str_starts_with($m, self::SIN));
@@ -324,6 +340,7 @@ class Usuario extends Authenticatable {
         $resumen = [];
         $porSeccion = [];
         foreach (self::pantallasPlanas() as $clave => $p) {
+            if (self::moduloApagado($clave)) continue;
             $porSeccion[$p['seccion']][$clave] = $p;
         }
         foreach ($porSeccion as $seccion => $pantallas) {

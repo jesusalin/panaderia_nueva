@@ -40,6 +40,13 @@
     .tabs-productos .nav-link.active { color: var(--m-brand-text); background: var(--m-surface); border-color: var(--m-border); border-bottom-color: #fff; margin-bottom: -2px; }
     body.dark-mode .tabs-productos { border-bottom-color: var(--m-border); }
     body.dark-mode .tabs-productos .nav-link { color: var(--m-muted); }
+    /* Celular: las pestañas entran en una sola fila (no se parten en dos líneas) */
+    @media (max-width: 575px) {
+        .tabs-productos { flex-wrap: nowrap; }
+        .tabs-productos .nav-item { flex: 1 1 0; min-width: 0; }
+        .tabs-productos .nav-link { padding: .5rem .35rem; text-align: center; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tabs-productos .nav-link i { display: none; }
+    }
     body.dark-mode .tabs-productos .nav-link.active { background: var(--m-surface); border-color: var(--m-border); border-bottom-color: var(--m-surface); color: var(--m-brand-text); }
 </style>
 @endpush

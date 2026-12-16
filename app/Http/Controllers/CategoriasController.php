@@ -6,22 +6,58 @@ use Illuminate\Validation\Rule;
 
 class CategoriasController extends Controller
 {
+    /** Opciones del filtro "Ordenar" del listado (clave => texto). */
+    public const ORDENES = [
+        'nombre'     => 'Nombre (A-Z)',
+        'nombre_desc'=> 'Nombre (Z-A)',
+        'productos'  => 'Más productos',
+        'stock_bajo' => 'Más productos con stock bajo',
+        'recientes'  => 'Creadas recientemente',
+    ];
+
+    /** Opciones del filtro "Productos" del listado. */
+    public const CONTENIDO = [
+        'con'        => 'Con productos',
+        'sin'        => 'Sin productos',
+        'stock_bajo' => 'Con stock bajo',
+    ];
+
     public function index(Request $request) {
         $request->validate([
-            'buscar' => 'nullable|string|max:100',
-            'estado' => 'nullable|in:activo,inactivo',
+            'buscar'    => 'nullable|string|max:100',
+            'estado'    => 'nullable|in:activo,inactivo',
+            'contenido' => ['nullable', Rule::in(array_keys(self::CONTENIDO))],
+            'orden'     => ['nullable', Rule::in(array_keys(self::ORDENES))],
         ]);
 
-        $categorias = Categoria::withCount([
+        $stockBajo = fn ($q) => $q->where('estado', 'activo')->whereColumn('stock_actual', '<=', 'stock_minimo');
+
+        $query = Categoria::withCount([
                 'productos',
                 'productos as productos_activos_count'   => fn ($q) => $q->where('estado', 'activo'),
-                'productos as productos_stock_bajo_count' => fn ($q) => $q->where('estado', 'activo')->whereColumn('stock_actual', '<=', 'stock_minimo'),
+                'productos as productos_stock_bajo_count' => $stockBajo,
             ])
             ->when($request->filled('buscar'), fn ($q) => $q->where(fn ($w) => $w
                 ->where('nombre', 'like', '%' . $request->buscar . '%')
                 ->orWhere('descripcion', 'like', '%' . $request->buscar . '%')))
-            ->when($request->filled('estado'), fn ($q) => $q->where('estado', $request->estado))
-            ->orderBy('nombre')
+            ->when($request->filled('estado'), fn ($q) => $q->where('estado', $request->estado));
+
+        match ($request->contenido) {
+            'con'        => $query->has('productos'),
+            'sin'        => $query->doesntHave('productos'),
+            'stock_bajo' => $query->whereHas('productos', $stockBajo),
+            default      => null,
+        };
+
+        match ($request->orden) {
+            'nombre_desc' => $query->orderByDesc('nombre'),
+            'productos'   => $query->orderByDesc('productos_count'),
+            'stock_bajo'  => $query->orderByDesc('productos_stock_bajo_count'),
+            'recientes'   => $query->orderByDesc('created_at'),
+            default       => null,
+        };
+
+        $categorias = $query->orderBy('nombre')
             ->paginate(\App\Support\PorPagina::valor(12))->withQueryString();
 
         $stats = [

@@ -8,6 +8,15 @@ use Illuminate\Support\Facades\Hash;
 
 class UsuariosController extends Controller
 {
+    /** Opciones del filtro "Ordenar" del listado (clave => texto). */
+    public const ORDENES = [
+        'nombre'      => 'Nombre (A-Z)',
+        'nombre_desc' => 'Nombre (Z-A)',
+        'acceso'      => 'Último acceso',
+        'ventas'      => 'Más ventas',
+        'recientes'   => 'Creados recientemente',
+    ];
+
     public function index() {
         $query = Usuario::with(['rol', 'permisos', 'ultimaAccion'])
             ->withCount(['ventas', 'compras', 'producciones', 'movimientos', 'kardex'])
@@ -41,6 +50,14 @@ class UsuariosController extends Controller
             'sin_actividad' => $query->where('ultimo_acceso', '<', $hace(Usuario::DIAS_SIN_ACTIVIDAD)),
             'nunca'         => $query->whereNull('ultimo_acceso'),
             default         => null,
+        };
+
+        match (array_key_exists((string) request('orden'), self::ORDENES) ? request('orden') : 'nombre') {
+            'nombre_desc' => $query->orderByDesc('nombre'),
+            'acceso'      => $query->orderByRaw('ultimo_acceso IS NULL')->orderByDesc('ultimo_acceso'),
+            'ventas'      => $query->orderByDesc('ventas_count'),
+            'recientes'   => $query->orderByDesc('created_at'),
+            default       => null,
         };
 
         $usuarios = $query->orderBy('nombre')->paginate(15)->withQueryString();

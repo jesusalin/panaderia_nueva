@@ -42,7 +42,7 @@
     body.dark-mode .usr-actividad { background: var(--m-surface-2); }
     body.dark-mode .usr-actividad b { color: var(--m-text); }
     .usr-sugerencia { margin-top: .55rem; padding: .5rem .7rem; border-radius: 8px; font-size: .78rem; background: var(--m-warning-soft); color: var(--m-warning-text); }
-    @media (max-width: 700px)  { .usr-stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 700px)  { .usr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
     .usr-card-body { padding: 1.1rem 1.1rem .2rem; flex: 1; }
     .usr-avatar-row { display: flex; align-items: center; gap: .7rem; margin-bottom: .5rem; }
@@ -151,14 +151,21 @@
         <option value="sin_actividad" {{ request('actividad') === 'sin_actividad' ? 'selected' : '' }}>Sin actividad ({{ \App\Models\Usuario::DIAS_SIN_ACTIVIDAD }}+ días)</option>
         <option value="nunca"         {{ request('actividad') === 'nunca'         ? 'selected' : '' }}>Nunca ingresaron</option>
     </select>
+    <label class="fb-label mb-0">Ordenar</label>
+    <select name="orden" class="form-control" style="width:auto;" onchange="this.form.submit()">
+        @foreach(\App\Http\Controllers\UsuariosController::ORDENES as $clave => $texto)
+            <option value="{{ $clave === 'nombre' ? '' : $clave }}" {{ (request('orden') ?: 'nombre') === $clave ? 'selected' : '' }}>{{ $texto }}</option>
+        @endforeach
+    </select>
     <button type="submit" class="btn btn-light"><i class="fas fa-filter mr-1"></i>Filtrar</button>
-    @if(request('buscar') || request('rol') || request('estado') || request('actividad'))
+    @if(request('buscar') || request('rol') || request('estado') || request('actividad') || request('orden'))
         <a href="{{ route('usuarios.index') }}" class="btn btn-light text-muted"><i class="fas fa-times mr-1"></i>Limpiar</a>
     @endif
+    @include('partials.vista-cambio', ['clave' => 'usuarios'])
 </form>
 
 @if($usuarios->count() > 0)
-<div class="card-grid">
+<div class="card-grid vista-tarjetas">
     @foreach($usuarios as $u)
         @php
             $esAdmin = $u->rol->nombre === 'admin';
@@ -242,68 +249,57 @@
             </div>
 
             <div class="item-card-footer">
-                <form action="{{ route('usuarios.toggle-estado', $u) }}" method="POST">
-                    @csrf @method('PUT')
-                    @if(auth()->id() === $u->id)
-                        <button type="submit" class="estado-switch {{ $u->estado === 'activo' ? 'activa' : '' }}" disabled title="No puedes desactivar tu propia cuenta">
-                            <span class="track"></span>
-                            <span class="txt">{{ $u->estado === 'activo' ? 'Activo' : 'Inactivo' }}</span>
-                        </button>
-                    @else
-                        <button type="submit" class="estado-switch {{ $u->estado === 'activo' ? 'activa' : '' }}">
-                            <span class="track"></span>
-                            <span class="txt">{{ $u->estado === 'activo' ? 'Activo' : 'Inactivo' }}</span>
-                        </button>
-                    @endif
-                </form>
-                <div class="btn-icon-group">
-                    <a href="{{ route('actividad.index', ['usuario' => $u->id]) }}" class="btn btn-icon btn-info" title="Ver historial de actividad">
-                        <i class="fas fa-history"></i>
-                    </a>
-                    <a href="{{ route('usuarios.edit', ['usuario' => $u, 'volver' => request()->fullUrl()]) }}" class="btn btn-icon btn-warning" title="Editar">
-                        <i class="fas fa-edit"></i>
-                    </a>
-                    @if(auth()->id() === $u->id)
-                        <button type="button" class="btn btn-icon btn-secondary is-locked js-blocked"
-                            data-blocked-title="No puedes eliminar tu propia cuenta"
-                            data-blocked-message="Por seguridad, no puedes eliminar la cuenta con la que iniciaste sesión.">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    @elseif($u->estado === 'activo')
-                        <button type="button" class="btn btn-icon btn-secondary is-locked js-blocked"
-                            data-blocked-title="Desactívalo primero"
-                            data-blocked-message="Por seguridad, un usuario activo no se puede eliminar directamente. Usa el interruptor para desactivar a &quot;{{ $u->nombre }}&quot; antes de eliminarlo, así evitamos borrados por error.">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    @else
-                        @php
-                            $usosUsuario = [];
-                            if ($u->ventas_count > 0)      $usosUsuario[] = $u->ventas_count . ' venta(s)';
-                            if ($u->compras_count > 0)     $usosUsuario[] = $u->compras_count . ' compra(s)';
-                            if ($u->producciones_count > 0)$usosUsuario[] = $u->producciones_count . ' producción(es)';
-                            if ($u->movimientos_count > 0) $usosUsuario[] = 'movimientos de inventario';
-                            if ($u->kardex_count > 0)      $usosUsuario[] = 'movimientos de productos';
-                            $tieneHistorialUsuario = count($usosUsuario) > 0;
-                        @endphp
-                        @if($tieneHistorialUsuario)
-                            <button type="button" class="btn btn-icon btn-secondary is-locked js-blocked"
-                                data-blocked-title="No se puede eliminar este usuario"
-                                data-blocked-message="&quot;{{ $u->nombre }}&quot; tiene {{ implode(', ', $usosUsuario) }}. Permanecerá desactivado para conservar el historial.">
-                                <i class="fas fa-trash-alt"></i>
-                            </button>
-                        @else
-                            <form action="{{ route('usuarios.destroy', $u) }}" method="POST" class="js-confirm"
-                                data-confirm-title="¿Eliminar este usuario?"
-                                data-confirm="&quot;{{ $u->nombre }}&quot; se borrará por completo del sistema. Esta acción NO se puede deshacer.">
-                                @csrf @method('DELETE')
-                                <button class="btn btn-icon btn-danger" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
-                            </form>
-                        @endif
-                    @endif
-                </div>
+                @include('usuarios.partials._fila-acciones', ['u' => $u])
             </div>
         </div>
     @endforeach
+</div>
+
+<div class="table-card vista-tabla">
+    <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Usuario</th><th>Correo</th><th>Rol</th><th>Permisos</th>
+                    <th>Último acceso</th><th class="vt-num">Ventas</th><th>Estado</th><th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach($usuarios as $u)
+                @php
+                    $esAdmin = $u->rol->nombre === 'admin';
+                    $act = $u->estadoActividad();
+                @endphp
+                <tr class="{{ $u->estado !== 'activo' ? 'is-inactive' : '' }}" data-href="{{ route('usuarios.show', $u) }}" tabindex="0" aria-label="Ver ficha de {{ $u->nombre }}">
+                    <td>
+                        <div class="vt-ficha">
+                            <span class="vt-ic" style="border-radius:50%">@if($u->foto_url)<img src="{{ $u->foto_url }}" alt="">@else{{ $u->iniciales }}@endif</span>
+                            <div>
+                                <div class="vt-nombre"><a href="{{ route('usuarios.show', $u) }}">{{ $u->nombre }}</a></div>
+                                <div class="vt-sub">{{ $u->usuario }}{{ $u->apodo ? ' · ' . $u->apodo : '' }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ $u->email }}</td>
+                    <td><span class="badge-soft {{ $esAdmin ? 'badge-soft-danger' : 'badge-soft-secondary' }}">{{ ucfirst($u->rol->nombre) }}</span></td>
+                    <td>
+                        @if($esAdmin)<span class="vt-sub">Acceso total</span>
+                        @elseif($u->permisos->isEmpty())<span class="vt-sub">Sin permisos</span>
+                        @else<span class="vt-sub" title="{{ collect($u->resumenPermisos())->pluck('etiqueta')->implode(', ') }}">{{ count($u->resumenPermisos()) }} módulo(s)</span>
+                        @endif
+                    </td>
+                    <td>
+                        <span class="usr-conexion-texto {{ $act['clave'] === 'en_linea' ? 'online' : $act['clave'] }}">{{ $act['clave'] === 'en_linea' ? 'En línea' : $act['texto'] }}</span>
+                        <div class="vt-sub">{{ $u->ultimo_acceso ? $u->ultimo_acceso->format('d/m/Y H:i') : 'Nunca' }}</div>
+                    </td>
+                    <td class="vt-num">{{ $u->ventas_count }}</td>
+                    <td class="vt-estado">@include('usuarios.partials._fila-acciones', ['u' => $u, 'solo' => 'estado'])</td>
+                    <td class="vt-acciones">@include('usuarios.partials._fila-acciones', ['u' => $u, 'solo' => 'botones'])</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 <div class="mt-3">{{ $usuarios->links() }}</div>
 @else

@@ -114,8 +114,8 @@
     .cf-pie .cp-dato b.ok { color: var(--m-success-text); } .cf-pie .cp-dato b.mal { color: var(--m-danger-text); }
     .cf-progreso { height: 6px; border-radius: 6px; background: var(--m-surface-3); overflow: hidden; margin-top: .3rem; width: 120px; }
     .cf-progreso span { display: block; height: 100%; background: var(--m-brand); transition: width .2s; }
-    @media (max-width: 991px) { .cf-pie { grid-template-columns: repeat(3, 1fr); } .cf-pie .cp-obs, .cf-pie .cp-btn { grid-column: 1 / -1; } }
-    @media (max-width: 576px) { .cf-pie { padding: .55rem .8rem; gap: .35rem .6rem; } .cf-pie .cp-dato small { font-size: .58rem; } .cf-pie .cp-dato b { font-size: 1rem; } .cf-pie .cp-obs { grid-column: 1 / 3; } .cf-pie .cp-btn { grid-column: 3; } .cf-pie .cp-btn .btn { padding: .3rem .5rem; font-size: .8rem; white-space: nowrap; } .cf-pie .cp-btn .btn i { display: none; } }
+    @media (max-width: 991px) { .cf-pie { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cf-pie .cp-obs, .cf-pie .cp-btn { grid-column: 1 / -1; } }
+    @media (max-width: 576px) { .cf-pie { padding: .55rem .8rem; gap: .35rem .6rem; } .cf-pie .cp-dato small { font-size: .58rem; } .cf-pie .cp-dato b { font-size: 1rem; } .cf-pie .cp-obs, .cf-pie .cp-btn { grid-column: 1 / -1; min-width: 0; } .cf-pie .cp-btn .btn { width: 100%; padding: .4rem .5rem; font-size: .85rem; } }
 </style>
 @endpush
 

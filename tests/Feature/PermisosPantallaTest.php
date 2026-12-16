@@ -46,13 +46,13 @@ class PermisosPantallaTest extends TestCase
         $u = $this->usuarioCon(['inventario.conteo', 'reportes.stock']);
 
         $this->actingAs($u)->get(route('dashboard'))->assertOk()
-            ->assertSee('data-menu-id="sec-inventario"', false)
+            ->assertSee('data-menu-id="sec-principales"', false)
             ->assertSee('data-menu-id="conteo-fisico"', false)
             ->assertDontSee('data-menu-id="materia-prima"', false)
             ->assertDontSee('data-menu-id="movimientos-productos"', false)
             ->assertSee('data-menu-id="reportes-stock"', false)
             ->assertDontSee('data-menu-id="reportes-kardex"', false)
-            ->assertDontSee('data-menu-id="sec-compras"', false);
+            ->assertDontSee('data-menu-id="sec-ventas-compras"', false);
     }
 
     public function test_un_permiso_antiguo_de_modulo_completo_sigue_dando_todas_sus_pantallas(): void

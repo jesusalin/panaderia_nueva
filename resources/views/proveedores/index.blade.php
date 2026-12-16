@@ -14,7 +14,7 @@
     .pv-cab a.pv-nombre:hover { color: var(--m-brand-text); text-decoration: none; }
     body.dark-mode .pv-cab a.pv-nombre { color: var(--m-text); }
     .pv-cab small { color: var(--m-muted); font-size: .74rem; }
-    .pv-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin: .75rem 0 .2rem; text-align: center; }
+    .pv-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: .75rem 0 .2rem; text-align: center; }
     .pv-numeros div { background: var(--m-surface-2); border-radius: 10px; padding: .45rem .2rem; }
     .pv-numeros b { display: block; font-size: .92rem; color: var(--m-text); }
     .pv-numeros span { font-size: .64rem; color: var(--m-muted); font-weight: 700; }
@@ -63,6 +63,13 @@
         <option value="activo"   {{ request('estado') === 'activo'   ? 'selected' : '' }}>Activo</option>
         <option value="inactivo" {{ request('estado') === 'inactivo' ? 'selected' : '' }}>Inactivo</option>
     </select>
+    <label class="fb-label mb-0">Situación</label>
+    <select name="situacion" class="form-control" style="width:auto;" onchange="this.form.submit()">
+        <option value="">Todas</option>
+        @foreach(\App\Http\Controllers\ProveedoresController::SITUACIONES as $clave => $texto)
+            <option value="{{ $clave }}" {{ request('situacion') === $clave ? 'selected' : '' }}>{{ $texto }}</option>
+        @endforeach
+    </select>
     <label class="fb-label mb-0">Ordenar</label>
     <select name="orden" class="form-control" style="width:auto;" onchange="this.form.submit()">
         @foreach(\App\Http\Controllers\ProveedoresController::ORDENES as $clave => $texto)
@@ -70,22 +77,16 @@
         @endforeach
     </select>
     <button type="submit" class="btn btn-light"><i class="fas fa-filter mr-1"></i>Filtrar</button>
-    @if(request('buscar') || request('estado') || request('orden'))
+    @if(request('buscar') || request('estado') || request('situacion') || request('orden'))
         <a href="{{ route('proveedores.index') }}" class="btn btn-light text-muted"><i class="fas fa-times mr-1"></i>Limpiar</a>
     @endif
+    @include('partials.vista-cambio', ['clave' => 'proveedores'])
 </form>
 
 @if($proveedores->count() > 0)
-<div class="card-grid">
+<div class="card-grid vista-tarjetas">
     @foreach($proveedores as $p)
-        @php
-            $usosProveedor = [];
-            if ($p->compras_count > 0)       $usosProveedor[] = $p->compras_count . ' compra(s)';
-            if ($p->ordenes_pendientes > 0)  $usosProveedor[] = 'órdenes automáticas';
-            if ($p->insumos_count > 0)       $usosProveedor[] = 'es proveedor de ' . $p->insumos_count . ' insumo(s)';
-            $tieneHistorial = count($usosProveedor) > 0 || \App\Models\OrdenAutomatica::where('id_proveedor', $p->id)->exists();
-            $estaActivo = $p->estado === 'activo';
-        @endphp
+        @php $estaActivo = $p->estado === 'activo'; @endphp
         <div class="item-card pv-card clic-tarjeta {{ !$estaActivo ? 'is-inactive' : '' }}" data-href="{{ route('proveedores.show', $p) }}" role="link" tabindex="0" aria-label="Ver proveedor {{ $p->nombre }}">
             <div class="item-card-body">
                 <div class="pv-cab">
@@ -123,42 +124,55 @@
             </div>
 
             <div class="item-card-footer">
-                <form action="{{ route('proveedores.toggle-estado', $p) }}" method="POST">
-                    @csrf @method('PUT')
-                    <button type="submit" class="estado-switch {{ $estaActivo ? 'activa' : '' }}">
-                        <span class="track"></span>
-                        <span class="txt">{{ $estaActivo ? 'Activo' : 'Inactivo' }}</span>
-                    </button>
-                </form>
-                <div class="btn-icon-group">
-                    @if($estaActivo && auth()->user()->hasPermiso('compras.compras'))
-                        <a href="{{ route('compras.create', ['proveedor' => $p->id]) }}" class="btn btn-icon btn-primary" title="Nueva compra a este proveedor"><i class="fas fa-cart-plus"></i></a>
-                    @endif
-                    <a href="{{ route('proveedores.edit', ['proveedor' => $p, 'volver' => request()->fullUrl()]) }}" class="btn btn-icon btn-warning" title="Editar"><i class="fas fa-edit"></i></a>
-                    @if($estaActivo)
-                        <button type="button" class="btn btn-icon btn-secondary is-locked js-blocked" data-accion="compras.proveedores.editar"
-                            data-blocked-title="Desactívalo primero"
-                            data-blocked-message="Por seguridad, un proveedor activo no se puede eliminar directamente. Usa el interruptor para desactivar a &quot;{{ $p->nombre }}&quot; antes de eliminarlo.">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    @elseif($tieneHistorial)
-                        <button type="button" class="btn btn-icon btn-secondary is-locked js-blocked" data-accion="compras.proveedores.editar"
-                            data-blocked-title="No se puede eliminar este proveedor"
-                            data-blocked-message="&quot;{{ $p->nombre }}&quot; {{ $usosProveedor ? 'tiene ' . implode(' y ', $usosProveedor) : 'tiene historial' }}. Permanecerá desactivado para conservar el historial.">
-                            <i class="fas fa-trash-alt"></i>
-                        </button>
-                    @else
-                        <form action="{{ route('proveedores.destroy', $p) }}" method="POST" class="js-confirm"
-                            data-confirm-title="¿Eliminar este proveedor?"
-                            data-confirm="&quot;{{ $p->nombre }}&quot; se borrará por completo del sistema. Esta acción NO se puede deshacer.">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-icon btn-danger" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
-                        </form>
-                    @endif
-                </div>
+                @include('proveedores.partials._acciones', ['p' => $p])
             </div>
         </div>
     @endforeach
+</div>
+
+<div class="table-card vista-tabla">
+    <div class="table-responsive">
+        <table class="table table-modern table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Proveedor</th><th>Contacto</th><th class="vt-num">Insumos</th><th class="vt-num">Compras</th>
+                    <th class="vt-num">Comprado</th><th>Última compra</th><th>Estado</th><th class="text-right">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach($proveedores as $p)
+                @php $estaActivo = $p->estado === 'activo'; @endphp
+                <tr class="{{ $estaActivo ? '' : 'is-inactive' }}" data-href="{{ route('proveedores.show', $p) }}" tabindex="0" aria-label="Ver proveedor {{ $p->nombre }}">
+                    <td>
+                        <div class="vt-ficha">
+                            <span class="vt-ic">{{ $p->getIniciales() }}</span>
+                            <div>
+                                <div class="vt-nombre"><a href="{{ route('proveedores.show', $p) }}">{{ $p->nombre }}</a></div>
+                                <div class="vt-sub">{{ $p->ruc ? 'RUC ' . $p->ruc : 'Sin RUC' }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>{{ $p->contacto ?: '—' }}</div>
+                        <div class="vt-sub">
+                            @if($p->telefono)<a href="tel:{{ preg_replace('/[^\d+]/', '', $p->telefono) }}">{{ $p->telefono }}</a>@endif
+                            @if($p->whatsapp) · <a href="https://wa.me/{{ $p->whatsapp }}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i></a>@endif
+                        </div>
+                    </td>
+                    <td class="vt-num">{{ $p->insumos_count }}</td>
+                    <td class="vt-num">
+                        {{ $p->compras_count }}
+                        @if($p->pendientes_count)<div class="vt-sub" style="color:var(--m-warning-text)">{{ $p->pendientes_count }} por recibir</div>@endif
+                    </td>
+                    <td class="vt-num">S/ {{ number_format($p->total_comprado ?? 0, 2) }}</td>
+                    <td>{{ $p->ultima_compra ? \Carbon\Carbon::parse($p->ultima_compra)->format('d/m/Y') : '—' }}</td>
+                    <td class="vt-estado">@include('proveedores.partials._acciones', ['p' => $p, 'solo' => 'estado'])</td>
+                    <td class="vt-acciones">@include('proveedores.partials._acciones', ['p' => $p, 'solo' => 'botones'])</td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 @include('partials.paginacion', ['p' => $proveedores, 'defecto' => 15, 'nombre' => 'proveedores'])
 @else

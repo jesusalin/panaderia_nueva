@@ -9,7 +9,7 @@
 
 @push('styles')
 <style>
-    .rec-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+    .rec-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
     .rec-stat {
         background: var(--m-surface); border-radius: 12px; padding: 1rem 1.1rem; box-shadow: 0 2px 12px rgba(0,0,0,.05);
         border-left: 4px solid var(--m-border-strong); display: flex; align-items: center; gap: .8rem;
@@ -76,7 +76,7 @@
     .rec-sin-receta i { font-size: 1.6rem; display: block; margin-bottom: .5rem; opacity: .5; }
 
 
-    @media (max-width: 992px) { .rec-stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 992px) { .rec-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 576px) { .rec-stats { grid-template-columns: 1fr; } }
 </style>
 @endpush

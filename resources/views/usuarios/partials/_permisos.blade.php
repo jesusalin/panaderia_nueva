@@ -70,6 +70,11 @@
                 </label>
                 <div class="perm-pantallas">
                     @foreach($def['items'] as $clave => $item)
+                        @if(\App\Models\Usuario::moduloApagado($clave))
+                            {{-- Módulo apagado (MODULOS_APAGADOS): no se muestra, pero si ya lo tenía se conserva --}}
+                            @if(in_array($clave, $seleccionados, true))<input type="hidden" name="permisos[]" value="{{ $clave }}">@endif
+                            @continue
+                        @endif
                         @if(!empty($item['pestanas']))
                             {{-- Ítem con pestañas adentro: plegado por defecto (una sola fila, como
                                  el menú). La casilla marca/quita todas sus pestañas; el nombre o

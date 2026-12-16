@@ -108,11 +108,11 @@
             <option value="{{ $clave }}" {{ request('estado') === $clave ? 'selected' : '' }}>{{ $texto }}</option>
         @endforeach
     </select>
-    <details {{ !$periodo ? 'open' : '' }} class="d-inline-block">
+    <details {{ !$periodo ? 'open' : '' }} class="d-inline-block" style="max-width:100%">
         <summary class="btn btn-light btn-sm mb-0">Fechas exactas</summary>
-        <span class="d-inline-flex align-items-center" style="gap:.35rem">
-            <input type="date" name="desde" class="form-control" value="{{ $desde }}" onchange="this.form.periodo.value=''">
-            <input type="date" name="hasta" class="form-control" value="{{ $hasta }}" onchange="this.form.periodo.value=''">
+        <span class="d-inline-flex flex-wrap align-items-center mt-1" style="gap:.35rem; max-width:100%">
+            <input type="date" name="desde" class="form-control" style="flex:1 1 140px; min-width:0" value="{{ $desde }}" onchange="this.form.periodo.value=''">
+            <input type="date" name="hasta" class="form-control" style="flex:1 1 140px; min-width:0" value="{{ $hasta }}" onchange="this.form.periodo.value=''">
         </span>
     </details>
     <button class="btn btn-primary"><i class="fas fa-filter mr-1"></i>Filtrar</button>

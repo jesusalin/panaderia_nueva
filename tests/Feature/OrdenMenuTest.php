@@ -121,6 +121,6 @@ class OrdenMenuTest extends TestCase
              ->assertDontSee('id="menuOrdenEditar"', false)
              ->assertDontSee('Sortable.min.js', false)
              ->assertSee('"sec-ventas","dashboard","sec-inventario"', false)
-             ->assertSee('data-menu-id="sec-ventas"', false);
+             ->assertSee('data-menu-id="sec-ventas-compras"', false);
     }
 }

@@ -22,10 +22,11 @@ class ClientesController extends Controller
         'inactivos'   => 'Inactivos',
     ];
     public const ORDENES = [
-        'nombre'  => 'Nombre (A-Z)',
-        'compras' => 'Los que más compran',
-        'ultima'  => 'Compra más reciente',
-        'nuevos'  => 'Registrados recientemente',
+        'nombre'      => 'Nombre (A-Z)',
+        'nombre_desc' => 'Nombre (Z-A)',
+        'compras'     => 'Los que más compran',
+        'ultima'      => 'Compra más reciente',
+        'nuevos'      => 'Registrados recientemente',
     ];
 
     public function index(Request $request)
@@ -55,6 +56,11 @@ class ClientesController extends Controller
             });
         }
         $q->when($request->tipo && isset(Cliente::TIPOS[$request->tipo]), fn ($w) => $w->where('tipo', $request->tipo));
+        match ($request->estado) {
+            'activo'   => $q->activos(),
+            'inactivo' => $q->where('estado', 'inactivo'),
+            default    => null,
+        };
 
         match ($vista) {
             'frecuentes'  => $q->activos()->has('ventas', '>=', 4, 'and', fn ($v) => $v->where('estado', 'completada')->where('fecha_venta', '>=', $hace30)),
@@ -73,6 +79,7 @@ class ClientesController extends Controller
             'compras' => $q->orderByDesc('total_comprado'),
             'ultima'  => $q->orderByRaw('ultima_compra IS NULL')->orderByDesc('ultima_compra'),
             'nuevos'  => $q->orderByDesc('created_at'),
+            'nombre_desc' => $q->orderByDesc('nombre'),
             default   => null,
         };
         $clientes = $q->orderBy('nombre')->paginate(\App\Support\PorPagina::valor(18))->withQueryString();

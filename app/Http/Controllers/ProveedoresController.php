@@ -11,7 +11,15 @@ use Illuminate\Validation\Rule;
 
 class ProveedoresController extends Controller
 {
-    public const ORDENES = ['nombre' => 'Nombre (A-Z)', 'gasto' => 'Más comprado', 'reciente' => 'Última compra', 'pendientes' => 'Con pedidos por recibir'];
+    public const ORDENES = ['nombre' => 'Nombre (A-Z)', 'nombre_desc' => 'Nombre (Z-A)', 'gasto' => 'Más comprado', 'reciente' => 'Última compra', 'pendientes' => 'Con pedidos por recibir'];
+
+    /** Opciones del filtro "Situación" del listado. */
+    public const SITUACIONES = [
+        'con_insumos' => 'Con insumos asignados',
+        'sin_insumos' => 'Sin insumos asignados',
+        'pendientes'  => 'Con pedidos por recibir',
+        'sin_compras' => 'Todavía sin compras',
+    ];
 
     public function index(Request $request)
     {
@@ -19,6 +27,7 @@ class ProveedoresController extends Controller
             'buscar' => 'nullable|string|max:100',
             'estado' => 'nullable|in:activo,inactivo',
             'orden'  => ['nullable', Rule::in(array_keys(self::ORDENES))],
+            'situacion' => ['nullable', Rule::in(array_keys(self::SITUACIONES))],
         ]);
         $valida = fn ($q) => $q->where('estado', '!=', 'anulada');
 
@@ -34,10 +43,19 @@ class ProveedoresController extends Controller
         }
         if ($request->filled('estado')) $query->where('estado', $request->estado);
 
+        match ($request->situacion) {
+            'con_insumos' => $query->has('insumos'),
+            'sin_insumos' => $query->doesntHave('insumos'),
+            'pendientes'  => $query->whereHas('compras', fn ($q) => $q->where('estado', 'pendiente')),
+            'sin_compras' => $query->whereDoesntHave('compras', $valida),
+            default       => null,
+        };
+
         match ($request->orden) {
             'gasto'      => $query->orderByDesc('total_comprado'),
             'reciente'   => $query->orderByDesc('ultima_compra'),
             'pendientes' => $query->orderByDesc('pendientes_count')->orderBy('nombre'),
+            'nombre_desc'=> $query->orderByDesc('nombre'),
             default      => $query->orderBy('nombre'),
         };
 

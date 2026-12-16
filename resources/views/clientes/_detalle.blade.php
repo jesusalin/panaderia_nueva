@@ -9,7 +9,7 @@
     .cd-cab b { font-size: 1.05rem; color: var(--m-text); display: block; line-height: 1.2; }
     body.dark-mode .cd-cab b { color: var(--m-text); }
     .cd-cab small { color: var(--m-muted); }
-    .cd-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-bottom: .9rem; }
+    .cd-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: .9rem; }
     .cd-kpis div { background: var(--m-surface-2); border-radius: 10px; padding: .5rem; text-align: center; }
     .cd-kpis b { display: block; font-size: .98rem; color: var(--m-text); }
     .cd-kpis span { font-size: .66rem; color: var(--m-muted); font-weight: 700; }

@@ -78,6 +78,23 @@
         .nav-section.open .nav-header-toggle .chevron { transform: rotate(90deg); }
         .nav-section.open .nav-header-toggle { color: #c8c8d4; }
         .nav-section-body { list-style: none; margin: .15rem 0 0; padding: 0; }
+        /* Título de sección con ícono (estilo "Catálogos" con sus grupos) */
+        .nav-header-toggle > span { display: inline-flex; align-items: center; }
+        .nav-header-toggle .sec-icon { width: 22px; text-align: center; margin-right: .5rem; font-size: .85rem; letter-spacing: 0; opacity: .85; }
+        /* Estilo de sección desplegada: fondo un poco más oscuro, ítems con sangría y
+           subtítulos de grupo ("Comercial", "Inventario") con su línea debajo.
+           La sangría va en el padding del enlace, no en margin de la lista: dentro del menú
+           flex un margin hacía que algunas secciones calcularan una altura de más al desplegar. */
+        #menuLateral .nav-section.open > .nav-section-body { background: rgba(0,0,0,.14); border-radius: 8px; padding: .25rem 0; }
+        /* !important porque partials/tema fija el padding de .nav-link con !important; el modo
+           colapsado y "Ordenar menú" de tema tienen más especificidad y siguen mandando. */
+        #menuLateral .nav-section-body .nav-link { padding-left: 2.2rem !important; }
+        body.menu-editando #menuLateral .nav-section-body .nav-item > .nav-link { padding-left: 2.4rem !important; }
+        .nav-sidebar .nav-subtitulo { list-style: none; margin: .55rem .6rem .3rem; padding: 0 .1rem .35rem; font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.5); border-bottom: 1px solid rgba(255,255,255,.12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .nav-sidebar .nav-section-body > .nav-subtitulo:first-child { margin-top: .3rem; }
+        body.sidebar-collapse #menuLateral .nav-section.open > .nav-section-body { background: none; }
+        body.sidebar-collapse #menuLateral .nav-subtitulo { display: none; }
+        body.menu-editando #menuLateral .nav-subtitulo { cursor: default; }
 
         /* Scroll del menú lateral: hace scroll TODO el sidebar (no solo la lista), así el
            encabezado "Muruwasi" se va hacia arriba al bajar en vez de quedarse fijo.
@@ -842,29 +859,41 @@
                         </a>
                     </li>
 
-@if(auth()->user()->hasModulo('catalogo') || auth()->user()->hasModulo('produccion'))
-                    @php
-                        // Una sola sección para todo lo que tiene que ver con lo que se fabrica:
-                        // Productos, Producción y Recetas (pestañas dentro de la pantalla, ver
-                        // partials/tabs-productos.blade.php) y Categorías.
-                        $abierta = request()->routeIs('productos.*', 'produccion.*', 'categorias.*');
-                        // "Productos" lleva a la primera pestaña que el usuario puede ver
-                        $rutaProductos = auth()->user()->hasPermiso('catalogo.productos') ? 'productos.index'
-                            : (auth()->user()->hasPermiso('produccion.produccion') ? 'produccion.index' : 'produccion.recetas');
-                        $veProductos = auth()->user()->hasPermiso('catalogo.productos') || auth()->user()->hasModulo('produccion');
+@php
+                        $yo = auth()->user();
+                        // ── Principales: los catálogos del día a día ──
+                        $rutaProductos = $yo->hasPermiso('catalogo.productos') ? 'productos.index'
+                            : ($yo->hasPermiso('produccion.produccion') ? 'produccion.index' : 'produccion.recetas');
+                        $veProductos    = $yo->hasPermiso('catalogo.productos') || $yo->hasModulo('produccion');
+                        $veProveedores  = $yo->hasPermiso('compras.proveedores');
+                        $veClientes     = $yo->hasModulo('clientes');
+                        $veCategorias   = $yo->hasPermiso('catalogo.categorias');
+                        $veMateria      = $yo->hasPermiso('inventario.materia_prima');
+                        // El conteo físico se abre con el botón de Materia prima; solo sale en el menú si no se tiene esa pantalla
+                        $veConteo       = $yo->hasPermiso('inventario.conteo') && !$veMateria;
+                        $grupoComercial = $veProductos || $veProveedores || $veClientes;
+                        $grupoInsumos   = $veCategorias || $veMateria || $veConteo;
+                        // ── Ventas y compras: las operaciones (no estaban en el esquema; se agrupan aparte) ──
+                        $veVentas       = $yo->hasModulo('ventas');
+                        $veCompras      = $yo->hasPermiso('compras.compras');
+                        // Las órdenes automáticas se abren con el botón de Compras; solo salen si no se tiene esa pantalla
+                        $veOrdenes      = $yo->hasPermiso('compras.ordenes') && !$veCompras;
+                        // ── Movimientos ──
+                        $veMovMateria   = $yo->hasPermiso('inventario.movimientos');
+                        $veMovProductos = $yo->hasPermiso('inventario.kardex');
                     @endphp
-                    <li data-menu-id="sec-productos" class="nav-section {{ $abierta ? 'open' : '' }}">
+
+                    @if($grupoComercial || $grupoInsumos)
+                    @php $abierta = request()->routeIs('productos.*', 'produccion.*', 'proveedores.*', 'clientes.*', 'categorias.*', 'materia-prima.*', 'conteo-fisico.*'); @endphp
+                    <li data-menu-id="sec-principales" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>Productos y producción</span>
+                            <span><i class="fas fa-folder-open sec-icon"></i>Principales</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
-                        <ul class="nav-section-body" data-menu-lista="sec-productos" style="{{ $abierta ? '' : 'display:none;' }}">
-                            @if(auth()->user()->hasPermiso('catalogo.categorias'))
-                            <li class="nav-item" data-menu-id="categorias">
-                                <a href="{{ route('categorias.index') }}" class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-tags"></i><p>Categorías</p>
-                                </a>
-                            </li>
+                        <ul class="nav-section-body" data-menu-lista="sec-principales" style="{{ $abierta ? '' : 'display:none;' }}">
+                            {{-- Subtítulos de grupo: cambia el texto aquí si prefieres otro nombre --}}
+                            @if($grupoComercial)
+                            <li class="nav-subtitulo" data-menu-id="sub-comercial" role="presentation">Comercial</li>
                             @endif
                             @if($veProductos)
                             <li class="nav-item" data-menu-id="productos">
@@ -878,21 +907,33 @@
                                 </a>
                             </li>
                             @endif
-                        </ul>
-                    </li>
-                    @endif
-
-                    @if(auth()->user()->hasModulo('inventario'))
-                    @php $abierta = request()->routeIs('materia-prima.*') || request()->routeIs('movimientos.*') || request()->routeIs('kardex.*') || request()->routeIs('conteo-fisico.*'); @endphp
-                    <li data-menu-id="sec-inventario" class="nav-section {{ $abierta ? 'open' : '' }}">
-                        <a href="#" class="nav-header-toggle">
-                            <span>Inventario</span>
-                            <i class="fas fa-chevron-right chevron"></i>
-                        </a>
-                        <ul class="nav-section-body" data-menu-lista="sec-inventario" style="{{ $abierta ? '' : 'display:none;' }}">
-                            @if(auth()->user()->hasPermiso('inventario.materia_prima'))
+                            @if($veProveedores)
+                            <li class="nav-item" data-menu-id="proveedores">
+                                <a href="{{ route('proveedores.index') }}" class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-truck"></i><p>Proveedores</p>
+                                </a>
+                            </li>
+                            @endif
+                            @if($veClientes)
+                            <li class="nav-item" data-menu-id="clientes">
+                                <a href="{{ route('clientes.index') }}" class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-user-friends"></i><p>Clientes</p>
+                                </a>
+                            </li>
+                            @endif
+                            @if($grupoInsumos)
+                            <li class="nav-subtitulo" data-menu-id="sub-inventario" role="presentation">Inventario</li>
+                            @endif
+                            @if($veCategorias)
+                            <li class="nav-item" data-menu-id="categorias">
+                                <a href="{{ route('categorias.index') }}" class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-tags"></i><p>Categorías</p>
+                                </a>
+                            </li>
+                            @endif
+                            @if($veMateria)
                             <li class="nav-item" data-menu-id="materia-prima">
-                                <a href="{{ route('materia-prima.index') }}" class="nav-link {{ request()->routeIs('materia-prima.*') || request()->routeIs('conteo-fisico.*') ? 'active' : '' }}">
+                                <a href="{{ route('materia-prima.index') }}" class="nav-link {{ request()->routeIs('materia-prima.*', 'conteo-fisico.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-boxes"></i><p>
                                         Materia prima
                                         @if($stockBajoMateriaPrimaCount > 0)
@@ -902,22 +943,67 @@
                                 </a>
                             </li>
                             @endif
-                            @if(auth()->user()->hasPermiso('inventario.movimientos'))
-                            <li class="nav-item" data-menu-id="movimientos-mp">
-                                <a href="{{ route('movimientos.index') }}" class="nav-link {{ request()->routeIs('movimientos.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-exchange-alt"></i><p>Movimientos de materia prima</p>
-                                </a>
-                            </li>
-                            @endif
-                            {{-- El conteo físico se abre con el botón de Materia prima; solo sale en el menú si no se tiene esa pantalla --}}
-                            @if(auth()->user()->hasPermiso('inventario.conteo') && !auth()->user()->hasPermiso('inventario.materia_prima'))
+                            @if($veConteo)
                             <li class="nav-item" data-menu-id="conteo-fisico">
                                 <a href="{{ route('conteo-fisico.index') }}" class="nav-link {{ request()->routeIs('conteo-fisico.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-clipboard-check"></i><p>Conteo físico</p>
                                 </a>
                             </li>
                             @endif
-                            @if(auth()->user()->hasPermiso('inventario.kardex'))
+                        </ul>
+                    </li>
+                    @endif
+
+                    @if($veVentas || $veCompras || $veOrdenes)
+                    @php $abierta = request()->routeIs('ventas.*', 'compras.*', 'ordenes-automaticas.*'); @endphp
+                    <li data-menu-id="sec-ventas-compras" class="nav-section {{ $abierta ? 'open' : '' }}">
+                        <a href="#" class="nav-header-toggle">
+                            {{-- Si Ventas está apagado o sin permiso, la sección se llama "Abastecimiento" --}}
+                            <span><i class="fas {{ $veVentas ? 'fa-cash-register' : 'fa-shopping-cart' }} sec-icon"></i>{{ $veVentas ? 'Ventas y compras' : 'Abastecimiento' }}</span>
+                            <i class="fas fa-chevron-right chevron"></i>
+                        </a>
+                        <ul class="nav-section-body" data-menu-lista="sec-ventas-compras" style="{{ $abierta ? '' : 'display:none;' }}">
+                            @if($veVentas)
+                            <li class="nav-item" data-menu-id="ventas">
+                                <a href="{{ route('ventas.index') }}" class="nav-link {{ request()->routeIs('ventas.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-cash-register"></i><p>Ventas</p>
+                                </a>
+                            </li>
+                            @endif
+                            @if($veCompras)
+                            <li class="nav-item" data-menu-id="compras">
+                                <a href="{{ route('compras.index') }}" class="nav-link {{ request()->routeIs('compras.*', 'ordenes-automaticas.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-shopping-cart"></i><p>Compras</p>
+                                </a>
+                            </li>
+                            @endif
+                            @if($veOrdenes)
+                            <li class="nav-item" data-menu-id="ordenes-automaticas">
+                                <a href="{{ route('ordenes-automaticas.index') }}" class="nav-link {{ request()->routeIs('ordenes-automaticas.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-robot"></i><p>Órdenes automáticas</p>
+                                </a>
+                            </li>
+                            @endif
+                        </ul>
+                    </li>
+                    @endif
+
+                    @if($veMovMateria || $veMovProductos)
+                    @php $abierta = request()->routeIs('movimientos.*', 'kardex.*'); @endphp
+                    <li data-menu-id="sec-movimientos" class="nav-section {{ $abierta ? 'open' : '' }}">
+                        <a href="#" class="nav-header-toggle">
+                            <span><i class="fas fa-exchange-alt sec-icon"></i>Movimientos</span>
+                            <i class="fas fa-chevron-right chevron"></i>
+                        </a>
+                        <ul class="nav-section-body" data-menu-lista="sec-movimientos" style="{{ $abierta ? '' : 'display:none;' }}">
+                            @if($veMovMateria)
+                            <li class="nav-item" data-menu-id="movimientos-mp">
+                                <a href="{{ route('movimientos.index') }}" class="nav-link {{ request()->routeIs('movimientos.*') ? 'active' : '' }}">
+                                    <i class="nav-icon fas fa-dolly"></i><p>Movimientos de materia prima</p>
+                                </a>
+                            </li>
+                            @endif
+                            @if($veMovProductos)
                             <li class="nav-item" data-menu-id="movimientos-productos">
                                 <a href="{{ route('kardex.index') }}" class="nav-link {{ request()->routeIs('kardex.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-book-open"></i><p>Movimientos de productos</p>
@@ -928,78 +1014,19 @@
                     </li>
                     @endif
 
-                    @if(auth()->user()->hasModulo('compras'))
-                    @php $abierta = request()->routeIs('proveedores.*') || request()->routeIs('compras.*') || request()->routeIs('ordenes-automaticas.*'); @endphp
-                    <li data-menu-id="sec-compras" class="nav-section {{ $abierta ? 'open' : '' }}">
-                        <a href="#" class="nav-header-toggle">
-                            <span>Compras</span>
-                            <i class="fas fa-chevron-right chevron"></i>
-                        </a>
-                        <ul class="nav-section-body" data-menu-lista="sec-compras" style="{{ $abierta ? '' : 'display:none;' }}">
-                            @if(auth()->user()->hasPermiso('compras.compras'))
-                            <li class="nav-item" data-menu-id="compras">
-                                <a href="{{ route('compras.index') }}" class="nav-link {{ request()->routeIs('compras.*') || request()->routeIs('ordenes-automaticas.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-shopping-cart"></i><p>Compras</p>
-                                </a>
-                            </li>
-                            @endif
-                            {{-- Las órdenes automáticas se abren con el botón de Compras; solo salen en el menú si no se tiene esa pantalla --}}
-                            @if(auth()->user()->hasPermiso('compras.ordenes') && !auth()->user()->hasPermiso('compras.compras'))
-                            <li class="nav-item" data-menu-id="ordenes-automaticas">
-                                <a href="{{ route('ordenes-automaticas.index') }}" class="nav-link {{ request()->routeIs('ordenes-automaticas.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-robot"></i><p>Órdenes automáticas</p>
-                                </a>
-                            </li>
-                            @endif
-                            @if(auth()->user()->hasPermiso('compras.proveedores'))
-                            <li class="nav-item" data-menu-id="proveedores">
-                                <a href="{{ route('proveedores.index') }}" class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-truck"></i><p>Proveedores</p>
-                                </a>
-                            </li>
-                            @endif
-                        </ul>
-                    </li>
-                    @endif
-
-@if(auth()->user()->hasModulo('ventas') || auth()->user()->hasModulo('clientes'))
-                    @php $abierta = request()->routeIs('ventas.*', 'clientes.*'); @endphp
-                    <li data-menu-id="sec-ventas" class="nav-section {{ $abierta ? 'open' : '' }}">
-                        <a href="#" class="nav-header-toggle">
-                            <span>Ventas y clientes</span>
-                            <i class="fas fa-chevron-right chevron"></i>
-                        </a>
-                        <ul class="nav-section-body" data-menu-lista="sec-ventas" style="{{ $abierta ? '' : 'display:none;' }}">
-                            @if(auth()->user()->hasModulo('ventas'))
-                            <li class="nav-item" data-menu-id="ventas">
-                                <a href="{{ route('ventas.index') }}" class="nav-link {{ request()->routeIs('ventas.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-cash-register"></i><p>Ventas</p>
-                                </a>
-                            </li>
-                            @endif
-                            @if(auth()->user()->hasModulo('clientes'))
-                            <li class="nav-item" data-menu-id="clientes">
-                                <a href="{{ route('clientes.index') }}" class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-users"></i><p>Clientes</p>
-                                </a>
-                            </li>
-                            @endif
-                        </ul>
-                    </li>
-                    @endif
 
                     @if(auth()->user()->hasModulo('reportes'))
                     @php $abierta = request()->routeIs('reportes.*'); @endphp
                     <li data-menu-id="sec-reportes" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>Reportes</span>
+                            <span><i class="fas fa-chart-pie sec-icon"></i>Reportes</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
                         <ul class="nav-section-body" data-menu-lista="sec-reportes" style="{{ $abierta ? '' : 'display:none;' }}">
                             @if(auth()->user()->hasPermiso('reportes.resumen'))
                             <li class="nav-item" data-menu-id="reportes-resumen">
                                 <a href="{{ route('reportes.index') }}" class="nav-link {{ request()->routeIs('reportes.index') ? 'active' : '' }}">
-                                    <i class="nav-icon fas fa-chart-pie"></i><p>Resumen de reportes</p>
+                                    <i class="nav-icon fas fa-chart-pie"></i><p>Resumen general</p>
                                 </a>
                             </li>
                             @endif
@@ -1050,15 +1077,15 @@
                     @endif
 
                     @if(auth()->user()->isAdmin())
-                    @php $abierta = request()->routeIs('usuarios.*') || request()->routeIs('backups.*') || request()->routeIs('actividad.*') || request()->routeIs('apariencia.*'); @endphp
-                    <li data-menu-id="sec-administracion" class="nav-section {{ $abierta ? 'open' : '' }}">
+                    @php $abierta = request()->routeIs('usuarios.*', 'actividad.*', 'backups.*'); @endphp
+                    <li data-menu-id="sec-seguridad" class="nav-section {{ $abierta ? 'open' : '' }}">
                         <a href="#" class="nav-header-toggle">
-                            <span>Administración</span>
+                            <span><i class="fas fa-shield-alt sec-icon"></i>Seguridad</span>
                             <i class="fas fa-chevron-right chevron"></i>
                         </a>
-                        <ul class="nav-section-body" data-menu-lista="sec-administracion" style="{{ $abierta ? '' : 'display:none;' }}">
+                        <ul class="nav-section-body" data-menu-lista="sec-seguridad" style="{{ $abierta ? '' : 'display:none;' }}">
                             <li class="nav-item" data-menu-id="usuarios">
-                                <a href="{{ route('usuarios.index') }}" class="nav-link {{ request()->routeIs('usuarios.*') || request()->routeIs('actividad.*') ? 'active' : '' }}">
+                                <a href="{{ route('usuarios.index') }}" class="nav-link {{ request()->routeIs('usuarios.*', 'actividad.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-users"></i><p>Usuarios</p>
                                 </a>
                             </li>
@@ -1067,6 +1094,16 @@
                                     <i class="nav-icon fas fa-database"></i><p>Respaldos</p>
                                 </a>
                             </li>
+                        </ul>
+                    </li>
+
+                    @php $abierta = request()->routeIs('apariencia.*'); @endphp
+                    <li data-menu-id="sec-configuracion" class="nav-section {{ $abierta ? 'open' : '' }}">
+                        <a href="#" class="nav-header-toggle">
+                            <span><i class="fas fa-cog sec-icon"></i>Configuración</span>
+                            <i class="fas fa-chevron-right chevron"></i>
+                        </a>
+                        <ul class="nav-section-body" data-menu-lista="sec-configuracion" style="{{ $abierta ? '' : 'display:none;' }}">
                             <li class="nav-item" data-menu-id="apariencia">
                                 <a href="{{ route('apariencia.index') }}" class="nav-link {{ request()->routeIs('apariencia.*') ? 'active' : '' }}">
                                     <i class="nav-icon fas fa-palette"></i><p>Apariencia</p>
@@ -1485,7 +1522,8 @@
         function crearSortables() {
             if (instancias.length || typeof Sortable === 'undefined') return;
             // Agarradera visual en cada sección e ítem
-            menu.querySelectorAll('[data-menu-id]').forEach(function (li) {
+            // (los subtítulos de grupo, como "Comercial", quedan fijos: sin agarradera)
+            menu.querySelectorAll('[data-menu-id]:not(.nav-subtitulo)').forEach(function (li) {
                 const grip = document.createElement('span');
                 grip.className = 'menu-grip';
                 grip.innerHTML = '<i class="fas fa-grip-vertical"></i>';
@@ -1495,6 +1533,14 @@
                 instancias.push(Sortable.create(l.ul, {
                     group: 'menu-' + (l.id || 'raiz'), // cada lista con su propio grupo: no se mezclan
                     draggable: '[data-menu-id]',
+                    // Los subtítulos ("Comercial", "Inventario") no se arrastran
+                    filter: '.nav-subtitulo',
+                    preventOnFilter: false,
+                    // ...y nada se puede poner encima del primer subtítulo de la sección
+                    onMove: function (e) {
+                        const r = e.related;
+                        return !(r && r.classList.contains('nav-subtitulo') && !e.willInsertAfter && r === e.to.firstElementChild);
+                    },
                     animation: 150,
                     // Arrastre propio de Sortable (no el nativo del navegador): permite
                     // que el menú haga scroll solo al acercarse al borde y también con
